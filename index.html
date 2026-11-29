@@ -373,7 +373,7 @@ const tabs=root=>{const t=root.querySelectorAll('.tabs button'),p=root.querySele
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/',G=window.GIFT;
   const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const auth=Au.getAuth(A.initializeApp(CFG)),db=F.getFirestore();
+  const app=A.initializeApp(CFG),auth=Au.getAuth(app),db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
   document.body.classList.add('on-net');
   $('go').textContent='Chơi không cần tài khoản';$('go').classList.add('alt');
   let me=null,pend='';
@@ -389,7 +389,10 @@ async function start(){
     catch(e){const c=e.code;
       err(c=='auth/email-already-in-use'?'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.':
         ['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(c)?'Sai tên hoặc mật khẩu.':
-        c=='auth/weak-password'?'Mật khẩu quá yếu, hãy thêm ký tự.':'Không kết nối được, thử lại nhé.')}
+        c=='auth/weak-password'?'Mật khẩu quá yếu, hãy thêm ký tự.':
+        c=='auth/operation-not-allowed'?'Chưa bật đăng nhập Email/Mật khẩu trong Firebase > Authentication > Sign-in method.':
+        c=='auth/unauthorized-domain'?'Tên miền này chưa được thêm vào Firebase > Authentication > Settings > Authorized domains.':
+        'Không kết nối được, thử lại nhé. ('+(c||e.message)+')')}
   }
   $('li').onclick=()=>sign(false);$('su').onclick=()=>sign(true);
   $('pw').onkeydown=e=>{if(e.key==='Enter')sign(false)};
@@ -400,7 +403,7 @@ async function start(){
       let s=await F.getDoc(U(u.uid));
       if(!s.exists()){await F.setDoc(U(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(U(u.uid))}
       me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name)};
-    }catch(e){return err('Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy kiểm tra Firestore và Rules nhé.')}
+    }catch(e){return err(e.code=='permission-denied'?'Firestore đang chặn (Rules). Hãy dán Rules trong file firestore.rules rồi bấm Publish.':'Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy tạo Firestore Database trong Firebase rồi thử lại. ('+(e.code||e.message)+')')}
     G.setName(me.name);$('who').textContent='👤 '+me.name;document.body.classList.add('in');
     G.stk=()=>G.go(5);if(G.cur()==='s1')G.go(0);
     live();
@@ -527,8 +530,22 @@ async function start(){
   }
 }
 const nm=$('netmsg');
+const why=e=>{const c=(e&&e.code)||'',m=String((e&&e.message)||e||'');
+  if(c.includes('not-supported'))return 'Bạn đang mở file trực tiếp từ máy. Hãy đưa trang lên hosting rồi mở bằng link https.';
+  if(c.includes('unauthorized-domain'))return 'Tên miền chưa được thêm vào Firebase > Authentication > Settings > Authorized domains.';
+  if(c.includes('api-key'))return 'API key Firebase không đúng.';
+  if(/fetch|import|network|Load failed/i.test(m)||c.includes('network'))return 'Mạng đang chặn Google/Firebase hoặc bị mất mạng. Thử 4G/wifi khác, tắt VPN hoặc chặn quảng cáo.';
+  return c||m};
+function boot(){
+  if(location.protocol==='file:'){nm.textContent='⚠️ Bạn đang mở file trực tiếp từ máy nên chưa online được. Hãy đưa trang lên hosting (Firebase Hosting/Netlify) rồi mở bằng link https. Đang ở chế độ khách.';return}
+  nm.textContent='⏳ Đang kết nối online…';
+  start().then(()=>{nm.textContent='🟢 Đã kết nối online'}).catch(e=>{
+    console.warn('Firebase:',e);
+    nm.textContent='⚠️ '+why(e)+' Đang ở chế độ khách. ';
+    const b=document.createElement('button');b.className='btn alt';b.style.cssText='padding:4px 14px;font-size:.9rem';b.textContent='Thử lại';b.onclick=boot;nm.appendChild(b)});
+}
 if(CFG.apiKey.startsWith('PASTE'))nm.textContent='⚠️ Chưa dán cấu hình Firebase nên chưa có tính năng online.';
-else start().then(()=>{nm.textContent='🟢 Đã kết nối online'}).catch(e=>{console.warn('Firebase:',e);nm.textContent='⚠️ Chưa kết nối được máy chủ online ('+(e.code||e.message||'lỗi')+'). Đang ở chế độ khách.'});
+else boot();
 </script>
 </body>
 </html>
