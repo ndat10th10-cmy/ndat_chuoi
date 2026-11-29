@@ -581,22 +581,23 @@ async function start(){
   const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
   const app=A.initializeApp(CFG),auth=Au.initializeAuth(app,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.inMemoryPersistence]}),db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
   $('netmsg').textContent='Đã kết nối';
-  let me=null,pend='',explicit=false;const err=m=>{$('err').textContent=m};
+  let me=null,pend='',explicit=false,regNew=false;const err=m=>{$('err').textContent=m};
   const UD=id=>F.doc(db,'users',id),C=n=>F.collection(db,n);
   async function sign(reg){
     const n=$('name').value.trim(),p=$('pw').value;
     if(key(n).length<3)return err('Tên cần ít nhất 3 chữ cái hoặc số.');
     if(p.length<6)return err('Mật khẩu cần ít nhất 6 ký tự.');
-    err('Đang xử lý…');pend=n;explicit=true;
+    err('Đang xử lý…');pend=n;explicit=true;regNew=!!reg;
     try{await (reg?Au.createUserWithEmailAndPassword:Au.signInWithEmailAndPassword)(auth,mail(n),p)}
-    catch(e){const c=e.code;err(c=='auth/email-already-in-use'?'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.':['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(c)?'Sai tên hoặc mật khẩu.':'Không đăng nhập được ('+(c||e.message)+')')}
+    catch(e){regNew=false;const c=e.code;err(c=='auth/email-already-in-use'?'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.':['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(c)?'Sai tên hoặc mật khẩu.':'Không đăng nhập được ('+(c||e.message)+')')}
   }
   $('li').onclick=()=>sign(false);$('su').onclick=()=>sign(true);
   $('pw').onkeydown=e=>{if(e.key==='Enter')sign(false)};
   Au.onAuthStateChanged(auth,async u=>{
     if(!u||me)return;
     try{let s=await F.getDoc(UD(u.uid));
-      if(!s.exists()){await F.setDoc(UD(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(UD(u.uid))}
+      if(!s.exists()){if(!regNew){Au.signOut(auth);return err('Tài khoản này đã bị xóa khỏi hệ thống.')}
+        regNew=false;try{await F.setDoc(UD(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()})}catch(e){await Au.deleteUser(u).catch(()=>{});throw e}s=await F.getDoc(UD(u.uid))}
       me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name),introDay:s.data().introDay||'',admin:(s.data().key||key(s.data().name))==='ndt'}}
     catch(e){Au.signOut(auth);return err('Chưa đọc được dữ liệu. Hãy kiểm tra Firestore Rules. ('+(e.code||e.message)+')')}
     document.body.classList.add('in');window.GIFT.setName(me.name);live();if(explicit||me.introDay!==dayKey())window.GIFT.play();
@@ -610,6 +611,7 @@ async function start(){
     const vis=u=>!!U[u]&&(u==me.uid||me.admin||fu.has(u));
     const dn=id=>((U[me.uid]||{}).nicks||{})[id]||(U[id]||{}).name||'';const nm=dn;
     const beat=()=>F.updateDoc(UD(me.uid),{lastSeen:F.serverTimestamp(),key:me.key}).catch(()=>{});beat();setInterval(beat,45000);
+    let selfDel=0,gone=0;F.onSnapshot(UD(me.uid),s=>{if(!s.exists()&&!s.metadata.fromCache&&!selfDel&&!gone){gone=1;toast('Tài khoản này đã bị xóa khỏi hệ thống.');setTimeout(()=>Au.signOut(auth).then(()=>location.reload()),1500)}},()=>{});
     window.onGift=(t,d)=>F.updateDoc(UD(me.uid),t=='days'?{days:d}:t=='intro'?{days:d,introDay:dayKey()}:{days:d,litAt:F.serverTimestamp()}).catch(e=>fail(e));
     let rh=0;
     const rulesHelp=()=>{if(rh)return toast('Firestore Rules đang chặn thao tác này.');rh=1;setTimeout(()=>rh=0,60000);
@@ -640,7 +642,7 @@ async function start(){
       document.querySelector('[data-v=fr] b')?.remove();if(pe.length){const b=mk('b','',pe.length);document.querySelector('[data-v=fr]').append(b)}
       pe.forEach(r=>{const d=mk('div','rk');d.append(av(U[r.fromUid]),mk('span','grow',r.fromName+' muốn kết bạn'));const a=mk('button','b sm','Chấp nhận'),x=mk('button','b s sm','Từ chối');
         a.onclick=()=>F.updateDoc(F.doc(db,'friends',r.id),{status:'accepted'}).catch(fail);x.onclick=()=>F.deleteDoc(F.doc(db,'friends',r.id)).catch(fail);d.append(a,x);L.append(d)});
-      fout.filter(r=>r.status=='pending').forEach(r=>L.append(mk('p','mut','Đã gửi lời mời tới '+r.toName+', đang chờ…')));
+      fout.filter(r=>r.status=='pending'&&Object.values(U).some(u=>u.key==r.toKey)).forEach(r=>L.append(mk('p','mut','Đã gửi lời mời tới '+r.toName+', đang chờ…')));
       if(!fu.size)L.append(mk('p','mut','Chưa có bạn bè. Nhập tên tài khoản ở trên để kết bạn.'));
       [...fu].forEach(i=>{const u=U[i],d=mk('div','rk'),on=n-u.seen<110000,dot=mk('i','dot'+(on?' on':'')),w=mk('div','grow');
         w.append(mk('b','',dn(i)),mk('div','mut',(on?'Đang online':'Offline')+' · '+u.days+' ngày chuỗi'+(n-u.lit<18e5?' · vừa thắp lại chuỗi':'')));
@@ -776,8 +778,16 @@ async function start(){
     const can=(id,k)=>id==me.uid||lv(id,k)=='all'||(lv(id,k)=='friends'&&fu.has(id));
     const MD={};let pfUid=null,wishes=[],fer=[],fing=[],unW=null,ensuring=0,idTries=0,thDone=0;
     const genId=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=a[Math.random()*a.length|0];return s};
-    const ensureId=async()=>{if(ensuring||idTries>=3)return;ensuring=1;idTries++;
-      for(let i=0;i<8;i++){const p=genId();try{await F.setDoc(F.doc(db,'handles',p),{uid:me.uid});await F.updateDoc(UD(me.uid),{pid:p});break}catch(e){}}ensuring=0};
+    let lastTry=0,idPerm=0;
+    const ensureId=async()=>{if(ensuring||Date.now()-lastTry<15000)return;lastTry=Date.now();ensuring=1;
+      for(let i=0;i<10;i++){const p=genId(),hr=F.doc(db,'handles',p);
+        try{const r=await F.runTransaction(db,async tr=>{const h=await tr.get(hr),u=await tr.get(UD(me.uid));
+            if(!u.exists())return null;if(u.data().pid)return true;
+            if(h.exists()&&h.data().uid!==me.uid)return false;
+            if(!h.exists())tr.set(hr,{uid:me.uid});tr.update(UD(me.uid),{pid:p});return true});
+          if(r!==false)break}
+        catch(e){if((((e&&e.code)||'').includes('permission'))){if(!idPerm){idPerm=1;fail(e)}break}await new Promise(k=>setTimeout(k,400*(i+1)))}}
+      ensuring=0};
     const dId=()=>{const e=$('myid');e.replaceChildren();const p=MY().pid;e.append('ID của bạn: ',mk('b','',p||'đang tạo…'));
       if(p){const c=mi('button','ib','i-copy');c.title='Sao chép ID';c.setAttribute('aria-label','Sao chép ID');c.onclick=()=>navigator.clipboard.writeText(p).then(()=>toast('Đã sao chép ID')).catch(()=>{});e.append(c)}};
     const pickF=(cb,acc)=>{const i=document.createElement('input');i.type='file';i.accept=acc||'image/*';i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()};
@@ -861,7 +871,7 @@ async function start(){
     $('menu').onclick=()=>{const o=mi('button','b s','i-out','Đăng xuất'),x=mi('button','b s','i-trash','Xóa tài khoản');
       o.onclick=async()=>{await Au.signOut(auth);location.reload()};
       x.onclick=async()=>{if(!confirm('Xóa vĩnh viễn tài khoản? Tên bạn sẽ biến khỏi bảng xếp hạng và tin nhắn của bạn cũng biến mất.'))return;
-        try{await F.deleteDoc(UD(me.uid));await Au.deleteUser(auth.currentUser);location.reload()}catch(e){toast('Hãy đăng xuất, đăng nhập lại rồi xóa nhé.')}};
+        try{selfDel=1;const bk=await F.getDoc(UD(me.uid));await F.deleteDoc(UD(me.uid));try{await Au.deleteUser(auth.currentUser)}catch(er){if(bk.exists())await F.setDoc(UD(me.uid),bk.data());throw er}location.reload()}catch(e){selfDel=0;toast('Hãy đăng xuất, đăng nhập lại rồi xóa nhé.')}};
       const r=mi('button','b s','i-fire','Hỏi chuỗi lại');r.onclick=()=>{cl();window.GIFT.play()};const pf=mi('button','b','i-user','Hồ sơ của tôi'),sg=mi('button','b s','i-gear','Cài đặt');pf.onclick=()=>{cl();go('pf',1)};sg.onclick=()=>{cl();go('st')};md(me.name+(me.admin?' · Admin':''),mk('span','mut','Twiny · tạo bởi ndt'),pf,sg,r,o,x)};
   }
 }
