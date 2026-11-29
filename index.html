@@ -3,102 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ndt space</title>
+<title>Twiny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff8f4;--strip:#e8dff0;--sf:#fff;--ink:#2a1b38;--mut:#7b6d8c;--bd:#eadff0;--ac:#ff5c8a;--ac2:#7c5cff;--g:linear-gradient(135deg,var(--ac),var(--ac2));--sh:0 8px 24px rgba(80,40,120,.1)}
-@media(prefers-color-scheme:dark){:root{--bg:#1a1224;--strip:#0e0916;--sf:#251a35;--ink:#f6effd;--mut:#a899bd;--bd:#37294d;--sh:0 8px 24px rgba(0,0,0,.45)}}
+:root{--bg:#fff7f1;--strip:#ece5fb;--sf:#fff;--ink:#241a3b;--mut:#7a6f93;--bd:#eee4f6;--ac:#ff5b6e;--ac2:#6a4dff;--g:linear-gradient(120deg,#ff5b6e,#a14dff 62%,#6a4dff);--sh:0 12px 30px -14px rgba(70,40,130,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#17111f;--strip:#0d0814;--sf:#221a31;--ink:#f6f0ff;--mut:#aa9dc2;--bd:#352a49;--sh:0 12px 30px -14px rgba(0,0,0,.7)}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--strip);color:var(--ink);font:15px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:var(--strip);color:var(--ink);font:15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-input,textarea,select{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--sf)}
+input,textarea,select{width:100%;padding:11px 15px;border-radius:14px;border:1.5px solid var(--bd);background:var(--sf)}
+input:focus,textarea:focus{border-color:var(--ac2);outline:0;box-shadow:0 0 0 4px rgba(106,77,255,.15)}
 textarea{resize:none}
 :focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
-.b{border:0;background:var(--g);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
-.b.s{background:var(--sf);color:var(--ink);border:1px solid var(--bd)}
-.b.sm{padding:6px 12px;font-size:.85rem}
-.ib{border:0;background:none;cursor:pointer;padding:6px;border-radius:10px;color:var(--mut);display:inline-flex}
+a{color:inherit;text-decoration:none}
+.b{border:0;background:var(--g);color:#fff;font-weight:700;padding:11px 20px;border-radius:999px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;justify-content:center;box-shadow:0 8px 18px -8px rgba(255,91,110,.8);transition:transform .15s}
+.b:active{transform:scale(.96)}
+.b.s{background:var(--sf);color:var(--ink);border:1.5px solid var(--bd);box-shadow:none}
+.b.sm{padding:7px 14px;font-size:.85rem}
+.ib{border:0;background:none;cursor:pointer;padding:6px;border-radius:10px;color:var(--mut);display:inline-flex;align-items:center;gap:3px}
 .ib:hover,.ib.on{color:var(--ac);background:var(--bd)}
 .ib.on .i{fill:currentColor}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:16px}
-.mut{color:var(--mut);font-size:.85rem}
-h2{margin:0 0 10px;font-size:1.25rem}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh);padding:18px}
+.card.in{display:flex;flex-direction:column;gap:8px;margin-top:10px;box-shadow:none}
+.mut{color:var(--mut);font-size:.86rem}
+h2{margin:0 0 10px;font-size:1.2rem;letter-spacing:-.01em}
+h3{margin:16px 0 6px;font-size:.95rem}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:hsl(var(--h) 65% 55%)}
-#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg)}
-#auth .card{width:min(380px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
-#err{color:#d6205a;min-height:1.3em;font-weight:600}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;background:hsl(var(--h) 65% 55%)}
+.wm{font-size:2.6rem;font-weight:800;letter-spacing:-.05em;line-height:1;margin:0;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 15%,rgba(255,91,110,.3),transparent 42%),radial-gradient(circle at 85% 85%,rgba(106,77,255,.3),transparent 42%),var(--bg)}
+#auth .card{width:min(390px,100%);display:flex;flex-direction:column;gap:12px;text-align:center;padding:28px}
+#err{color:#d6205a;min-height:1.3em;font-weight:600;margin:0}
 body.in #auth{display:none}
 #app{display:none}body.in #app{display:block}
-.top{display:flex;align-items:flex-end;gap:6px;background:var(--strip);padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0 12px;position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;padding:0 8px 10px 0}
+.top{display:flex;align-items:flex-end;gap:6px;background:var(--strip);padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0 14px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.2rem;letter-spacing:-.03em;padding:0 8px 10px 0}
 .tabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;padding:0 12px}
-.tab{position:relative;display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;background:none;color:var(--mut);font-weight:600;border-radius:12px 12px 0 0;cursor:pointer;white-space:nowrap}
-.tab:hover{background:rgba(124,92,255,.12)}
-.tab.on{background:var(--bg);color:var(--ink)}
+.tab{position:relative;display:flex;align-items:center;gap:8px;padding:11px 16px;border:0;background:none;color:var(--mut);font-weight:600;border-radius:14px 14px 0 0;cursor:pointer;white-space:nowrap}
+.tab:hover{background:rgba(106,77,255,.12)}
+.tab.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--ac)}
+.tab.on .i{color:var(--ac)}
 .tab.on:before,.tab.on:after{content:"";position:absolute;bottom:0;width:12px;height:12px}
 .tab.on:before{left:-12px;background:radial-gradient(circle at 0 0,transparent 11.5px,var(--bg) 12px)}
 .tab.on:after{right:-12px;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--bg) 12px)}
-.tab b{position:absolute;top:4px;right:2px;background:var(--ac);color:#fff;border-radius:99px;font-size:.65rem;padding:0 5px}
-main{background:var(--bg);min-height:calc(100vh - 56px);padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.tab b{position:absolute;top:3px;right:1px;background:var(--ac);color:#fff;border-radius:99px;font-size:.65rem;padding:0 6px}
+main{background:var(--bg);min-height:calc(100vh - 56px);padding:22px 16px calc(28px + env(safe-area-inset-bottom,0px))}
 .view{display:none;max-width:980px;margin:auto}.view.on{display:block}
-.chat{display:none;grid-template-columns:270px 1fr;gap:12px;height:calc(100vh - 130px);min-height:420px;max-width:980px}
-.chat.on{display:grid}
+.ph{position:relative;padding:4px 110px 16px 2px}
+.ph h1{margin:0;font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.ph:after{content:"";position:absolute;right:4px;top:0;width:96px;height:56px;mix-blend-mode:multiply;background:radial-gradient(circle at 32px 28px,#ff5b6e 0 26px,transparent 27px),radial-gradient(circle at 64px 28px,#8a6bff 0 26px,transparent 27px)}
+@media(prefers-color-scheme:dark){.ph:after{mix-blend-mode:screen;opacity:.8}}
+.chat{display:none;grid-template-columns:280px 1fr;gap:14px;height:calc(100vh - 130px);min-height:420px}
+.view.chat.on{display:grid}
 .side,.room{display:flex;flex-direction:column;min-height:0}
 .side{gap:8px;overflow-y:auto}
-.rm{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid transparent;background:none;cursor:pointer;text-align:left;width:100%}
-.rm:hover,.rm.on{background:var(--sf);border-color:var(--bd)}
-.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px}
-.m{max-width:80%;align-self:flex-start;background:var(--bd);padding:8px 12px;border-radius:16px 16px 16px 4px;position:relative;overflow-wrap:anywhere}
-.m.me{align-self:flex-end;background:var(--g);color:#fff;border-radius:16px 16px 4px 16px}
-.m b{display:block;font-size:.75rem;opacity:.75}
-.m img{display:block;max-width:100%;border-radius:10px;margin-top:4px}
-.m.del{opacity:.55;font-style:italic;background:none;border:1px dashed var(--bd);color:var(--mut)}
-.m .x{position:absolute;top:-8px;right:-4px;background:var(--sf);border:1px solid var(--bd);width:24px;height:24px;padding:2px;display:none;color:var(--mut)}
+.rm{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;border:1px solid transparent;background:none;cursor:pointer;text-align:left;width:100%}
+.rm:hover,.rm.on{background:var(--bg);border-color:var(--bd)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:14px}
+.m{max-width:80%;align-self:flex-start;background:var(--bd);padding:8px 13px;border-radius:18px 18px 18px 5px;position:relative;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--g);color:#fff;border-radius:18px 18px 5px 18px}
+.m b{display:block;font-size:.74rem;opacity:.75}
+.m img{display:block;max-width:100%;border-radius:12px;margin-top:4px}
+.m.del{opacity:.6;font-style:italic;background:none;border:1px dashed var(--bd);color:var(--mut)}
+.m .x{position:absolute;top:-9px;right:-4px;background:var(--sf);border:1px solid var(--bd);width:26px;height:26px;padding:3px;display:none;color:var(--mut)}
 .m:hover .x,.m:focus-within .x{display:inline-flex}
 @media(hover:none){.m .x{display:inline-flex}}
-.tf{width:min(100%,325px);height:580px;border:0;border-radius:14px;margin-top:6px;background:#000}
+.tf{width:min(100%,325px);height:580px;border:0;border-radius:16px;margin-top:6px;background:#000;display:block}
 .cmp{display:flex;gap:6px;padding:10px;border-top:1px solid var(--bd);align-items:center}
 .cmp input{flex:1}
 .back{display:none}
 @media(max-width:760px){.chat{grid-template-columns:1fr;height:calc(100vh - 118px)}.chat.in .side{display:none}.chat:not(.in) .room{display:none}.back{display:inline-flex}}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:16px}
-.nt{padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;font:600 1.05rem/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;border-radius:6px 6px 22px 6px;box-shadow:3px 6px 14px rgba(60,30,90,.2);color:#3a2a14;position:relative;overflow-wrap:anywhere}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin-top:18px}
+.nt{padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;font:600 1.05rem/1.35 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;border-radius:6px 6px 24px 6px;box-shadow:3px 8px 16px -4px rgba(60,30,90,.3);color:#3a2a14;position:relative;overflow-wrap:anywhere}
 .nt:nth-child(3n){transform:rotate(1.4deg)}.nt:nth-child(3n+1){transform:rotate(-1.2deg)}
-.nt small{font:600 .72rem "Avenir Next",system-ui,sans-serif;opacity:.75;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.nt small{font:600 .72rem "Be Vietnam Pro",system-ui,sans-serif;opacity:.8;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .s0{background:#ffe27a}.s1{background:#ffb8d0}.s2{background:#b9f0d2}.s3{background:#bcd8ff}
 .s4{background:#2b2b3a;color:#f2f0e8;border-radius:4px}
 .s5{background:repeating-linear-gradient(#fffdf5 0 27px,#cfe0f5 27px 28px);border-radius:2px}
 .s5:before{content:"";position:absolute;top:-9px;left:50%;width:56px;height:18px;margin-left:-28px;background:rgba(255,120,150,.55);transform:rotate(-3deg)}
-.sw{display:flex;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}.sw button.on{border-color:var(--ink)}
-.chip{border:1px solid var(--bd);background:var(--sf);border-radius:99px;padding:5px 12px;cursor:pointer;font-size:.85rem}.chip.on{background:var(--g);color:#fff;border-color:transparent}
-.cam{position:relative;aspect-ratio:1;width:min(420px,100%);margin:12px auto;border-radius:44px;overflow:hidden;background:#1d1328;display:grid;place-items:center;text-align:center;color:#fff}
+.sw{display:flex;gap:8px}.sw button{width:30px;height:30px;border-radius:50%;border:3px solid var(--sf);box-shadow:0 0 0 1.5px var(--bd);cursor:pointer}.sw button.on{box-shadow:0 0 0 2.5px var(--ac2)}
+.chip{border:1.5px solid var(--bd);background:var(--sf);border-radius:99px;padding:5px 13px;cursor:pointer;font-size:.86rem;display:inline-flex;align-items:center;gap:7px}
+.chip.on{background:var(--g);color:#fff;border-color:transparent}
+.chip .av{width:26px;height:26px;font-size:.78rem}
+.cam{position:relative;aspect-ratio:1;width:min(420px,100%);margin:14px auto;border-radius:48px;overflow:hidden;background:linear-gradient(135deg,#2b1c47,#4a2a6b);display:grid;place-items:center;text-align:center;color:#fff;box-shadow:0 0 0 6px var(--sf),0 0 0 8px var(--bd),var(--sh)}
 .cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #cv{transform:scaleX(-1)}
-.shut{position:absolute;bottom:14px;left:50%;margin-left:-34px;width:68px;height:68px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer;touch-action:none}
+.shut{position:absolute;bottom:16px;left:50%;margin-left:-35px;width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.28);cursor:pointer;touch-action:none;-webkit-touch-callout:none;user-select:none}
 .shut.rec{background:#ff3b5c;animation:pl 1s infinite}
 @keyframes pl{50%{transform:scale(1.1)}}
-.fd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:14px}
-.lk{border-radius:28px;overflow:hidden;background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh)}
+.fd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:16px}
+.lk{border-radius:30px;overflow:hidden;background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh)}
 .lk .md{aspect-ratio:1;width:100%;object-fit:cover;display:block;background:#000}
-.lk .ft{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.sub{display:flex;gap:6px;margin-bottom:6px}
+.lk .ft{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.sub{display:flex;gap:6px;margin-bottom:8px}
 .mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.mem .md{aspect-ratio:1;width:100%;object-fit:cover;border-radius:14px;cursor:pointer}
-.rk{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bd)}
-.pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bd);flex:none}
+.mem .md{aspect-ratio:1;width:100%;object-fit:cover;border-radius:16px;cursor:pointer}
+.rk{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.pos{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bd);flex:none}
 .p1{background:#ffcf3f;color:#5a3d00}.p2{background:#cfd6e2;color:#33405a}.p3{background:#f0b186;color:#5a2b0b}
-.dot{width:10px;height:10px;border-radius:50%;background:#aaa;display:inline-block}.dot.on{background:#27c46b}
+.dot{width:10px;height:10px;border-radius:50%;background:#b5adc4;display:inline-block}.dot.on{background:#27c46b;box-shadow:0 0 0 4px rgba(39,196,107,.2)}
 .grow{flex:1;min-width:0}
-#md{position:fixed;inset:0;background:rgba(20,8,36,.55);display:none;place-items:center;z-index:50;padding:16px}
+#md{position:fixed;inset:0;background:rgba(20,8,36,.55);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:16px}
 #md.on{display:grid}
-.box{background:var(--sf);border-radius:22px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.box video,.box img{width:100%;border-radius:16px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#241833;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90;max-width:92vw;text-align:center}
+.box{background:var(--sf);border-radius:26px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.box video,.box img{width:100%;border-radius:18px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#241833;color:#fff;padding:11px 20px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
-@media(max-width:640px){.tab{padding:10px 12px}.tab span{display:none}.tab.on span{display:inline}.tab.on:before,.tab.on:after{display:none}.brand span{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:640px){.tab{padding:11px 12px}.tab span{display:none}.tab.on span{display:inline}.tab.on:before,.tab.on:after{display:none}.brand span{display:none}.ph{padding-right:80px}.ph:after{transform:scale(.75);transform-origin:right top}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -126,15 +143,17 @@ main{background:var(--bg);min-height:calc(100vh - 56px);padding:18px 16px calc(2
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-vid" viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="12" rx="2.5"/><path d="m15 11 5-3v8l-5-3z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M10 9.5a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.5M12 14.2h.01"/></symbol>
+<symbol id="logo" viewBox="0 0 56 56"><circle cx="21" cy="28" r="16" fill="#ff5b6e"/><circle cx="35" cy="28" r="16" fill="#6a4dff" fill-opacity=".9"/><path d="M28 13.6A16 16 0 0 1 28 42.4A16 16 0 0 1 28 13.6z" fill="#fff" fill-opacity=".92"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
 </defs></svg>
 
 <section id="auth">
   <div class="card">
-    <svg width="56" height="56" viewBox="0 0 56 56" style="margin:auto"><circle cx="28" cy="28" r="26" fill="url(#lg)"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fff" stroke-width="5"/><circle cx="28" cy="28" r="4" fill="#fff"/></svg>
-    <h2 style="margin:0">ndt space</h2>
-    <p class="mut" style="margin:0">Locket, tường note và tin nhắn dành cho bạn bè.</p>
+    <svg width="84" height="84" style="margin:auto"><use href="#logo"/></svg>
+    <h1 class="wm">Twiny</h1>
+    <p class="mut" style="margin:0">Locket, tường note và tin nhắn cho nhóm bạn thân.</p>
     <input id="name" maxlength="20" placeholder="Tên của bạn" autocomplete="username">
     <input id="pw" type="password" maxlength="40" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password">
     <p id="err" role="alert"></p>
@@ -145,7 +164,7 @@ main{background:var(--bg);min-height:calc(100vh - 56px);padding:18px 16px calc(2
 
 <div id="app">
   <header class="top">
-    <div class="brand"><svg width="26" height="26" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="url(#lg)"/><circle cx="28" cy="28" r="13" fill="none" stroke="#fff" stroke-width="5"/></svg><span>ndt space</span></div>
+    <div class="brand"><svg width="32" height="32"><use href="#logo"/></svg><span>Twiny</span></div>
     <nav class="tabs" id="tabs" role="tablist"></nav>
     <button class="ib" id="menu" aria-label="Tài khoản" style="margin-bottom:8px"><svg class="i"><use href="#i-user"/></svg></button>
   </header>
@@ -193,11 +212,23 @@ main{background:var(--bg);min-height:calc(100vh - 56px);padding:18px 16px calc(2
 
     <section class="view" id="v-tt">
       <div class="card">
-        <h2>TikTok</h2>
-        <p class="mut" style="margin-top:0">Dán link video TikTok để xem ngay trong trang. Đăng nhập tài khoản TikTok thì làm ở trang TikTok chính thức (TikTok không cho nhúng trang đăng nhập).</p>
-        <div class="row"><input id="tu" placeholder="https://www.tiktok.com/@ten/video/123…" style="flex:1;min-width:200px"><button class="b" id="tgo"><svg class="i"><use href="#i-play"/></svg>Xem</button><a class="b s" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-tt"/></svg>Đăng nhập TikTok</a></div>
-        <div id="tv" style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap"></div>
-        <div id="th" class="row" style="margin-top:12px"></div>
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Xem TikTok trong Twiny</h2><a class="b s sm" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-tt"/></svg>Mở TikTok để đăng nhập</a></div>
+        <h3>Tài khoản TikTok của bạn</h3>
+        <div class="row"><input id="ta" placeholder="@tên hoặc link TikTok của bạn" style="flex:1;min-width:200px"><button class="b" id="tsv">Lưu</button></div>
+        <h3>Bạn bè trên TikTok</h3>
+        <div id="tl" class="row"></div>
+        <h3>Xem tài khoản hoặc video khác</h3>
+        <div class="row"><input id="tn" placeholder="@tên hoặc link video" style="flex:1;min-width:200px"><button class="b" id="tgo"><svg class="i"><use href="#i-play"/></svg>Xem</button></div>
+        <div id="tv"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-rq">
+      <div class="card">
+        <h2>Hỏi chuỗi bạn bè</h2>
+        <div class="card in"><input id="rq-n" maxlength="24" placeholder="Tên người bạn muốn hỏi chuỗi" autocomplete="off"><input id="rq-t" maxlength="300" placeholder="Link hoặc @tên TikTok của bạn (bắt buộc)" autocomplete="off"><button class="b" id="rq-b"><svg class="i"><use href="#i-send"/></svg>Gửi tin hỏi chuỗi</button></div>
+        <h3>Tin hỏi chuỗi gửi đến bạn</h3><div id="rq-in"></div>
+        <h3>Tin bạn đã gửi</h3><div id="rq-out"></div>
       </div>
     </section>
 
@@ -239,9 +270,9 @@ $('md').onclick=e=>{if(e.target.id=='md')cl()};
 const shrink=(file,w,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,w/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(file)});
 
 /* ---- Thanh tab kiểu Chrome ---- */
-const TB=[['lk','i-cam','Locket'],['nt','i-note','Tường note'],['ch','i-chat','Tin nhắn'],['tt','i-tt','TikTok'],['rk','i-rank','Xếp hạng'],['fr','i-users','Bạn bè']];
-TB.forEach(([id,ic,t])=>{const b=mi('button','tab'+(id=='lk'?' on':''),ic);b.append(mk('span','',t));b.dataset.v=id;b.setAttribute('role','tab');b.onclick=()=>go(id);$('tabs').append(b)});
-const go=id=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==id));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id=='v-'+id));window.scrollTo(0,0)};
+const TB=[['lk','i-cam','Locket','Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],['nt','i-note','Tường note','Dán note lên tường, tự biến mất khi hết giờ.'],['ch','i-chat','Tin nhắn'],['tt','i-tt','TikTok','Xem TikTok của bạn bè ngay trong Twiny.'],['rq','i-ask','Hỏi chuỗi','Nhờ bạn bè gửi tên và link TikTok để vào rep chuỗi.'],['rk','i-rank','Xếp hạng','Ai đang giữ chuỗi dài nhất trong nhóm bạn.'],['fr','i-users','Bạn bè','Kết bạn và xem ai đang online.']];
+TB.forEach(([id,ic,t,d])=>{if(d){const p=mk('div','ph');p.append(mk('h1','',t),mk('p','',d));$('v-'+id).prepend(p)}const b=mi('button','tab'+(id=='lk'?' on':''),ic);b.append(mk('span','',t));b.dataset.v=id;b.setAttribute('role','tab');b.onclick=()=>go(id);$('tabs').append(b)});
+let camStop=()=>{};const go=id=>{if(id!='lk')camStop();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v==id));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id=='v-'+id));window.scrollTo(0,0)};
 document.querySelectorAll('.sub .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.sub .chip').forEach(x=>x.classList.toggle('on',x==c));$('lk-feed').hidden=c.dataset.m!='feed';$('lk-mem').hidden=c.dataset.m!='mem'});
 
 async function start(){
@@ -279,15 +310,20 @@ async function start(){
     const nm=u=>(U[u]||{}).name||'';
     const beat=()=>F.updateDoc(UD(me.uid),{lastSeen:F.serverTimestamp(),key:me.key}).catch(()=>{});beat();setInterval(beat,45000);
     const fail=()=>toast('Chưa gửi được, thử lại nhé.');
+    const myT=()=>(U[me.uid]||{}).tt||'';
+    const tkOK=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/(^|\.)tiktok\.com$/.test(x.hostname)?x.href:''}catch(e){return''}};
+    const norm=u=>{u=(u||'').trim();if(!u)return'';if(u[0]=='@')u='https://www.tiktok.com/'+u;else if(/^(www\.|vm\.|vt\.|m\.)?tiktok\.com/i.test(u))u='https://'+u;else if(/^http:\/\//i.test(u))u=u.replace(/^http:/i,'https:');return tkOK(u)};
+    const ttName=u=>((u||'').match(/@([A-Za-z0-9._]+)/)||[])[1]||'';
+    const saveTT=u=>{const t=norm(u);if(!t)return '';F.updateDoc(UD(me.uid),{tt:t}).catch(()=>{});return t};
 
     /* Người dùng: tài khoản đã xóa không còn trong U nên mọi thứ liên quan tự biến mất */
-    F.onSnapshot(F.query(C('users'),F.limit(500)),s=>{U={};s.docs.forEach(d=>{const x=d.data({serverTimestamps:'estimate'});U[d.id]={id:d.id,name:x.name,key:x.key,days:x.days||0,seen:x.lastSeen?x.lastSeen.toMillis():0}});calc()});
+    F.onSnapshot(F.query(C('users'),F.limit(500)),s=>{U={};s.docs.forEach(d=>{const x=d.data({serverTimestamps:'estimate'});U[d.id]={id:d.id,name:x.name,key:x.key,days:x.days||0,tt:x.tt||'',seen:x.lastSeen?x.lastSeen.toMillis():0}});calc()});
     F.onSnapshot(F.query(C('friends'),F.where('toKey','==',me.key)),s=>{fin=rdoc(s);calc()});
     F.onSnapshot(F.query(C('friends'),F.where('fromUid','==',me.uid)),s=>{fout=rdoc(s);calc()});
-    const calc=()=>{const bk={};Object.values(U).forEach(u=>bk[u.key]=u.id);fu=new Set();
+    const calc=()=>{[['rq-t'],['ta']].forEach(([i])=>{const e=$(i);if(e&&!e.value&&document.activeElement!==e)e.value=myT()});const bk={};Object.values(U).forEach(u=>bk[u.key]=u.id);fu=new Set();
       fin.filter(r=>r.status=='accepted'&&U[r.fromUid]).forEach(r=>fu.add(r.fromUid));
       fout.filter(r=>r.status=='accepted'&&bk[r.toKey]).forEach(r=>fu.add(bk[r.toKey]));
-      dFr();dRk();dNt();dFeed();dMem();dRooms();if(cur&&cur.type=='dm'&&!fu.has(cur.peer))closeRoom()};
+      dFr();dRq();dTT();dRk();dNt();dFeed();dMem();dRooms();if(cur&&cur.type=='dm'&&!fu.has(cur.peer))closeRoom()};
 
     /* Bạn bè */
     const dFr=()=>{const L=$('fl');L.replaceChildren();const n=Date.now();
@@ -300,11 +336,12 @@ async function start(){
       [...fu].forEach(i=>{const u=U[i],d=mk('div','rk'),on=n-u.seen<110000,dot=mk('i','dot'+(on?' on':'')),w=mk('div','grow');
         w.append(mk('b','',u.name),mk('div','mut',(on?'Đang online':'Offline')+' · '+u.days+' ngày chuỗi'));
         const c=mi('button','b s sm','i-chat','Nhắn tin');c.onclick=()=>{go('ch');openRoom(dmRoom(i))};d.append(av(u),w,dot,c);L.append(d)})};
-    $('fb').onclick=async()=>{const n=$('fn').value.trim(),k=key(n);
+    const addFriend=async n=>{n=n.trim();const k=key(n);
       if(k.length<3)return toast('Nhập đúng tên người bạn muốn kết bạn.');if(k==me.key)return toast('Đây là tên của bạn.');
       if([...fin,...fout].some(r=>r.fromKey==k||r.toKey==k))return toast('Đã có lời mời hoặc đã là bạn rồi.');
       const q=Object.values(U).find(u=>u.key==k);if(!q)return toast('Chưa có tài khoản tên "'+n+'".');
       F.addDoc(C('friends'),{fromUid:me.uid,fromName:me.name,fromKey:me.key,toKey:k,toName:q.name,status:'pending',t:F.serverTimestamp()}).then(()=>{$('fn').value='';toast('Đã gửi lời mời kết bạn')}).catch(fail)};
+    $('fb').onclick=()=>addFriend($('fn').value);$('fn').onkeydown=e=>{if(e.key==='Enter')addFriend($('fn').value)};
     F.onSnapshot(F.query(C('friends'),F.where('toKey','==',me.key)),ping((t,x)=>{if(t=='added')toast(x.fromName+' muốn kết bạn với bạn')}));
     F.onSnapshot(F.query(C('friends'),F.where('fromUid','==',me.uid)),ping((t,x)=>{if(t=='modified'&&x.status=='accepted')toast(x.toName+' đã chấp nhận kết bạn')}));
 
@@ -344,12 +381,12 @@ async function start(){
         if(!mine&&cur.type=='group')d.append(mk('b','',nm(m.uid)));
         if(m.del)d.append(mk('span','','Tin nhắn đã được thu hồi'));
         else{if(m.text)d.append(mk('span','',m.text));
-          if(m.img){const i=mk('img');i.src=m.img;i.alt='Ảnh';d.append(i)}
-          if(m.tt){const b=mi('button','b s sm','i-tt','Xem video TikTok');b.onclick=()=>{const f=mk('iframe','tf');f.src='https://www.tiktok.com/embed/v2/'+m.tt;f.allow='autoplay;fullscreen';f.title='TikTok';b.replaceWith(f)};d.append(b)}
+          if((m.img||'').startsWith('data:image/')){const i=mk('img');i.src=m.img;i.alt='Ảnh';d.append(i)}
+          if(/^\d{8,}$/.test(m.tt||'')){const b=mi('button','b s sm','i-tt','Xem video TikTok');b.onclick=()=>{const f=mk('iframe','tf');f.src='https://www.tiktok.com/embed/v2/'+m.tt;f.allow='autoplay;fullscreen';f.title='TikTok';b.replaceWith(f)};d.append(b)}
           if(mine||cur.owner==me.uid){const r=mi('button','ib x','i-undo');r.title='Thu hồi tin nhắn';r.setAttribute('aria-label','Thu hồi');r.onclick=()=>F.updateDoc(F.doc(db,'chats',cur.id,'msgs',m.id),{del:true,text:'',img:'',tt:''}).catch(fail);d.append(r)}}
         L.append(d)});
       if(stick)L.scrollTop=L.scrollHeight};
-    let last=0;const sendMsg=o=>{if(!cur)return;if(Date.now()-last<800)return;last=Date.now();
+    const sendMsg=o=>{if(!cur)return Promise.resolve();
       return F.addDoc(F.collection(db,'chats',cur.id,'msgs'),{uid:me.uid,text:'',img:'',tt:'',...o,t:F.serverTimestamp()}).catch(fail)};
     $('cs').onclick=()=>{const t=$('ci').value.trim();if(t){$('ci').value='';sendMsg({text:t.slice(0,300)})}};
     $('ci').onkeydown=e=>{if(e.key==='Enter')$('cs').click()};
@@ -362,16 +399,63 @@ async function start(){
         F.addDoc(C('chats'),{type:'group',name:n.value.trim(),owner:me.uid,members:[me.uid,...sel],t:F.serverTimestamp()}).then(r=>{cl();toast('Đã tạo nhóm');openRoom({id:r.id,type:'group',name:n.value.trim(),owner:me.uid,n:sel.size+1})}).catch(fail)};
       md('Tạo nhóm chat',n,L,b)};
 
-    /* TikTok */
+    /* TikTok: xem tài khoản bạn bè (không cần dán link) và video */
     const tid=u=>(u.match(/\/(?:video|embed\/v2|player\/v1)\/(\d{8,})/)||[])[1];
-    const hist=()=>{try{return JSON.parse(localStorage.ttl||'[]')}catch(e){return[]}};
+    const loadTT=()=>{document.getElementById('ttjs')?.remove();const s=document.createElement('script');s.id='ttjs';s.async=true;s.src='https://www.tiktok.com/embed.js';document.body.append(s)};
+    const embedCreator=n=>{n=(n||'').replace(/[^A-Za-z0-9._]/g,'');if(!n)return;const w=mk('div');w.style.marginTop='14px';
+      w.innerHTML='<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@'+n+'" data-unique-id="'+n+'" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@'+n+'?refer=creator_embed">@'+n+'</a></section></blockquote>';
+      $('tv').replaceChildren(w);loadTT()};
     const showTT=id=>{const f=mk('iframe','tf');f.src='https://www.tiktok.com/embed/v2/'+id;f.allow='autoplay;fullscreen';f.title='TikTok';f.style.height='640px';
       const s=mi('button','b','i-send','Chia sẻ vào chat');s.onclick=()=>{const r=rooms();if(!r.length)return toast('Chưa có cuộc trò chuyện nào.');const L=mk('div');
         r.forEach(c=>{const b=mk('button','rm',c.name);b.onclick=()=>{go('ch');openRoom(c);cl();sendMsg({tt:id}).then(()=>toast('Đã chia sẻ video'))};L.append(b)});md('Chọn nơi chia sẻ',L)};
-      const w=mk('div');w.append(f,mk('br'),s);$('tv').replaceChildren(w)};
-    const dH=()=>{$('th').replaceChildren(...hist().map(id=>{const b=mi('button','chip','i-tt','Video '+id.slice(-6));b.onclick=()=>showTT(id);return b}))};dH();
-    $('tgo').onclick=()=>{const id=tid($('tu').value.trim());if(!id)return toast('Hãy dán link dạng tiktok.com/@ten/video/…  (link rút gọn vm.tiktok.com cần mở ra rồi copy lại).');
-      localStorage.ttl=JSON.stringify([id,...hist().filter(x=>x!=id)].slice(0,8));dH();showTT(id)};
+      const w=mk('div');w.style.marginTop='14px';w.append(f,mk('br'),s);$('tv').replaceChildren(w)};
+    const dTT=()=>{const L=$('tl');L.replaceChildren();const a=[me.uid,...fu].filter(i=>U[i]&&ttName(U[i].tt));
+      if(!a.length)L.append(mk('p','mut','Chưa có bạn nào lưu tài khoản TikTok. Họ sẽ hiện ở đây sau khi lưu hoặc trả lời tin hỏi chuỗi.'));
+      a.forEach(i=>{const b=mk('button','chip');b.append(av(U[i]),(i==me.uid?'Của tôi ':'')+'@'+ttName(U[i].tt));b.onclick=()=>embedCreator(ttName(U[i].tt));L.append(b)})};
+    $('tsv').onclick=()=>{const t=saveTT($('ta').value);if(!t)return toast('Nhập @tên hoặc link TikTok hợp lệ.');toast('Đã lưu tài khoản TikTok');embedCreator(ttName(t))};
+    $('tgo').onclick=()=>{const v=$('tn').value.trim(),id=tid(v);if(id)return showTT(id);const n=ttName(norm(v)||v)||v.replace(/^@/,'');
+      if(!/^[A-Za-z0-9._]{2,}$/.test(n))return toast('Nhập @tên TikTok hoặc link video.');embedCreator(n)};
+    $('tn').onkeydown=e=>{if(e.key==='Enter')$('tgo').click()};
+
+    /* Hỏi chuỗi */
+    let inbox=[],sent=[];const asking=new Set();
+    const dRq=()=>{
+      const pend=inbox.filter(r=>r.status=='pending'),tb=document.querySelector('[data-v=rq]');tb.querySelector('b')?.remove();if(pend.length)tb.append(mk('b','',pend.length));
+      const A=$('rq-in'),ae=document.activeElement;
+      if(!(ae&&ae.tagName=='INPUT'&&A.contains(ae))){A.replaceChildren();
+        if(!inbox.length)A.append(mk('p','mut','Chưa có ai hỏi chuỗi bạn.'));
+        inbox.forEach(r=>{const b=mk('div','card in');
+          if(r.status=='pending'){const n=mk('input'),l=mk('input'),g=mi('button','b','i-send','Gửi cho '+r.fromName);
+            n.placeholder='Tên của bạn';n.maxLength=24;n.value=me.name;l.placeholder='Link hoặc @tên TikTok của bạn';l.maxLength=300;l.value=myT();
+            g.onclick=()=>{const u=norm(l.value),nn=n.value.trim();if(!nn||!u)return toast('Cần nhập tên và link TikTok hợp lệ (ví dụ @ten).');
+              F.updateDoc(F.doc(db,'requests',r.id),{status:'answered',replyName:nn,replyLink:u,replyAt:F.serverTimestamp()}).then(()=>{saveTT(l.value);toast('Đã gửi cho '+r.fromName)}).catch(fail)};
+            b.append(mk('b','',r.fromName+' muốn hỏi chuỗi bạn'),mk('span','mut','Gửi tên và link TikTok của bạn để họ vào rep chuỗi.'));
+            const lk=tkOK(r.fromTT);if(lk){const a=mi('a','b s sm','i-tt','Mở TikTok của '+r.fromName);a.href=lk;a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
+            b.append(n,l,g)}
+          else b.append(mk('span','','Bạn đã trả lời '+r.fromName+'.'));
+          A.append(b)})}
+      const S=$('rq-out');S.replaceChildren();
+      if(!sent.length)S.append(mk('p','mut','Bạn chưa hỏi chuỗi ai.'));
+      sent.forEach(r=>{const d=mk('div','rk'),w=mk('div','grow');
+        if(r.status=='pending'){w.append(mk('b','',r.toName),mk('div','mut','Đang chờ trả lời…'));d.append(w)}
+        else{w.append(mk('b','',r.replyName),mk('div','mut','Đã gửi link TikTok cho bạn'));d.append(w);
+          const a=mi('a','b s sm','i-tt','Mở TikTok');a.href=tkOK(r.replyLink)||'#';a.target='_blank';a.rel='noopener noreferrer';
+          const v=mk('button','b s sm','Xem ngay');v.onclick=()=>{go('tt');embedCreator(ttName(r.replyLink))};
+          const f=mk('button','b sm','Kết bạn');f.onclick=()=>addFriend(r.toName);d.append(a,v,f)}
+        S.append(d)})};
+    $('rq-b').onclick=async()=>{const n=$('rq-n').value.trim(),k=key(n);
+      if(k.length<3)return toast('Nhập đúng tên người bạn muốn hỏi chuỗi.');
+      if(k==me.key)return toast('Đây là tên của bạn.');
+      if(sent.some(r=>r.toKey==k&&r.status=='pending'))return toast('Bạn đã hỏi người này rồi, đang chờ họ trả lời.');
+      const tt=norm($('rq-t').value);if(!tt)return toast('Hãy nhập link hoặc @tên TikTok của bạn để người kia vào rep chuỗi.');
+      const u=Object.values(U).find(x=>x.key==k);if(!u)return toast('Chưa có tài khoản tên "'+n+'". Hãy nhờ họ tạo tài khoản trước.');
+      if(asking.has(k))return;asking.add(k);
+      try{await F.addDoc(C('requests'),{fromUid:me.uid,fromName:me.name,fromTT:tt,toKey:k,toName:u.name,status:'pending',t:F.serverTimestamp()});saveTT(tt);$('rq-n').value='';toast('Đã gửi tin hỏi chuỗi')}catch(e){fail()}finally{asking.delete(k)}};
+    $('rq-n').onkeydown=e=>{if(e.key==='Enter')$('rq-b').click()};
+    F.onSnapshot(F.query(C('requests'),F.where('toKey','==',me.key)),s=>{inbox=rdoc(s);dRq()});
+    F.onSnapshot(F.query(C('requests'),F.where('fromUid','==',me.uid)),s=>{sent=rdoc(s);dRq()});
+    F.onSnapshot(F.query(C('requests'),F.where('toKey','==',me.key)),ping((t,x)=>{if(t=='added')toast(x.fromName+' vừa hỏi chuỗi bạn')}));
+    F.onSnapshot(F.query(C('requests'),F.where('fromUid','==',me.uid)),ping((t,x)=>{if(t=='modified'&&x.status=='answered')toast(x.replyName+' đã gửi link TikTok cho bạn')}));
 
     /* Locket: camera, chụp ảnh / quay video ngắn */
     let stream,rec,chunks=[],media=null,t0=0,tm;
@@ -382,18 +466,20 @@ async function start(){
     $('redo').onclick=()=>{media=null;$('pv').hidden=true;$('cv').hidden=false;$('shut').hidden=false;$('hint').hidden=false;$('send').hidden=true};
     const snap=()=>{const v=$('cv'),s=Math.min(v.videoWidth,v.videoHeight),c=document.createElement('canvas');c.width=c.height=640;const x=c.getContext('2d');x.translate(640,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,640,640);preview({kind:'img',data:c.toDataURL('image/jpeg',.72)})};
     const stopRec=()=>{clearTimeout(tm);$('shut').classList.remove('rec');if(rec&&rec.state=='recording')rec.stop()};
-    $('shut').onpointerdown=e=>{e.preventDefault();t0=Date.now();chunks=[];
-      if(!window.MediaRecorder){return}
-      try{const mt=['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:350000});
+    let norec=false;
+    $('shut').oncontextmenu=e=>e.preventDefault();
+    $('shut').onpointerdown=e=>{e.preventDefault();t0=Date.now();chunks=[];norec=!window.MediaRecorder;if(norec)return;
+      try{const mt=['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t)),o={videoBitsPerSecond:450000};if(mt)o.mimeType=mt;rec=new MediaRecorder(stream,o);
         rec.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
-        rec.onstop=()=>{if(Date.now()-t0<400)return snap();const r=new FileReader();r.onload=()=>{if(r.result.length>950000){toast('Video quá nặng, hãy quay ngắn hơn.');return}preview({kind:'vid',data:r.result})};r.readAsDataURL(new Blob(chunks,{type:rec.mimeType}))};
-        rec.start();$('shut').classList.add('rec');tm=setTimeout(stopRec,5000)}catch(x){}};
-    $('shut').onpointerup=$('shut').onpointercancel=()=>{if(rec&&rec.state=='recording')stopRec();else if(Date.now()-t0<400||!window.MediaRecorder)snap()};
+        rec.onstop=()=>{$('shut').classList.remove('rec');if(Date.now()-t0<500)return snap();const r=new FileReader();r.onload=()=>{if(r.result.length>950000){toast('Video quá nặng, hãy quay ngắn hơn.');return}preview({kind:'vid',data:r.result})};r.readAsDataURL(new Blob(chunks,{type:rec.mimeType||'video/webm'}))};
+        rec.start();$('shut').classList.add('rec');tm=setTimeout(stopRec,5000)}catch(x){norec=true;rec=null}};
+    $('shut').onpointerup=$('shut').onpointercancel=()=>{if(rec&&rec.state=='recording')stopRec();else if(norec)snap()};
+    camStop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cv').srcObject=null;$('cv').hidden=true;$('shut').hidden=true;$('camOff').hidden=false;$('pv').hidden=true;$('send').hidden=true;$('hint').hidden=false;media=null};
     $('post').onclick=()=>{if(!media)return;F.addDoc(C('locket'),{uid:me.uid,name:me.name,kind:media.kind,data:media.data,cap:$('cap').value.trim().slice(0,60),rx:{},t:F.serverTimestamp()}).then(()=>{$('cap').value='';$('redo').click();toast('Đã gửi Locket cho bạn bè')}).catch(()=>toast('Chưa gửi được. Ảnh hoặc video có thể quá nặng.'))};
     F.onSnapshot(F.query(C('locket'),F.orderBy('t','desc'),F.limit(60)),s=>{LK=rdoc(s);dFeed();dMem()});
     F.onSnapshot(F.query(C('locket'),F.orderBy('t','desc'),F.limit(60)),ping((t,x)=>{if(t=='added'&&x.uid!=me.uid&&vis(x.uid))toast(x.name+' vừa gửi một Locket');if(t=='modified'&&x.uid==me.uid)toast('Có người vừa thả cảm xúc vào Locket của bạn')}));
     const RX=['i-heart','i-laugh','i-fire','i-star','i-thumb'];
-    const mediaEl=p=>{const e=p.kind=='vid'?mk('video','md'):mk('img','md');e.src=p.data;if(p.kind=='vid'){e.muted=e.loop=e.autoplay=e.playsInline=true;e.controls=false}else e.alt='Locket của '+p.name;return e};
+    const mediaEl=p=>{if(!(p.data||'').startsWith('data:'))p={...p,data:''};const e=p.kind=='vid'?mk('video','md'):mk('img','md');e.src=p.data;if(p.kind=='vid'){e.muted=e.loop=e.autoplay=e.playsInline=true;e.controls=false}else e.alt='Locket của '+p.name;return e};
     const dFeed=()=>{const L=$('feed');L.replaceChildren();const a=LK.filter(p=>vis(p.uid));
       if(!a.length)L.append(mk('p','mut','Chưa có Locket nào. Chụp một tấm gửi bạn bè nhé.'));
       a.forEach(p=>{const d=mk('div','lk'),f=mk('div','ft'),h=mk('div','row');h.append(av(U[p.uid]));const w=mk('div','grow');w.append(mk('b','',nm(p.uid)),mk('div','mut',ago(ts(p))));h.append(w);
@@ -419,7 +505,7 @@ async function start(){
       o.onclick=async()=>{await Au.signOut(auth);location.reload()};
       x.onclick=async()=>{if(!confirm('Xóa vĩnh viễn tài khoản? Tên bạn sẽ biến khỏi bảng xếp hạng và tin nhắn của bạn cũng biến mất.'))return;
         try{await F.deleteDoc(UD(me.uid));await Au.deleteUser(auth.currentUser);location.reload()}catch(e){toast('Hãy đăng xuất, đăng nhập lại rồi xóa nhé.')}};
-      md(me.name,mk('span','mut','Created by ndt'),o,x)};
+      md(me.name,mk('span','mut','Twiny · tạo bởi ndt'),o,x)};
   }
 }
 if(location.protocol==='file:')$('netmsg').textContent='Hãy đưa trang lên hosting (https) để dùng online.';
