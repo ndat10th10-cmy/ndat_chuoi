@@ -138,6 +138,12 @@ small.net{opacity:.8}
 .hb{font:inherit;font-size:.8rem;background:none;border:1px solid var(--bd);border-radius:999px;color:var(--ink);padding:0 8px;cursor:pointer}
 body:not(.g4) #fx{display:none}
 .help{font-size:.85rem;opacity:.85;padding:8px 14px 0;margin:0;text-align:left}
+#s5 .tabs,#s6 .tabs{display:grid;gap:6px;border-bottom:0;overflow:visible;padding-bottom:8px}
+#s5 .tabs{grid-template-columns:repeat(2,1fr)}#s6 .tabs{grid-template-columns:repeat(3,1fr)}
+#s5 .tabs button,#s6 .tabs button{border:1px solid var(--bd);border-radius:12px;padding:9px 4px;opacity:.9;background:transparent;font-size:.85rem}
+#s5 .tabs button.on,#s6 .tabs button.on{background:linear-gradient(135deg,#ff6fa5,#9b6bff);color:#fff;border-color:transparent;opacity:1}
+#s5 .pane,#s6 .pane{min-height:0;max-height:none;height:min(430px,56vh);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+#s5 .pane>.card2{margin:10px;flex:none}
 </style>
 </head>
 <body>
@@ -174,24 +180,14 @@ body:not(.g4) #fx{display:none}
     <h1>🔥 Chuỗi</h1>
     <div class="tabs"><button data-t="req" class="on">✉️ Hỏi chuỗi</button><button data-t="card">🪪 Thẻ chuỗi</button></div>
     <div class="pane on" id="p-req"><p class="help">✉️ Nhập tên bạn bè để nhắn họ gửi tên và link TikTok. Khi họ trả lời, link hiện ở mục "Tin nhắn bạn đã gửi".</p>
-      <div class="frm"><input id="i-rq" maxlength="24" placeholder="Tên người bạn muốn hỏi chuỗi" autocomplete="off"><button class="btn" id="b-rq">Gửi</button></div>
+      <div class="card2"><input id="i-rq" maxlength="24" placeholder="Tên người bạn muốn hỏi chuỗi" autocomplete="off"><input id="i-rqtt" maxlength="300" placeholder="Link TikTok của bạn (bắt buộc)" autocomplete="off"><button class="btn" id="b-rq">✉️ Gửi tin hỏi chuỗi</button></div>
       <div class="list" id="l-in"><p class="me">🔒 Hãy đăng nhập để dùng mục này.</p></div><div class="list" id="l-out"></div>
     </div>
     <div class="pane" id="p-card"><p class="help">🪪 Tạo thẻ chuỗi tặng bạn bè: họ mở link là chơi như trang quà, không cần tài khoản.</p>
-      <div class="card2" style="margin:10px"><input id="c-name" maxlength="24" placeholder="Tên người nhận thẻ" autocomplete="off"><input id="c-days" type="text" inputmode="numeric" maxlength="4" placeholder="Số ngày chuỗi" autocomplete="off"><input id="c-msg" maxlength="140" placeholder="Lời nhắn riêng (không bắt buộc)" autocomplete="off"><button class="btn" id="b-card">🪪 Tạo thẻ và lấy link</button></div>
+      <div class="card2" style="margin:10px"><input id="c-name" maxlength="24" placeholder="Tên người nhận thẻ" autocomplete="off"><input id="c-days" type="text" inputmode="numeric" maxlength="4" placeholder="Số ngày chuỗi" autocomplete="off"><input id="c-msg" maxlength="140" placeholder="Lời nhắn riêng (không bắt buộc)" autocomplete="off"><input id="c-tt" maxlength="300" placeholder="Link TikTok của bạn (bắt buộc)" autocomplete="off"><button class="btn" id="b-card">🪪 Tạo thẻ và lấy link</button></div>
       <div class="list" id="l-card"><p class="me">🔒 Hãy đăng nhập để tạo thẻ.</p></div>
     </div>
     <button class="btn alt" id="back5">← Quay lại</button>
-  </div>
-</section>
-
-<section class="screen" id="s7" style="justify-content:flex-start">
-  <div class="stk">
-    <h1>✉️ Hỏi chuỗi</h1>
-    <p class="sub" id="g-sub" style="text-align:center">⏳ Đang kiểm tra…</p>
-    <div class="frm"><input id="g-rq" maxlength="24" placeholder="Tên người bạn muốn hỏi chuỗi" autocomplete="off"><button class="btn" id="g-b-rq">Gửi</button></div>
-    <div class="list" id="g-in" style="max-height:45vh"></div>
-    <button class="btn" id="g-go">Vào trang chính ✨</button>
   </div>
 </section>
 
@@ -199,7 +195,7 @@ body:not(.g4) #fx{display:none}
   <div class="stk">
     <h1>🎮 Vui đùa</h1>
     <div class="tabs"><button data-t="play" class="on">🎁 Quà</button><button data-t="rank">🏆 Xếp hạng</button><button data-t="onl">🟢 Online</button><button data-t="fr">🤝 Bạn bè</button><button data-t="wish">💌 Lời chúc</button><button data-t="chat">💬 Chat</button></div>
-    <div class="pane on" id="p-play"><div class="list" style="align-items:center;justify-content:center;text-align:center;gap:14px"><p>Chọn lá bài, mở hộp quà và thắp lại chuỗi lửa nhé! 🔥</p><button class="btn" id="playBtn">🎁 Bắt đầu chơi</button></div></div>
+    <div class="pane on" id="p-play"><div class="list" style="align-items:center;justify-content:center;text-align:center;gap:14px"><span style="font-size:3.2rem">🎁</span><p>Chọn lá bài, mở hộp quà và thắp lại chuỗi lửa nhé! 🔥</p><button class="btn" id="playBtn">🎁 Bắt đầu chơi</button></div></div>
     <div class="pane" id="p-rank"><p class="help">🏆 Top 10 số ngày chuỗi (🔥 từ 7 ngày, 🔥🔥 từ 30 ngày, 👑 từ 100 ngày). Nhập số ngày của bạn để lên bảng.</p><div class="frm"><input id="i-days" type="text" inputmode="numeric" maxlength="4" placeholder="Số ngày chuỗi của bạn" autocomplete="off"><button class="btn" id="b-days">Cập nhật</button></div><div class="list" id="l-rank"><p class="me">🔒 Hãy đăng nhập để xem xếp hạng.</p></div></div>
     <div class="pane" id="p-onl"><p class="help">🟢 Những ai đang online. 🔥 nghĩa là vừa thắp lại chuỗi trong 30 phút gần đây.</p><div class="list" id="l-onl"><p class="me">🔒 Hãy đăng nhập để xem ai đang online.</p></div></div>
     <div class="pane" id="p-fr"><p class="help">🤝 Nhập đúng tên tài khoản của bạn bè để gửi lời mời. Bạn bè hiện trạng thái online và số ngày chuỗi.</p>
@@ -247,9 +243,9 @@ body:not(.g4) #fx{display:none}
       </div>
     </div>
   </div>
-  <a class="acc" href="https://www.tiktok.com/@nt_dat.1010?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer"><i class="tk">♪</i><span>@nt_dat.1010<small>vào rep chuỗi deee</small></span></a>
+  <a class="acc" id="acc" href="https://www.tiktok.com/@nt_dat.1010?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer"><i class="tk">♪</i><span>@nt_dat.1010<small>vào rep chuỗi deee</small></span></a>
   <div class="msg" id="msg">
-    <p id="mt"></p>
+    <p id="mt"></p><button class="btn" id="goMain" style="margin-top:14px">Vào trang chính ✨</button>
   </div>
 </section>
 
@@ -352,8 +348,10 @@ L.onkeydown=function(e){var m={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-2
 window.addEventListener('resize',function(){if($('s4').classList.contains('on'))setPos(dx,dy)});
 $('ok').onclick=function(){$('modal').classList.remove('on');L.focus();check()};
 var snowT=null,sparkT=null,cntT=null;
+var accEl=$('acc'),ACC0={h:accEl.href,t:accEl.querySelector('span').firstChild.nodeValue};
+function setAcc(u){var sp=accEl.querySelector('span').firstChild;if(!u){accEl.href=ACC0.h;sp.nodeValue=ACC0.t;return}accEl.href=u;sp.nodeValue=(u.match(/\/(@[^\/?#]+)/)||[])[1]||'TikTok'}
 function resetGame(){
-  clearInterval(sparkT);clearInterval(cntT);clearInterval(snowT);
+  setAcc('');clearInterval(sparkT);clearInterval(cntT);clearInterval(snowT);
   picked=false;opened=false;seen=false;lit=false;days=0;
   $('grid').classList.remove('lock');document.querySelectorAll('.card').forEach(function(c){c.classList.remove('dim')});
   $('gift').classList.remove('open');fw.classList.remove('lit');$('msg').classList.remove('show');$('soon').classList.remove('show');
@@ -375,7 +373,7 @@ var days=0;
 function confirmDays(){
   var v=$('days').value;
   if(!v){$('derr').textContent='Vui lòng nhập số ngày nhé!';return}
-  days=parseInt(v,10);!window.GIFT.preset&&window.onGift&&window.onGift('days',days);
+  days=parseInt(v,10);!window.GIFT.preset&&window.onGift&&window.onGift('intro',days);
   $('qm').classList.remove('on');
   var c=$('cnt'),n=String(days).length;
   if(days>=3){c.textContent='0';c.className='cnt'+(n>=4?' l4':n===3?' l3':'')}
@@ -387,8 +385,9 @@ function confirmDays(){
 $('days').oninput=function(){var f=this.value.replace(/\D/g,'');$('derr').textContent=f!==this.value?'Chỉ nhập số thôi nhé!':'';this.value=f};
 $('days').onkeydown=function(e){if(e.key==='Enter')confirmDays()};
 $('dok').onclick=confirmDays;
-window.GIFT={card:function(c){var G=window.GIFT;G.preset=1;G.msg=c.msg||'';G.from=c.from||'';name=c.toName;days=c.days;show(2)},setName:function(n){name=n},go:show,cur:function(){return document.querySelector('.screen.on').id}};
-$('goFun').onclick=function(){show(6)};$('playBtn').onclick=function(){var G=window.GIFT;G.preset=0;G.msg='';G.from='';resetGame();show(2)};$('back6').onclick=function(){show(0)};
+window.GIFT={card:function(c){var G=window.GIFT;resetGame();G.preset=1;G.msg=c.msg||'';G.from=c.from||'';name=c.toName;days=c.days;setAcc(c.tt);show(2)},
+  play:function(){var G=window.GIFT;G.preset=0;G.msg='';G.from='';resetGame();show(2)},setName:function(n){name=n},go:show,cur:function(){return document.querySelector('.screen.on').id}};
+$('goFun').onclick=function(){show(6)};$('playBtn').onclick=function(){window.GIFT.play()};$('goMain').onclick=function(){show(0)};$('back6').onclick=function(){show(0)};
 $('goStk').onclick=function(){if(window.GIFT.stk)window.GIFT.stk();else{show(1);$('err').textContent=document.body.classList.contains('on-net')?'Hãy đăng nhập hoặc tạo tài khoản để dùng mục Chuỗi nhé!':'Chưa kết nối online nên chưa dùng được mục Chuỗi.'}};
 $('homeBtn').onclick=function(){show(0)};
 $('back5').onclick=function(){show(0)};
@@ -402,6 +401,7 @@ const $=i=>document.getElementById(i);
 const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
 const mail=n=>key(n)+'@chuoi-ndt.example';
 function row(L,t,me,dim){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';if(dim)p.style.opacity='.75';L.appendChild(p)}
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const tier=n=>n>=100?' 👑':n>=30?' 🔥🔥':n>=7?' 🔥':'';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -416,7 +416,7 @@ async function start(){
   let me=null,pend='';
   const U=id=>F.doc(db,'users',id),err=m=>{$('err').textContent=m};
   const cid=new URLSearchParams(location.search).get('card');
-  if(cid)F.getDoc(F.doc(db,'cards',cid)).then(d=>{if(!d.exists())return err('Thẻ này không còn tồn tại.');const c=d.data();G.card({toName:c.toName,days:c.days,msg:c.msg,from:c.from})}).catch(()=>err('Không mở được thẻ. Hãy kiểm tra Rules của Firestore (mục cards).'));
+  if(cid)F.getDoc(F.doc(db,'cards',cid)).then(d=>{if(!d.exists())return err('Thẻ này không còn tồn tại.');const c=d.data();G.card({toName:c.toName,days:c.days,msg:c.msg,from:c.from,tt:c.tt})}).catch(()=>err('Không mở được thẻ. Hãy kiểm tra Rules của Firestore (mục cards).'));
 
   async function sign(reg){
     const n=$('name').value.trim(),p=$('pw').value;
@@ -443,10 +443,10 @@ async function start(){
       const tm=q=>Promise.race([q,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))]);
       let s=await tm(F.getDoc(U(u.uid)));
       if(!s.exists()){await tm(F.setDoc(U(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()}));s=await tm(F.getDoc(U(u.uid)))}
-      me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name)};
+      me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name),introDay:s.data().introDay||''};
     }catch(e){Au.signOut(auth).catch(()=>{});return err(e.code=='timeout'?'Firestore không phản hồi: hãy tạo Firestore Database (Cơ sở dữ liệu và lưu trữ > Firestore) rồi dán Rules, sau đó bấm Đăng nhập lại.':e.code=='permission-denied'?'Firestore đang chặn (Rules). Hãy dán Rules trong file firestore.rules rồi bấm Publish.':'Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy tạo Firestore Database trong Firebase rồi thử lại. ('+(e.code||e.message)+')')}
     G.setName(me.name);$('who').textContent='👋 Xin chào '+me.name+'! Chọn mục bạn muốn vào nhé.';document.body.classList.add('in');
-    G.stk=()=>G.go(5);if(G.cur()==='s1')G.go(7);
+    G.stk=()=>G.go(5);if(G.cur()==='s1'){if(me.introDay===dayKey())G.go(0);else G.play()}
     live();
   });
 
@@ -476,7 +476,7 @@ async function start(){
   function live(){
     const beat=()=>F.updateDoc(U(me.uid),{lastSeen:F.serverTimestamp(),key:me.key}).catch(()=>{});
     beat();setInterval(beat,45000);
-    window.onGift=(t,d)=>F.updateDoc(U(me.uid),t=='days'?{days:d}:{days:d,litAt:F.serverTimestamp()}).catch(()=>{});
+    window.onGift=(t,d)=>F.updateDoc(U(me.uid),t=='days'?{days:d}:t=='intro'?{days:d,introDay:dayKey()}:{days:d,litAt:F.serverTimestamp()}).catch(()=>{});
 
     F.onSnapshot(F.query(F.collection(db,'users'),F.orderBy('days','desc'),F.limit(10)),s=>{
       const L=$('l-rank');L.replaceChildren();
@@ -507,6 +507,7 @@ async function start(){
     const rdoc=s=>s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).sort((a,b)=>ts(b)-ts(a));
     const fail=()=>toast('Chưa gửi được, thử lại nhé.');
     const ping=fn=>{let f=1;return s=>{if(!f)s.docChanges().forEach(c=>{if(!c.doc.metadata.hasPendingWrites)fn(c.type,c.doc.data())});f=0}};
+    let myTT='';
     const norm=u=>{u=(u||'').trim();if(!u)return '';
       if(u[0]=='@')u='https://www.tiktok.com/'+u;
       else if(/^(www\.|vm\.|vt\.|m\.)?tiktok\.com/i.test(u))u='https://'+u;
@@ -522,11 +523,13 @@ async function start(){
         if(r.status=='pending'){
           const n=mk('input'),l=mk('input'),g=mk('button','btn','Gửi cho '+r.fromName);
           n.placeholder='Tên của bạn';n.maxLength=24;n.value=me.name;
-          l.placeholder='Link TikTok (https://www.tiktok.com/@... hoặc @tên)';l.maxLength=300;
+          l.placeholder='Link TikTok (https://www.tiktok.com/@... hoặc @tên)';l.maxLength=300;l.value=myTT;
           g.onclick=()=>{const u=norm(l.value),nm=n.value.trim();
             if(!nm||!u)return toast('Cần nhập tên và link TikTok hợp lệ (ví dụ @ten hoặc https://www.tiktok.com/@ten)');
             F.updateDoc(F.doc(db,'requests',r.id),{status:'answered',replyName:nm,replyLink:u,replyAt:F.serverTimestamp()}).then(()=>toast('Đã gửi cho '+r.fromName+' ✅')).catch(fail)};
-          b.append(mk('p','me','💌 '+r.fromName+' muốn hỏi chuỗi bạn! Hãy gửi tên và link TikTok của bạn nhé.'),n,l,g);
+          b.append(mk('p','me','💌 '+r.fromName+' muốn hỏi chuỗi bạn! Hãy gửi tên và link TikTok của bạn nhé.'));
+          if(r.fromTT){const a=mk('a','','🎵 Mở TikTok của '+r.fromName+' ↗');a.href=tk(r.fromTT)||'#';a.target='_blank';a.rel='noopener noreferrer';b.append(a)}
+          b.append(n,l,g);
         }else b.append(mk('p','','✅ Bạn đã trả lời '+r.fromName+'.'));
         A.appendChild(b)});
     };
@@ -535,8 +538,7 @@ async function start(){
       const nIn=inbox.filter(r=>r.status=='pending').length;
       $('s5').querySelector('[data-t="req"]').textContent='✉️ Hỏi chuỗi'+(nIn?' ('+nIn+')':'');
       $('goStk').querySelector('b').textContent='Chuỗi'+(nIn?' ('+nIn+')':'');
-      $('g-sub').textContent=nIn?'💌 Có '+nIn+' người đang chờ bạn trả lời!':'Hỏi chuỗi một người bạn hôm nay nhé!';
-      inboxInto($('l-in'),0);inboxInto($('g-in'),1);
+      inboxInto($('l-in'),0);
       row(S,'📤 Tin nhắn bạn đã gửi',0,1);
       if(!sent.length)row(S,'Bạn chưa hỏi chuỗi ai.');
       sent.forEach(r=>{
@@ -552,29 +554,21 @@ async function start(){
       if(k.length<3){toast('Nhập đúng tên người bạn muốn hỏi chuỗi nhé!');return false}
       if(k==me.key){toast('Đây là tên của bạn mà 😄');return false}
       if(sent.some(r=>r.toKey==k&&r.status=='pending')){toast('Bạn đã hỏi người này rồi, đang chờ họ trả lời nhé!');return false}
+      const tt=norm($('i-rqtt').value);
+      if(!tt){toast('Hãy dán link TikTok của bạn để người kia vào rep chuỗi nhé!');return false}
       if(asking.has(k))return false;asking.add(k);
       try{
         const q=await F.getDocs(F.query(F.collection(db,'users'),F.where('key','==',k),F.limit(1)));
         if(q.empty){toast('Chưa có tài khoản tên "'+nm+'". Hãy nhờ họ tạo tài khoản trước nhé!');return false}
-        await F.addDoc(F.collection(db,'requests'),{fromUid:me.uid,fromName:me.name,toKey:k,toName:q.docs[0].data().name||nm,status:'pending',t:F.serverTimestamp()});
-        inp.value='';toast('Đã gửi tin nhắn hỏi chuỗi ✉️');return true;
+        await F.addDoc(F.collection(db,'requests'),{fromUid:me.uid,fromName:me.name,fromTT:tt,toKey:k,toName:q.docs[0].data().name||nm,status:'pending',t:F.serverTimestamp()});
+        inp.value='';F.updateDoc(U(me.uid),{tt}).catch(()=>{});myTT=tt;toast('Đã gửi tin nhắn hỏi chuỗi ✉️');return true;
       }catch(e){fail();return false}finally{asking.delete(k)}
     };
     $('b-rq').onclick=()=>askStreak($('i-rq'));
-    $('g-b-rq').onclick=()=>askStreak($('g-rq')).then(ok=>{if(ok&&G.cur()==='s7')G.go(0)});
-    $('g-rq').onkeydown=e=>{if(e.key==='Enter')$('g-b-rq').click()};
-    $('g-go').onclick=()=>G.go(0);
-    /* Màn hỏi chuỗi chỉ hiện nếu hôm nay tài khoản này chưa hỏi ai */
-    let gateDone=0;
-    const gateCheck=()=>{
-      if(gateDone)return;gateDone=1;
-      const t=new Date().toDateString();
-      if(sent.some(r=>new Date(ts(r)).toDateString()==t)&&G.cur()==='s7')G.go(0);
-    };
     const p1=ping((t,x)=>{if(t=='added')toast('✉️ '+x.fromName+' vừa hỏi chuỗi bạn!')});
     F.onSnapshot(F.query(F.collection(db,'requests'),F.where('toKey','==',me.key)),s=>{p1(s);inbox=rdoc(s);drawReq()});
     const p2=ping((t,x)=>{if(t=='modified'&&x.status=='answered')toast('✅ '+x.replyName+' đã gửi link TikTok cho bạn!')});
-    F.onSnapshot(F.query(F.collection(db,'requests'),F.where('fromUid','==',me.uid)),s=>{p2(s);sent=rdoc(s);drawReq();gateCheck()});
+    F.onSnapshot(F.query(F.collection(db,'requests'),F.where('fromUid','==',me.uid)),s=>{p2(s);sent=rdoc(s);drawReq()});
     $('i-rq').onkeydown=e=>{if(e.key==='Enter')$('b-rq').click()};
 
     /* ---- Kết bạn ---- */
@@ -620,11 +614,13 @@ async function start(){
       const n=$('c-name').value.trim(),d=parseInt($('c-days').value,10),m=$('c-msg').value.trim();
       if(!n)return toast('Nhập tên người nhận thẻ nhé!');
       if(!(d>=0&&d<=9999))return toast('Nhập số ngày chuỗi hợp lệ nhé!');
-      F.addDoc(F.collection(db,'cards'),{uid:me.uid,from:me.name,toName:n,days:d,msg:m.slice(0,140),t:F.serverTimestamp()})
-        .then(r=>{$('c-name').value=$('c-days').value=$('c-msg').value='';toast('Đã tạo thẻ! Link đã được sao chép 🪪');copy(cardLink(r.id))}).catch(fail)};
+      const tt=norm($('c-tt').value);if(!tt)return toast('Hãy dán link TikTok của bạn để người nhận vào rep chuỗi nhé!');
+      F.addDoc(F.collection(db,'cards'),{uid:me.uid,from:me.name,toName:n,days:d,msg:m.slice(0,140),tt:tt,t:F.serverTimestamp()})
+        .then(r=>{F.updateDoc(U(me.uid),{tt}).catch(()=>{});myTT=tt;$('c-name').value=$('c-days').value=$('c-msg').value='';toast('Đã tạo thẻ! Link đã được sao chép 🪪');copy(cardLink(r.id))}).catch(fail)};
     F.onSnapshot(F.query(F.collection(db,'cards'),F.where('uid','==',me.uid)),s=>{myCards=rdoc(s);drawCards()});
     /* ---- Cập nhật số ngày chuỗi của chính mình ---- */
-    F.onSnapshot(U(me.uid),s=>{const d=s.data();if(d)$('i-days').placeholder='Chuỗi hiện tại: '+(d.days||0)+' ngày, nhập số mới'});
+    F.onSnapshot(U(me.uid),s=>{const d=s.data();if(!d)return;$('i-days').placeholder='Chuỗi hiện tại: '+(d.days||0)+' ngày, nhập số mới';myTT=d.tt||myTT;
+      [$('i-rqtt'),$('c-tt')].forEach(i=>{if(myTT&&!i.value&&document.activeElement!==i)i.value=myTT})});
     $('i-days').oninput=function(){this.value=this.value.replace(/\D/g,'')};
     $('b-days').onclick=()=>{const d=parseInt($('i-days').value,10);
       if(!(d>=0&&d<=9999))return toast('Nhập số ngày hợp lệ nhé!');
