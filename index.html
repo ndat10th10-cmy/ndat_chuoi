@@ -93,6 +93,19 @@ label{font-weight:700}
 .msg p{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.6}
 .msg small{display:block;margin-top:10px;opacity:.8}
 .net{display:none}.on-net .net{display:block}
+.big{font:inherit;color:var(--ink);width:min(220px,42vw);padding:26px 14px;border-radius:22px;border:2px solid var(--bd);background:var(--sf);box-shadow:0 8px 20px var(--sh);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .25s}
+.big:hover{transform:translateY(-8px)}
+.big span{font-size:3rem}.big b{font-size:1.3rem}.big small{opacity:.8}
+.stk{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;background:var(--sf);border:2px solid var(--bd);border-radius:22px;padding:16px;box-shadow:0 12px 30px var(--sh);text-align:left}
+.stk h1{text-align:center;font-size:1.5rem}
+.stk .pane{min-height:340px;max-height:55vh}
+.card2{display:flex;flex-direction:column;gap:6px;border:1px solid var(--bd);border-radius:12px;padding:10px}
+.card2 input{width:100%;text-align:left;padding:8px 12px;font-size:1rem}
+.card2 .btn{padding:8px 16px;font-size:1rem}
+.list a{color:inherit;font-weight:700}
+#homeBtn{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:14px;z-index:90;padding:4px 14px;font-size:1.2rem}
+.in #homeBtn{display:block}
+body:not(.g4) #snow,body:not(.g4) #frost{display:none}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn.alt{background:var(--sf);color:var(--ink);border:2px solid var(--bd);box-shadow:none}
 .note{font-weight:800;font-size:1.05rem}
@@ -136,6 +149,34 @@ small.net{opacity:.8}
     <button class="btn net" id="li">✨ Đăng nhập ✨</button>
     <button class="btn net alt" id="su">Tạo tài khoản</button>
     <button class="btn" id="go">✨ Bắt đầu ✨</button>
+  </div>
+  <small id="netmsg">⏳ Đang kết nối online…</small>
+</section>
+
+<section class="screen" id="s0">
+  <h1>Chọn mục bạn muốn vào 👇</h1>
+  <div class="row">
+    <button class="big" id="goFun"><span>🎮</span><b>Vui đùa</b><small>Nhận quà, lời chúc, chat chung</small></button>
+    <button class="big" id="goStk"><span>🔥</span><b>Chuỗi</b><small>Xếp hạng, hỏi chuỗi, kết bạn</small></button>
+  </div>
+  <p class="sub" id="s0msg"></p>
+</section>
+
+<section class="screen" id="s5" style="justify-content:flex-start">
+  <div class="stk">
+    <h1>🔥 Chuỗi</h1>
+    <div class="tabs"><button data-t="rank" class="on">🏆 Xếp hạng</button><button data-t="onl">🟢 Online</button><button data-t="req">✉️ Hỏi chuỗi</button><button data-t="fr">🤝 Bạn bè</button></div>
+    <div class="pane on" id="p-rank"><div class="list" id="l-rank"></div></div>
+    <div class="pane" id="p-onl"><div class="list" id="l-onl"></div></div>
+    <div class="pane" id="p-req">
+      <div class="frm"><input id="i-rq" maxlength="24" placeholder="Tên người bạn muốn hỏi chuỗi" autocomplete="off"><button class="btn" id="b-rq">Gửi</button></div>
+      <div class="list" id="l-in"></div><div class="list" id="l-out"></div>
+    </div>
+    <div class="pane" id="p-fr">
+      <div class="frm"><input id="i-fr" maxlength="24" placeholder="Tên người bạn muốn kết bạn" autocomplete="off"><button class="btn" id="b-fr">Kết bạn</button></div>
+      <div class="list" id="l-fr"></div>
+    </div>
+    <button class="btn alt" id="back5">← Quay lại</button>
   </div>
 </section>
 
@@ -183,12 +224,11 @@ small.net{opacity:.8}
 <div id="modal" role="dialog" aria-modal="true">
   <div class="box"><span>Đưa bật lửa lại gần chuỗi lửa để thắp sáng nhé! 🔥</span><button class="btn" id="ok">Đã hiểu ✨</button></div>
 </div>
-<button class="btn" id="hubBtn">💬 Cộng đồng</button>
+<button class="btn alt" id="homeBtn" aria-label="Trang chọn mục">🏠</button>
+<button class="btn" id="hubBtn">💬 Lời chúc và chat</button>
 <div id="hub" role="dialog" aria-label="Cộng đồng">
-  <div class="tabs"><button data-t="rank" class="on">🏆 Xếp hạng</button><button data-t="onl">🟢 Online</button><button data-t="wish">💌 Lời chúc</button><button data-t="chat">💬 Chat</button></div>
-  <div class="pane on" id="p-rank"><div class="list" id="l-rank"></div></div>
-  <div class="pane" id="p-onl"><div class="list" id="l-onl"></div></div>
-  <div class="pane" id="p-wish"><div class="list" id="l-wish"></div><div class="frm"><input id="i-wish" maxlength="140" placeholder="Viết lời chúc..." autocomplete="off"><button class="btn" id="b-wish">Gửi</button></div></div>
+  <div class="tabs"><button data-t="wish" class="on">💌 Lời chúc</button><button data-t="chat">💬 Chat</button></div>
+  <div class="pane on" id="p-wish"><div class="list" id="l-wish"></div><div class="frm"><input id="i-wish" maxlength="140" placeholder="Viết lời chúc..." autocomplete="off"><button class="btn" id="b-wish">Gửi</button></div></div>
   <div class="pane" id="p-chat"><div class="list" id="l-chat"></div><div class="frm"><input id="i-chat" maxlength="140" placeholder="Nhắn gì đó..." autocomplete="off"><button class="btn" id="b-chat">Gửi</button></div></div>
   <div class="frm" style="justify-content:space-between;align-items:center;font-size:.85rem"><span id="who"></span><button class="btn alt" id="out" style="padding:6px 14px;font-size:.9rem">Đăng xuất</button></div>
 </div>
@@ -203,12 +243,13 @@ small.net{opacity:.8}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},name='',picked=false,opened=false,clicks=0;
-function show(n){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$('s'+n).classList.add('on');window.scrollTo(0,0)}
+var lastGame=2;
+function show(n){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$('s'+n).classList.add('on');if(n>=2&&n<=4)lastGame=n;document.body.classList.toggle('g4',n===4);window.scrollTo(0,0)}
 
 function start(){
   var v=$('name').value.trim();
   if(!v){$('err').textContent='Vui lòng nhập tên của bạn trước nhé!';$('name').focus();return}
-  name=v;show(2);
+  name=v;show(0);
 }
 $('go').onclick=start;
 $('name').onkeydown=function(e){if(e.key==='Enter'){if(document.body.classList.contains('on-net'))$('pw').focus();else start()}};
@@ -311,6 +352,10 @@ $('days').oninput=function(){var f=this.value.replace(/\D/g,'');$('derr').textCo
 $('days').onkeydown=function(e){if(e.key==='Enter')confirmDays()};
 $('dok').onclick=confirmDays;
 window.GIFT={setName:function(n){name=n},go:show,cur:function(){return document.querySelector('.screen.on').id}};
+$('goFun').onclick=function(){show(lastGame)};
+$('goStk').onclick=function(){if(window.GIFT.stk)window.GIFT.stk();else $('s0msg').textContent='Hãy tải lại trang và đăng nhập để vào mục Chuỗi nhé!'};
+$('homeBtn').onclick=function(){$('hub').classList.remove('on');show(0)};
+$('back5').onclick=function(){show(0)};
 })();
 </script>
 <script type="module">
@@ -322,6 +367,9 @@ const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().rep
 const mail=n=>key(n)+'@chuoi-ndt.example';
 function row(L,t,me,dim){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';if(dim)p.style.opacity='.75';L.appendChild(p)}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tk=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/(^|\.)tiktok\.com$/.test(x.hostname)?x.href:''}catch(e){return ''}};
+const tabs=root=>{const t=root.querySelectorAll('.tabs button'),p=root.querySelectorAll('.pane');t.forEach(b=>b.onclick=()=>{t.forEach(x=>x.classList.remove('on'));p.forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')})};
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/',G=window.GIFT;
   const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
@@ -350,11 +398,11 @@ async function start(){
     if(!u||me)return;
     try{
       let s=await F.getDoc(U(u.uid));
-      if(!s.exists()){await F.setDoc(U(u.uid),{name:pend||'Bạn',days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(U(u.uid))}
-      me={uid:u.uid,name:s.data().name};
+      if(!s.exists()){await F.setDoc(U(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(U(u.uid))}
+      me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name)};
     }catch(e){return err('Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy kiểm tra Firestore và Rules nhé.')}
     G.setName(me.name);$('who').textContent='👤 '+me.name;document.body.classList.add('in');
-    if(G.cur()==='s1')G.go(2);
+    G.stk=()=>G.go(5);if(G.cur()==='s1')G.go(0);
     live();
   });
 
@@ -379,7 +427,7 @@ async function start(){
   }
 
   function live(){
-    const beat=()=>F.updateDoc(U(me.uid),{lastSeen:F.serverTimestamp()}).catch(()=>{});
+    const beat=()=>F.updateDoc(U(me.uid),{lastSeen:F.serverTimestamp(),key:me.key}).catch(()=>{});
     beat();setInterval(beat,45000);
     window.onGift=(t,d)=>F.updateDoc(U(me.uid),t=='days'?{days:d}:{days:d,litAt:F.serverTimestamp()}).catch(()=>{});
 
@@ -393,11 +441,11 @@ async function start(){
       const n=Date.now(),L=$('l-onl'),a=on.filter(u=>n-u.lastSeen<110000),lit=u=>n-u.litAt<1800000;
       L.replaceChildren();
       row(L,'🟢 '+a.length+' đang online · 🔥 '+a.filter(lit).length+' đã thắp lại chuỗi',0,1);
-      a.forEach(u=>row(L,'● '+u.name+(lit(u)?' 🔥':''),u.id==me.uid));
+      a.forEach(u=>row(L,'● '+u.name+(lit(u)?' 🔥':''),u.id==me.uid));drawFr();
     };
     F.onSnapshot(F.query(F.collection(db,'users'),F.orderBy('lastSeen','desc'),F.limit(40)),s=>{
       on=s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});
-        return{id:d.id,name:x.name,lastSeen:x.lastSeen?x.lastSeen.toMillis():0,litAt:x.litAt?x.litAt.toMillis():0}});
+        return{id:d.id,name:x.name,key:x.key,lastSeen:x.lastSeen?x.lastSeen.toMillis():0,litAt:x.litAt?x.litAt.toMillis():0}});
       on.forEach(u=>{if(u.id!=me.uid&&Date.now()-u.litAt<15000&&seen[u.id]!=u.litAt){seen[u.id]=u.litAt;toast(u.name+' vừa thắp lại chuỗi lửa 🔥')}});
       draw();
     });
@@ -405,13 +453,82 @@ async function start(){
     board('wishes','wish');board('chat','chat');
 
     $('hubBtn').onclick=()=>$('hub').classList.toggle('on');
-    document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-      document.querySelectorAll('.tabs .on,.pane.on').forEach(x=>x.classList.remove('on'));
-      b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')});
+    /* ---- Hỏi chuỗi: tin nhắn yêu cầu người kia gửi tên + link TikTok ---- */
+    let inbox=[],sent=[],fin=[],fout=[];
+    const ts=x=>x.t?x.t.toMillis():Date.now();
+    const rdoc=s=>s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).sort((a,b)=>ts(b)-ts(a));
+    const fail=()=>toast('Chưa gửi được, thử lại nhé.');
+    const ping=fn=>{let f=1;return s=>{if(!f)s.docChanges().forEach(c=>{if(!c.doc.metadata.hasPendingWrites)fn(c.type,c.doc.data())});f=0}};
+    const drawReq=()=>{
+      const A=$('l-in'),S=$('l-out');A.replaceChildren();S.replaceChildren();
+      const nIn=inbox.filter(r=>r.status=='pending').length;$('s5').querySelector('[data-t="req"]').textContent='✉️ Hỏi chuỗi'+(nIn?' ('+nIn+')':'');
+      row(A,'📥 Tin nhắn hỏi chuỗi gửi đến bạn',0,1);
+      if(!inbox.length)row(A,'Chưa có ai hỏi chuỗi bạn.');
+      inbox.forEach(r=>{
+        const b=mk('div','card2');
+        if(r.status=='pending'){
+          const n=mk('input'),l=mk('input'),g=mk('button','btn','Gửi cho '+r.fromName);
+          n.placeholder='Tên của bạn';n.maxLength=24;n.value=me.name;
+          l.placeholder='Link TikTok (https://www.tiktok.com/@...)';l.maxLength=300;
+          g.onclick=()=>{const u=tk(l.value.trim()),nm=n.value.trim();
+            if(!nm||!u)return toast('Cần nhập tên và link TikTok hợp lệ nhé!');
+            F.updateDoc(F.doc(db,'requests',r.id),{status:'answered',replyName:nm,replyLink:u,replyAt:F.serverTimestamp()}).catch(fail)};
+          b.append(mk('p','me','💌 '+r.fromName+' muốn hỏi chuỗi bạn! Hãy gửi tên và link TikTok của bạn nhé.'),n,l,g);
+        }else b.append(mk('p','','✅ Bạn đã trả lời '+r.fromName+'.'));
+        A.appendChild(b)});
+      row(S,'📤 Tin nhắn bạn đã gửi',0,1);
+      if(!sent.length)row(S,'Bạn chưa hỏi chuỗi ai.');
+      sent.forEach(r=>{
+        const p=mk('p','',r.status=='pending'?'⏳ '+r.toName+': đang chờ trả lời':'✅ '+r.replyName+': ');
+        if(r.status!='pending'){const a=mk('a','','Mở TikTok ↗');a.href=tk(r.replyLink)||'#';a.target='_blank';a.rel='noopener noreferrer';p.append(a);const fb=mk('button','btn alt','🤝 Kết bạn');fb.style.cssText='padding:2px 10px;font-size:.85rem;margin-left:8px';fb.onclick=()=>addFriend(r.toName);p.append(fb)}
+        S.appendChild(p)});
+    };
+    $('b-rq').onclick=()=>{
+      const nm=$('i-rq').value.trim(),k=key(nm);
+      if(k.length<3)return toast('Nhập đúng tên người bạn muốn hỏi chuỗi nhé!');
+      if(k==me.key)return toast('Đây là tên của bạn mà 😄');
+      F.addDoc(F.collection(db,'requests'),{fromUid:me.uid,fromName:me.name,toKey:k,toName:nm,status:'pending',t:F.serverTimestamp()})
+        .then(()=>{$('i-rq').value='';toast('Đã gửi tin nhắn hỏi chuỗi ✉️')}).catch(fail)};
+    const p1=ping((t,x)=>{if(t=='added')toast('✉️ '+x.fromName+' vừa hỏi chuỗi bạn!')});
+    F.onSnapshot(F.query(F.collection(db,'requests'),F.where('toKey','==',me.key)),s=>{p1(s);inbox=rdoc(s);drawReq()});
+    const p2=ping((t,x)=>{if(t=='modified'&&x.status=='answered')toast('✅ '+x.replyName+' đã gửi link TikTok cho bạn!')});
+    F.onSnapshot(F.query(F.collection(db,'requests'),F.where('fromUid','==',me.uid)),s=>{p2(s);sent=rdoc(s);drawReq()});
+    $('i-rq').onkeydown=e=>{if(e.key==='Enter')$('b-rq').click()};
+
+    /* ---- Kết bạn ---- */
+    const drawFr=()=>{
+      const L=$('l-fr'),n=Date.now(),isOn=k=>on.some(u=>u.key==k&&n-u.lastSeen<110000);
+      L.replaceChildren();
+      const nf=fin.filter(r=>r.status=='pending').length;$('s5').querySelector('[data-t="fr"]').textContent='🤝 Bạn bè'+(nf?' ('+nf+')':'');
+      fin.filter(r=>r.status=='pending').forEach(r=>{
+        const d=mk('div','card2'),b=mk('button','btn','Chấp nhận');
+        b.onclick=()=>F.updateDoc(F.doc(db,'friends',r.id),{status:'accepted'}).catch(fail);
+        d.append(mk('p','me','🤝 '+r.fromName+' muốn kết bạn với bạn'),b);L.appendChild(d)});
+      fout.filter(r=>r.status=='pending').forEach(r=>row(L,'⏳ Đã gửi lời mời tới '+r.toName,0,1));
+      const fr=[...fin.filter(r=>r.status=='accepted').map(r=>({name:r.fromName,key:r.fromKey})),...fout.filter(r=>r.status=='accepted').map(r=>({name:r.toName,key:r.toKey}))];
+      row(L,'Bạn bè ('+fr.length+')',0,1);
+      fr.forEach(f=>row(L,(isOn(f.key)?'🟢 ':'⚪ ')+f.name));
+    };
+    const addFriend=nm=>{
+      nm=nm.trim();const k=key(nm);
+      if(k.length<3)return toast('Nhập đúng tên bạn muốn kết bạn nhé!');
+      if(k==me.key)return toast('Đây là tên của bạn mà 😄');
+      if([...fin,...fout].some(r=>r.fromKey==k||r.toKey==k))return toast('Đã có lời mời hoặc đã là bạn rồi nhé!');
+      F.addDoc(F.collection(db,'friends'),{fromUid:me.uid,fromName:me.name,fromKey:me.key,toKey:k,toName:nm,status:'pending',t:F.serverTimestamp()})
+        .then(()=>{$('i-fr').value='';toast('Đã gửi lời mời kết bạn 🤝')}).catch(fail)};
+    $('b-fr').onclick=()=>addFriend($('i-fr').value);
+    $('i-fr').onkeydown=e=>{if(e.key==='Enter')addFriend($('i-fr').value)};
+    const p3=ping((t,x)=>{if(t=='added')toast('🤝 '+x.fromName+' muốn kết bạn với bạn!')});
+    F.onSnapshot(F.query(F.collection(db,'friends'),F.where('toKey','==',me.key)),s=>{p3(s);fin=rdoc(s);drawFr()});
+    const p4=ping((t,x)=>{if(t=='modified'&&x.status=='accepted')toast('🎉 '+x.toName+' đã chấp nhận kết bạn!')});
+    F.onSnapshot(F.query(F.collection(db,'friends'),F.where('fromUid','==',me.uid)),s=>{p4(s);fout=rdoc(s);drawFr()});
+    tabs($('hub'));tabs($('s5'));
     $('out').onclick=async()=>{await Au.signOut(auth);location.reload()};
   }
 }
-if(!CFG.apiKey.startsWith('PASTE'))start().catch(e=>console.warn('Firebase:',e));
+const nm=$('netmsg');
+if(CFG.apiKey.startsWith('PASTE'))nm.textContent='⚠️ Chưa dán cấu hình Firebase nên chưa có tính năng online.';
+else start().then(()=>{nm.textContent='🟢 Đã kết nối online'}).catch(e=>{console.warn('Firebase:',e);nm.textContent='⚠️ Chưa kết nối được máy chủ online ('+(e.code||e.message||'lỗi')+'). Đang ở chế độ khách.'});
 </script>
 </body>
 </html>
