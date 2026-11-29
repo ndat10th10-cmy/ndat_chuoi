@@ -373,7 +373,7 @@ const tabs=root=>{const t=root.querySelectorAll('.tabs button'),p=root.querySele
 async function start(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/',G=window.GIFT;
   const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=A.initializeApp(CFG),auth=Au.getAuth(app),db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+  const app=A.initializeApp(CFG),auth=Au.initializeAuth(app,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.inMemoryPersistence]}),db=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
   document.body.classList.add('on-net');
   $('go').textContent='Chơi không cần tài khoản';$('go').classList.add('alt');
   let me=null,pend='';
@@ -385,11 +385,12 @@ async function start(){
     if(key(n).length<3)return err('Tên cần ít nhất 3 chữ cái hoặc số.');
     if(p.length<6)return err('Mật khẩu cần ít nhất 6 ký tự.');
     err('Đang xử lý…');pend=n;
-    try{await (reg?Au.createUserWithEmailAndPassword:Au.signInWithEmailAndPassword)(auth,mail(n),p);err('')}
+    try{await Promise.race([(reg?Au.createUserWithEmailAndPassword:Au.signInWithEmailAndPassword)(auth,mail(n),p),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))]);err('Đã xác thực, đang tải dữ liệu…')}
     catch(e){const c=e.code;
       err(c=='auth/email-already-in-use'?'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.':
         ['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(c)?'Sai tên hoặc mật khẩu.':
         c=='auth/weak-password'?'Mật khẩu quá yếu, hãy thêm ký tự.':
+        c=='timeout'?'Quá lâu không phản hồi. Kiểm tra mạng, tắt VPN/chặn quảng cáo, không dùng tab ẩn danh rồi thử lại.':
         c=='auth/operation-not-allowed'?'Chưa bật đăng nhập Email/Mật khẩu trong Firebase > Authentication > Sign-in method.':
         c=='auth/unauthorized-domain'?'Tên miền này chưa được thêm vào Firebase > Authentication > Settings > Authorized domains.':
         'Không kết nối được, thử lại nhé. ('+(c||e.message)+')')}
@@ -400,10 +401,11 @@ async function start(){
   Au.onAuthStateChanged(auth,async u=>{
     if(!u||me)return;
     try{
-      let s=await F.getDoc(U(u.uid));
-      if(!s.exists()){await F.setDoc(U(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(U(u.uid))}
+      const tm=q=>Promise.race([q,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))]);
+      let s=await tm(F.getDoc(U(u.uid)));
+      if(!s.exists()){await tm(F.setDoc(U(u.uid),{name:pend||'Bạn',key:key(pend||'Bạn'),days:0,lastSeen:F.serverTimestamp()}));s=await tm(F.getDoc(U(u.uid)))}
       me={uid:u.uid,name:s.data().name,key:s.data().key||key(s.data().name)};
-    }catch(e){return err(e.code=='permission-denied'?'Firestore đang chặn (Rules). Hãy dán Rules trong file firestore.rules rồi bấm Publish.':'Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy tạo Firestore Database trong Firebase rồi thử lại. ('+(e.code||e.message)+')')}
+    }catch(e){Au.signOut(auth).catch(()=>{});return err(e.code=='timeout'?'Firestore không phản hồi: hãy tạo Firestore Database (Cơ sở dữ liệu và lưu trữ > Firestore) rồi dán Rules, sau đó bấm Đăng nhập lại.':e.code=='permission-denied'?'Firestore đang chặn (Rules). Hãy dán Rules trong file firestore.rules rồi bấm Publish.':'Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy tạo Firestore Database trong Firebase rồi thử lại. ('+(e.code||e.message)+')')}
     G.setName(me.name);$('who').textContent='👤 '+me.name;document.body.classList.add('in');
     G.stk=()=>G.go(5);if(G.cur()==='s1')G.go(0);
     live();
