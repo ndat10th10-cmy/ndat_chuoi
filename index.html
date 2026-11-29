@@ -92,6 +92,28 @@ label{font-weight:700}
 .msg.show{opacity:1;transform:none;visibility:visible}
 .msg p{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.6}
 .msg small{display:block;margin-top:10px;opacity:.8}
+.net{display:none}.on-net .net{display:block}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn.alt{background:var(--sf);color:var(--ink);border:2px solid var(--bd);box-shadow:none}
+.note{font-weight:800;font-size:1.05rem}
+small.net{opacity:.8}
+#hubBtn{display:none;position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:70;padding:12px 18px;font-size:1rem}
+.in #hubBtn{display:block}
+#hub{position:fixed;z-index:75;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);width:min(380px,calc(100vw - 28px));height:min(520px,70vh);display:none;flex-direction:column;background:var(--sf);backdrop-filter:blur(8px);border:2px solid var(--bd);border-radius:20px;box-shadow:0 18px 40px var(--sh);overflow:hidden;text-align:left}
+#hub.on{display:flex}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;font:inherit;font-size:.82rem;font-weight:700;background:none;border:0;color:var(--ink);padding:10px 2px;cursor:pointer;opacity:.7}
+.tabs button.on{opacity:1;border-bottom:3px solid #ff6fa5}
+.pane{display:none;flex:1;flex-direction:column;min-height:0}
+.pane.on{display:flex}
+.list{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.list p{overflow-wrap:anywhere}
+.list .me{font-weight:800}
+.frm{display:flex;gap:6px;padding:8px;border-top:1px solid var(--bd)}
+.frm input{flex:1;width:auto;min-width:0;padding:8px 12px;font-size:1rem;text-align:left}
+.frm .btn{padding:8px 16px;font-size:1rem}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:95;background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
 #modal,#qm{position:fixed;inset:0;background:rgba(40,10,60,.5);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
 #modal.on,#qm.on{display:flex}
 .box{background:var(--sf);backdrop-filter:blur(6px);border:2px solid var(--bd);border-radius:20px;padding:28px;max-width:380px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:1.2rem;font-weight:700;box-shadow:0 20px 40px var(--sh)}
@@ -104,9 +126,17 @@ label{font-weight:700}
 <section class="screen on" id="s1">
   <h1>🔥 Chào bạn! Nhập tên của bạn để nhận quà nhé 🔥</h1>
   <label for="name">Tên của bạn:</label>
-  <input id="name" type="text" maxlength="30" autocomplete="off">
+  <input id="name" type="text" maxlength="20" autocomplete="username">
+  <label for="pw" class="net">Mật khẩu:</label>
+  <input id="pw" class="net" type="password" maxlength="40" autocomplete="current-password">
+  <p class="note net">📝 Nhớ tên và mật khẩu của bạn nhá</p>
+  <small class="net">Đừng dùng lại mật khẩu của tài khoản khác nhé.</small>
   <p id="err" role="alert"></p>
-  <button class="btn" id="go">✨ Bắt đầu ✨</button>
+  <div class="row">
+    <button class="btn net" id="li">✨ Đăng nhập ✨</button>
+    <button class="btn net alt" id="su">Tạo tài khoản</button>
+    <button class="btn" id="go">✨ Bắt đầu ✨</button>
+  </div>
 </section>
 
 <section class="screen" id="s2">
@@ -153,6 +183,16 @@ label{font-weight:700}
 <div id="modal" role="dialog" aria-modal="true">
   <div class="box"><span>Đưa bật lửa lại gần chuỗi lửa để thắp sáng nhé! 🔥</span><button class="btn" id="ok">Đã hiểu ✨</button></div>
 </div>
+<button class="btn" id="hubBtn">💬 Cộng đồng</button>
+<div id="hub" role="dialog" aria-label="Cộng đồng">
+  <div class="tabs"><button data-t="rank" class="on">🏆 Xếp hạng</button><button data-t="onl">🟢 Online</button><button data-t="wish">💌 Lời chúc</button><button data-t="chat">💬 Chat</button></div>
+  <div class="pane on" id="p-rank"><div class="list" id="l-rank"></div></div>
+  <div class="pane" id="p-onl"><div class="list" id="l-onl"></div></div>
+  <div class="pane" id="p-wish"><div class="list" id="l-wish"></div><div class="frm"><input id="i-wish" maxlength="140" placeholder="Viết lời chúc..." autocomplete="off"><button class="btn" id="b-wish">Gửi</button></div></div>
+  <div class="pane" id="p-chat"><div class="list" id="l-chat"></div><div class="frm"><input id="i-chat" maxlength="140" placeholder="Nhắn gì đó..." autocomplete="off"><button class="btn" id="b-chat">Gửi</button></div></div>
+  <div class="frm" style="justify-content:space-between;align-items:center;font-size:.85rem"><span id="who"></span><button class="btn alt" id="out" style="padding:6px 14px;font-size:.9rem">Đăng xuất</button></div>
+</div>
+<div id="toast" role="status"></div>
 <div id="qm" role="dialog" aria-modal="true">
   <div class="box"><span>Chuỗi của bạn với ndt. 🐛 được bao nhiêu ngày rồi?</span><input id="days" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Số ngày chuỗi"><p id="derr" role="alert"></p><button class="btn" id="dok">Xác nhận ✨</button></div>
 </div>
@@ -171,7 +211,7 @@ function start(){
   name=v;show(2);
 }
 $('go').onclick=start;
-$('name').onkeydown=function(e){if(e.key==='Enter')start()};
+$('name').onkeydown=function(e){if(e.key==='Enter'){if(document.body.classList.contains('on-net'))$('pw').focus();else start()}};
 $('name').oninput=function(){$('err').textContent=''};
 
 var icons=['💖','☀️','🍀','🌟','🎁','🧸'];
@@ -228,7 +268,7 @@ function near(){var a=L.getBoundingClientRect(),f=fw.getBoundingClientRect(),x=a
 function notice(){seen=true;L.classList.add('glow');$('modal').classList.add('on');$('ok').focus()}
 function check(){if(seen&&!lit&&near())ignite()}
 function ignite(){
-  lit=true;fw.classList.add('lit');snowOff();
+  lit=true;fw.classList.add('lit');snowOff();window.onGift&&window.onGift('lit',days);
   $('t4').textContent=name+' ơi! Chuỗi lửa đã sáng lại 🔥';
   $('t4s').textContent='Đây là thông điệp dành cho bạn ✨';
   $('mt').textContent=MSGS[Math.floor(Math.random()*MSGS.length)].replace(/\{n\}/g,function(){return name});
@@ -258,7 +298,7 @@ var days=0;
 function confirmDays(){
   var v=$('days').value;
   if(!v){$('derr').textContent='Vui lòng nhập số ngày nhé!';return}
-  days=parseInt(v,10);
+  days=parseInt(v,10);window.onGift&&window.onGift('days',days);
   $('qm').classList.remove('on');
   var c=$('cnt'),n=String(days).length;
   if(days>=3){c.textContent='0';c.className='cnt'+(n>=4?' l4':n===3?' l3':'')}
@@ -270,7 +310,108 @@ function confirmDays(){
 $('days').oninput=function(){var f=this.value.replace(/\D/g,'');$('derr').textContent=f!==this.value?'Chỉ nhập số thôi nhé!':'';this.value=f};
 $('days').onkeydown=function(e){if(e.key==='Enter')confirmDays()};
 $('dok').onclick=confirmDays;
+window.GIFT={setName:function(n){name=n},go:show,cur:function(){return document.querySelector('.screen.on').id}};
 })();
+</script>
+<script type="module">
+/* ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (xem HUONG-DAN.md) ====== */
+const CFG={apiKey:"AIzaSyA0iQfIWxCtT1At6ompZa6ibG2Dk9r4WBA",authDomain:"chuoi-8ee36.firebaseapp.com",projectId:"chuoi-8ee36",appId:"1:885918953190:web:e17361048f7dfa97051527"};
+/* ======================================================================= */
+const $=i=>document.getElementById(i);
+const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
+const mail=n=>key(n)+'@chuoi-ndt.example';
+function row(L,t,me,dim){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';if(dim)p.style.opacity='.75';L.appendChild(p)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)}
+async function start(){
+  const B='https://www.gstatic.com/firebasejs/10.12.2/',G=window.GIFT;
+  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const auth=Au.getAuth(A.initializeApp(CFG)),db=F.getFirestore();
+  document.body.classList.add('on-net');
+  $('go').textContent='Chơi không cần tài khoản';$('go').classList.add('alt');
+  let me=null,pend='';
+  const U=id=>F.doc(db,'users',id),err=m=>{$('err').textContent=m};
+
+  async function sign(reg){
+    const n=$('name').value.trim(),p=$('pw').value;
+    if(!n)return err('Vui lòng nhập tên của bạn trước nhé!');
+    if(key(n).length<3)return err('Tên cần ít nhất 3 chữ cái hoặc số.');
+    if(p.length<6)return err('Mật khẩu cần ít nhất 6 ký tự.');
+    err('Đang xử lý…');pend=n;
+    try{await (reg?Au.createUserWithEmailAndPassword:Au.signInWithEmailAndPassword)(auth,mail(n),p);err('')}
+    catch(e){const c=e.code;
+      err(c=='auth/email-already-in-use'?'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.':
+        ['auth/invalid-credential','auth/wrong-password','auth/user-not-found'].includes(c)?'Sai tên hoặc mật khẩu.':
+        c=='auth/weak-password'?'Mật khẩu quá yếu, hãy thêm ký tự.':'Không kết nối được, thử lại nhé.')}
+  }
+  $('li').onclick=()=>sign(false);$('su').onclick=()=>sign(true);
+  $('pw').onkeydown=e=>{if(e.key==='Enter')sign(false)};
+
+  Au.onAuthStateChanged(auth,async u=>{
+    if(!u||me)return;
+    try{
+      let s=await F.getDoc(U(u.uid));
+      if(!s.exists()){await F.setDoc(U(u.uid),{name:pend||'Bạn',days:0,lastSeen:F.serverTimestamp()});s=await F.getDoc(U(u.uid))}
+      me={uid:u.uid,name:s.data().name};
+    }catch(e){return err('Đã đăng nhập nhưng chưa kết nối được dữ liệu. Hãy kiểm tra Firestore và Rules nhé.')}
+    G.setName(me.name);$('who').textContent='👤 '+me.name;document.body.classList.add('in');
+    if(G.cur()==='s1')G.go(2);
+    live();
+  });
+
+  function board(col,k){
+    let last=0;
+    F.onSnapshot(F.query(F.collection(db,col),F.orderBy('t','desc'),F.limit(40)),s=>{
+      const L=$('l-'+k),stick=L.scrollTop+L.clientHeight>=L.scrollHeight-40;
+      L.replaceChildren();
+      if(s.empty)row(L,'Chưa có gì, hãy là người đầu tiên!',0,1);
+      s.docs.slice().reverse().forEach(d=>{
+        const x=d.data(),p=document.createElement('p'),b=document.createElement('b');
+        b.textContent=x.name+': ';p.append(b,x.text);L.appendChild(p)});
+      if(stick)L.scrollTop=L.scrollHeight;
+    });
+    const send=()=>{
+      const i=$('i-'+k),t=i.value.trim();
+      if(!t||Date.now()-last<3000)return;
+      last=Date.now();i.value='';
+      F.addDoc(F.collection(db,col),{uid:me.uid,name:me.name,text:t.slice(0,140),t:F.serverTimestamp()}).catch(()=>toast('Chưa gửi được, thử lại nhé.'));
+    };
+    $('b-'+k).onclick=send;$('i-'+k).onkeydown=e=>{if(e.key==='Enter')send()};
+  }
+
+  function live(){
+    const beat=()=>F.updateDoc(U(me.uid),{lastSeen:F.serverTimestamp()}).catch(()=>{});
+    beat();setInterval(beat,45000);
+    window.onGift=(t,d)=>F.updateDoc(U(me.uid),t=='days'?{days:d}:{days:d,litAt:F.serverTimestamp()}).catch(()=>{});
+
+    F.onSnapshot(F.query(F.collection(db,'users'),F.orderBy('days','desc'),F.limit(10)),s=>{
+      const L=$('l-rank');L.replaceChildren();
+      s.docs.forEach((d,i)=>row(L,(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+d.data().name+' — '+d.data().days+' ngày',d.id==me.uid));
+    });
+
+    let on=[];const seen={};
+    const draw=()=>{
+      const n=Date.now(),L=$('l-onl'),a=on.filter(u=>n-u.lastSeen<110000),lit=u=>n-u.litAt<1800000;
+      L.replaceChildren();
+      row(L,'🟢 '+a.length+' đang online · 🔥 '+a.filter(lit).length+' đã thắp lại chuỗi',0,1);
+      a.forEach(u=>row(L,'● '+u.name+(lit(u)?' 🔥':''),u.id==me.uid));
+    };
+    F.onSnapshot(F.query(F.collection(db,'users'),F.orderBy('lastSeen','desc'),F.limit(40)),s=>{
+      on=s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});
+        return{id:d.id,name:x.name,lastSeen:x.lastSeen?x.lastSeen.toMillis():0,litAt:x.litAt?x.litAt.toMillis():0}});
+      on.forEach(u=>{if(u.id!=me.uid&&Date.now()-u.litAt<15000&&seen[u.id]!=u.litAt){seen[u.id]=u.litAt;toast(u.name+' vừa thắp lại chuỗi lửa 🔥')}});
+      draw();
+    });
+    setInterval(draw,15000);
+    board('wishes','wish');board('chat','chat');
+
+    $('hubBtn').onclick=()=>$('hub').classList.toggle('on');
+    document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.tabs .on,.pane.on').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')});
+    $('out').onclick=async()=>{await Au.signOut(auth);location.reload()};
+  }
+}
+if(!CFG.apiKey.startsWith('PASTE'))start().catch(e=>console.warn('Firebase:',e));
 </script>
 </body>
 </html>
