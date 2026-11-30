@@ -637,7 +637,7 @@ main {
 .m.me { align-self: flex-end; background: var(--g); color: var(--onac); border-radius: 18px 18px 5px 18px; }
 .m.highlight { box-shadow: 0 0 0 3px #ffb02e; }
 .m b.m-sender { display: block; font-size: 0.74rem; opacity: 0.8; margin-bottom: 2px; }
-.m img{display:block;width:auto;max-width:min(100%,180px);max-height:220px;object-fit:contain;border-radius:12px;margin-top:5px}
+.m:has(img),.m:has(video){max-width:min(95%,560px)}.m img{display:block;width:auto;max-width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:12px;margin-top:5px;cursor:zoom-in}
 .m video.sticker{display:block;width:min(180px,100%);max-height:220px;border-radius:12px;margin-top:5px;object-fit:contain}
 .m-meta { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 4px; font-size: 0.68rem; opacity: 0.75; }
 .m.del { opacity: 0.6; font-style: italic; background: none; border: 1px dashed var(--bd); color: var(--mut); }
@@ -1266,6 +1266,8 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 .di-island .sgp{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .di-island .sgp:hover{background:rgba(255,255,255,.2);transform:none}
 .di-queue{max-height:96px}
+.media-viewer{position:fixed;inset:0;z-index:15000;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px}.media-viewer img,.media-viewer video{max-width:96vw;max-height:92vh;object-fit:contain;border-radius:12px}
+.reply-quote{padding:5px 8px;border-left:3px solid var(--ac2);font-size:.8rem;background:rgba(120,90,180,.12);border-radius:6px}
 </style>
 </head>
 <body>
@@ -1382,8 +1384,8 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
       </div>
       <div id="di-embed-wrap" class="di-embed-wrap" hidden></div>
       <p class="di-status" id="di-status" role="status"></p>
-      <details class="di-more"><summary>Gợi ý &amp; hàng chờ</summary><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
-      <div class="di-queue" id="di-queue"></div></details>
+      <details class="di-more"><summary>Bài hát gợi ý</summary><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
+      </details><details class="di-more"><summary>Danh sách đã nghe</summary><div class="di-queue" id="di-queue"></div></details>
     </div>
   </div>
 </div>
@@ -1456,7 +1458,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
     <!-- MOBILE-FRIENDLY HOME HUB -->
     <section class="view on" id="v-home">
       <div class="ph"><h1>Trang chính</h1><p>Mở nhanh các chức năng của Twiny.</p></div>
-      <div class="home-grid" id="home-grid"></div>
+      <div class="home-grid" id="home-grid"></div><section class="card" id="publicAnnouncementCard" style="margin-top:14px" hidden><h2>Thông báo</h2><div id="publicAnnouncementList"></div></section>
     </section>
 
     <!-- LOCKET -->
@@ -1563,12 +1565,14 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
           <button type="button" class="ib" id="micBtn" aria-label="Ghi âm tin nhắn thoại" title="Ghi âm tin nhắn thoại"><svg class="i"><use href="#i-mic"/></svg></button>
           <span class="rec-pill" id="recPill" hidden><i class="rec-dot"></i><span id="recTime">0:00</span><button type="button" class="b sm" id="recStop">Dừng</button></span>
           <input id="fi" type="file" accept="image/*,video/*" hidden>
-          <input id="ci" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off">
+          <div id="replyPreview" class="reply-quote" hidden></div><input id="ci" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off">
           <button type="button" class="b" id="cs" aria-label="Gửi tin nhắn"><svg class="i"><use href="#i-send"/></svg></button>
         </div>
       </div>
     </section>
 
+    <!-- HỎI BÀI -->
+    <section class="view" id="v-hw"><div class="card"><h2>Hỏi bài</h2><p class="mut">Đăng câu hỏi, đính kèm ảnh hoặc tệp nhỏ và trao đổi câu trả lời.</p><textarea id="hw-text" maxlength="1000" placeholder="Bạn cần hỏi gì?"></textarea><div class="row"><input id="hw-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx"><button class="b" id="hw-send" type="button">Đăng câu hỏi</button></div><div id="hw-list"></div></div></section>
     <!-- TIKTOK -->
     <section class="view" id="v-tt">
       <div class="card tt-card">
@@ -1646,7 +1650,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
       <div class="card" id="st-ad" hidden style="margin-top:14px">
         <h2>Quản trị</h2>
         <p class="mut" style="margin-top:0">Admin có thể xóa tài khoản và dữ liệu liên quan khỏi toàn bộ hệ thống.</p>
-        <div id="st-al"></div>
+        <div id="st-al"></div><h3>Thông báo toàn hệ thống</h3><textarea id="announcementText" maxlength="500" placeholder="Nội dung thông báo"></textarea><button id="announcementSend" class="b" type="button">Gửi thông báo</button><div id="announcementList"></div>
       </div>
     </section>
 
@@ -1661,7 +1665,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 
     <!-- MINI GAMES HUB -->
     <section class="view" id="v-mg">
-      <div id="mg-hub" class="mg-hub"></div>
+      <div class="card" id="mg-multi"><h2>🎮 Chơi game cùng bạn bè</h2><div class="row"><select id="mg-kind"><option value="caro">Caro 3×3</option><option value="rps">Oẳn tù tì</option></select><select id="mg-peer"><option value="">Chọn bạn bè</option></select><button id="mg-invite" class="b" type="button">Tạo ván</button></div><div id="mg-rooms"></div><div id="mg-board" style="display:grid;grid-template-columns:repeat(3,72px);gap:5px;margin-top:10px"></div><p id="mg-turn" class="mut"></p></div><div id="mg-hub" class="mg-hub"></div>
       <div id="mg-stage" class="card mg-stage" hidden></div>
     </section>
   </main>
@@ -1780,6 +1784,9 @@ const mi = (tag, cls, icon, text) => {
   return el;
 };
 
+window.twinyVideoCrop=(()=>{try{return JSON.parse(localStorage.getItem('twinyVideoCrop')||'{"x":0.5,"y":0.5}')}catch{return{x:.5,y:.5}}})();
+window.twinyVideoStart=Number(localStorage.getItem('twinyVideoStart')||0);
+const showMediaViewer=(src,type)=>{const ov=document.createElement('div');ov.className='media-viewer';ov.onclick=()=>ov.remove();const x=document.createElement(type==='video'?'video':'img');x.src=src;if(type==='video'){x.controls=true;x.autoplay=true;x.playsInline=true;}x.onclick=e=>e.stopPropagation();ov.append(x);document.body.append(ov);};
 const toast = (msg) => {
   const el = $('toast');
   if (!el) return;
@@ -2145,12 +2152,9 @@ const squeeze = (f) =>
     };
     v.onerror = () => no(new Error('Không đọc được video này.'));
     v.onloadedmetadata = () => {
-      if (v.duration > 5.3) return no(new Error('Video dài quá 5 giây.'));
+      const clipStart=Math.max(0,Math.min((v.duration||5)-.25,Number(window.twinyVideoStart)||0));const clipDuration=Math.min(5,(v.duration||5)-clipStart);
       if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return raw();
-      const k = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight));
-      const c = document.createElement('canvas');
-      c.width = (v.videoWidth * k) | 0;
-      c.height = (v.videoHeight * k) | 0;
+      const c=document.createElement('canvas');c.width=c.height=480;const cropSize=Math.min(v.videoWidth,v.videoHeight);const crop=window.twinyVideoCrop||{x:.5,y:.5};const sx=Math.max(0,Math.min(v.videoWidth-cropSize,(v.videoWidth-cropSize)*Number(crop.x??.5)));const sy=Math.max(0,Math.min(v.videoHeight-cropSize,(v.videoHeight-cropSize)*Number(crop.y??.5)));
       const x = c.getContext('2d');
       const mt = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
       const ch = [];
@@ -2170,10 +2174,12 @@ const squeeze = (f) =>
         r.readAsDataURL(new Blob(ch, { type: rec.mimeType || 'video/webm' }));
       };
       const draw = () => {
-        x.drawImage(v, 0, 0, c.width, c.height);
+        x.drawImage(v,sx,sy,cropSize,cropSize,0,0,c.width,c.height);
         if (!v.ended && !v.paused) requestAnimationFrame(draw);
       };
-      v.onended = () => setTimeout(() => rec.stop(), 120);
+      const clipTimer=setTimeout(()=>{try{v.pause();if(rec.state!=='inactive')rec.stop();}catch{}},Math.max(500,clipDuration*1000));
+      v.onended = () => {clearTimeout(clipTimer);setTimeout(()=>{if(rec.state!=='inactive')rec.stop();},120);};
+      try{v.currentTime=clipStart;}catch{}
       rec.start();
       v.play().then(draw).catch(() => {
         try { rec.stop(); } catch {}
@@ -2218,11 +2224,11 @@ service cloud.firestore {
     match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
     match /follows/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
     match /wishes/{w} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
-    match /friends/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.fromUid == request.auth.uid; allow update, delete: if signed(); }
+    match /friends/{f} { function toMe() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && resource.data.toKey == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.key; } allow read: if signed() && (resource.data.fromUid == request.auth.uid || toMe()); allow create: if signed() && request.resource.data.fromUid == request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.toKey is string && request.resource.data.toKey != request.resource.data.fromKey; allow update: if toMe() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'accepted'; allow delete: if signed() && (resource.data.fromUid == request.auth.uid || toMe()); }
     match /chats/{c} {
       allow get: if signed() && (!exists(/databases/$(db)/documents/chats/$(c)) || (resource.data.members is list && request.auth.uid in resource.data.members));
       allow list: if signed() && resource.data.members is list && request.auth.uid in resource.data.members;
-      allow create: if signed() && (request.resource.data.owner == request.auth.uid || (request.resource.data.type == 'dm' && request.auth.uid in request.resource.data.members));
+      allow create: if signed() && (request.resource.data.type != 'group' || (request.resource.data.name is string && request.resource.data.name.size() > 0)) && (request.resource.data.owner == request.auth.uid || (request.resource.data.type == 'dm' && request.auth.uid in request.resource.data.members));
       allow update: if signed() && (resource.data.owner == request.auth.uid || admin() || (resource.data.members is list && request.auth.uid in resource.data.members && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned']) || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) && !(request.auth.uid in request.resource.data.members)))));
       allow delete: if signed() && (resource.data.owner == request.auth.uid || admin() || (resource.data.type == 'dm' && resource.data.members is list && request.auth.uid in resource.data.members));
       match /msgs/{m} {
@@ -2234,8 +2240,8 @@ service cloud.firestore {
         allow delete: if signed() && (admin() || (chatMember() && (resource.data.uid == request.auth.uid || get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid)));
       }
     }
-    match /notes/{n} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
-    match /locket/{l} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','cm']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['rx']) || request.resource.data.rx.diff(resource.data.rx).affectedKeys().hasOnly([request.auth.uid])) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cm']) || (request.resource.data.cm is list && request.resource.data.cm.size() <= 60)); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /notes/{n} { allow read: if signed() && (resource.data.uid == request.auth.uid || admin() || (resource.data.audience is list && request.auth.uid in resource.data.audience)); allow update: if signed() && resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && request.resource.data.audience is list; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /locket/{l} { allow read: if signed() && (resource.data.uid == request.auth.uid || admin() || (resource.data.audience is list && request.auth.uid in resource.data.audience)); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed() && ((resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && request.resource.data.audience is list) || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','cm']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['rx']) || request.resource.data.rx.diff(resource.data.rx).affectedKeys().hasOnly([request.auth.uid])) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cm']) || (request.resource.data.cm is list && request.resource.data.cm.size() <= 60)))); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /songs/{s} { allow read: if signed(); allow write: if admin(); }
     match /cards/{c} {
       allow read: if signed() && resource.data.to == request.auth.uid;
@@ -2243,6 +2249,9 @@ service cloud.firestore {
       allow update: if signed() && resource.data.to == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']);
       allow delete: if signed() && (resource.data.to == request.auth.uid || admin());
     }
+    match /gameRooms/{g} { allow read: if signed() && request.auth.uid in resource.data.players; allow create: if signed() && request.resource.data.host == request.auth.uid && request.auth.uid in request.resource.data.players; allow update: if signed() && request.auth.uid in resource.data.players && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cells','turn','status','updatedAt','picks']); allow delete: if signed() && request.auth.uid in resource.data.players; }
+    match /announcements/{a} { allow read: if signed(); allow create: if admin() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 500; allow update, delete: if admin(); }
+    match /homework/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 1000; allow update: if signed() && resource.data.replies is list && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == resource.data.replies.size() + 1 && request.resource.data.replies.size() <= 60 && request.resource.data.replies.hasAll(resource.data.replies) && request.resource.data.replies[resource.data.replies.size()].uid == request.auth.uid && request.resource.data.replies[resource.data.replies.size()].text is string && request.resource.data.replies[resource.data.replies.size()].text.size() <= 500; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /memes/{m} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.data is string && request.resource.data.data.size() < 200000; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /msaved/{s} { allow read: if signed() && resource.data.uid == request.auth.uid; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && resource.data.uid == request.auth.uid; }
   }
@@ -2254,6 +2263,7 @@ function initNavigation() {
   const TB = [
     ['home', 'i-home', 'Trang chính'],
     ['ch', 'i-chat', 'Tin nhắn'],
+    ['hw', 'i-note', 'Hỏi bài'],
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
     ['pf', 'i-user', 'Hồ sơ'],
     ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
@@ -2269,6 +2279,8 @@ function initNavigation() {
   tabsEl.replaceChildren();
   const HOME = [
     ['ch', 'i-chat', 'Tin nhắn', 'Chat cá nhân và nhóm'],
+    ['hw', 'i-note', 'Hỏi bài', 'Đăng câu hỏi và trả lời bạn bè'],
+    ['hw', 'i-note', 'Hỏi bài', 'Đăng bài và trả lời câu hỏi'],
     ['fr', 'i-users', 'Bạn bè', 'Tìm và quản lý bạn bè'],
     ['lk', 'i-cam', 'Locket', 'Chia sẻ khoảnh khắc'],
     ['nt', 'i-note', 'Note', 'Ghi và xem note'],
@@ -2641,7 +2653,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const payload = type === 'lit'
         ? { days, streakDay: vnDay, introDay: vnDay, litAt: F.serverTimestamp() }
         : { days, streakDay: vnDay, introDay: vnDay };
-      F.updateDoc(UD(me.uid), payload).catch(fail);
+      return F.runTransaction(db, async (tr) => {
+        const ref = UD(me.uid);
+        const snap = await tr.get(ref);
+        if (!snap.exists()) throw new Error('streak-user-missing');
+        if (type !== 'lit' && (snap.data().streakDay || '') === vnDay) throw new Error('streak-already-committed');
+        tr.update(ref, payload);
+        return true;
+      }).catch((e) => { fail(e); throw e; });
     });
     streakFlow.setCloseHandler(() => {
       const uDoc = MY();
@@ -2932,8 +2951,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       calc();
     });
 
-    F.onSnapshot(F.query(C('friends'), F.where('toKey', '==', me.key)), (s) => { fin = rdoc(s); calc(); });
-    F.onSnapshot(F.query(C('friends'), F.where('fromUid', '==', me.uid)), (s) => { fout = rdoc(s); calc(); });
+    let noteFriendsReady=false,noteOutgoingReady=false,legacyNotesMigrating=false;
+    async function migrateLegacyNotes(){if(!noteFriendsReady||!noteOutgoingReady||legacyNotesMigrating)return;legacyNotesMigrating=true;try{const ss=await F.getDocs(F.query(C('notes'),F.where('uid','==',me.uid),F.limit(120)));await Promise.all(ss.docs.filter(d=>!Array.isArray(d.data().audience)).map(d=>F.updateDoc(d.ref,{audience:[...fu]})));}catch(e){console.warn('Không thể cập nhật quyền xem note cũ',e);}finally{legacyNotesMigrating=false;}}
+    F.onSnapshot(F.query(C('friends'), F.where('toKey', '==', me.key)), (s) => { fin=rdoc(s);noteFriendsReady=true;calc();migrateLegacyNotes();migrateLegacyLocket(); });
+    F.onSnapshot(F.query(C('friends'), F.where('fromUid', '==', me.uid)), (s) => { fout=rdoc(s);noteOutgoingReady=true;calc();migrateLegacyNotes();migrateLegacyLocket(); });
 
     const calc = () => {
       if (!thDone && U[me.uid]) {
@@ -3005,6 +3026,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         q1.docs.forEach((d) => idsToDelete.add(d.id));
         q2.docs.forEach((d) => idsToDelete.add(d.id));
 
+        const [myNotes,myLocket]=await Promise.all([F.getDocs(F.query(C('notes'),F.where('uid','==',me.uid),F.limit(120))),F.getDocs(F.query(C('locket'),F.where('uid','==',me.uid),F.limit(60)))]);
+        await Promise.all([...myNotes.docs,...myLocket.docs].filter(d=>Array.isArray(d.data().audience)&&d.data().audience.includes(peerUid)).map(d=>F.updateDoc(d.ref,{audience:F.arrayRemove(peerUid)})));
         await Promise.all([...idsToDelete].map((id) => F.deleteDoc(F.doc(db, 'friends', id)).catch(() => {})));
         if (cur && cur.type === 'dm' && cur.peer === peerUid) closeRoom();
         toast(`Đã xóa kết bạn với ${peerName}`);
@@ -3137,6 +3160,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       F.addDoc(C('notes'), {
         uid: me.uid,
         name: me.name,
+        audience: [...fu],
         text: t,
         style: ns,
         exp: Date.now() + DUR[nd][1],
@@ -3150,7 +3174,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         })
         .catch(fail);
     };
-    F.onSnapshot(F.query(C('notes'), F.orderBy('t', 'desc'), F.limit(120)), (s) => { NT = rdoc(s); dNt(); });
+    let NTmine=[],NTfriends=[],NTadmin=[];
+    const mergeNotes=()=>{const m=new Map();[...NTfriends,...NTmine,...NTadmin].forEach(x=>m.set(x.id,x));NT=[...m.values()].sort((a,b)=>ts(b)-ts(a)).slice(0,120);dNt();};
+    F.onSnapshot(F.query(C('notes'),F.where('audience','array-contains',me.uid),F.limit(120)),s=>{NTfriends=rdoc(s);mergeNotes();},fail);
+    F.onSnapshot(F.query(C('notes'),F.where('uid','==',me.uid),F.limit(120)),s=>{NTmine=rdoc(s);mergeNotes();},fail);
+    if(me.admin)F.onSnapshot(F.query(C('notes'),F.orderBy('t','desc'),F.limit(120)),s=>{NTadmin=rdoc(s);mergeNotes();},fail);
     const dNt = () => {
       const L = $('wall');
       L.replaceChildren();
@@ -3559,6 +3587,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     $('chBack').onclick = closeRoom;
 
+    let replyingTo=null;
     const dMsgs = () => {
       const L = $('msgs');
       const stick = L.scrollTop + L.clientHeight >= L.scrollHeight - 70;
@@ -3574,12 +3603,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           if (m.del) {
             d.append(mk('span', '', 'Tin nhắn đã được thu hồi'));
           } else {
+            if(m.replyText)d.append(mk('div','reply-quote',`↪ ${m.replyName||''}: ${m.replyText}`));
             if (m.text) d.append(mk('span', '', m.text));
             if ((m.img || '').startsWith('data:image/')) {
               const i = mk('img', m.sticker ? 'sticker' : ''); i.src = m.img; i.alt = m.sticker ? 'Nhãn dán' : 'Ảnh';
-              i.onload = () => { if (stick) L.scrollTop = L.scrollHeight; }; d.append(i);
+              i.onclick=()=>showMediaViewer(i.src,'image');i.onload=()=>{if(stick)L.scrollTop=L.scrollHeight};d.append(i);
             }
-            if ((m.vid || '').startsWith('data:video/')) { const v = mk('video','sticker'); v.src=m.vid; v.controls=true; v.loop=true; v.playsInline=true; v.preload='metadata'; d.append(v); }
+            if ((m.vid || '').startsWith('data:video/')) { const v=mk('video','sticker');v.src=m.vid;v.controls=true;v.loop=true;v.playsInline=true;v.preload='metadata';v.onclick=()=>showMediaViewer(m.vid,'video');d.append(v); }
             if ((m.voice || '').startsWith('data:audio/')) {
               const vWrap = mk('div', 'voice-msg');
               const au = document.createElement('audio');
@@ -3595,6 +3625,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
             }
 
             const acts = mk('div', 'm-acts');
+            const replyBtn=mi('button','ib','i-chat');replyBtn.title='Trả lời';replyBtn.onclick=()=>{replyingTo=m;$('replyPreview').hidden=false;$('replyPreview').textContent=`Trả lời ${nm(m.uid)}: ${(m.text||'Nội dung').slice(0,80)}`;$('ci').focus();};
             const starBtn = mi('button', `ib${isMsgStarred(cur.id, m.id) ? ' starred' : ''}`, 'i-star');
             starBtn.title = 'Đánh dấu sao';
             starBtn.setAttribute('aria-label', 'Đánh dấu sao');
@@ -3604,7 +3635,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
             pinBtn.title = 'Ghim tin nhắn';
             pinBtn.setAttribute('aria-label', 'Ghim tin nhắn');
             pinBtn.onclick = () => pinMsg(m);
-            acts.append(starBtn, pinBtn);
+            acts.append(replyBtn,starBtn,pinBtn);
 
             if (mine || cur.owner === me.uid || me.admin) {
               const r = mi('button', 'ib', 'i-undo');
@@ -3647,11 +3678,17 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }).catch(fail);
     };
 
+    const announceSend=$('announcementSend');if(announceSend)announceSend.onclick=async()=>{const text=$('announcementText').value.trim();if(!me.admin)return toast('Chỉ admin mới được gửi thông báo.');if(!text)return toast('Nhập nội dung thông báo.');try{await F.addDoc(C('announcements'),{uid:me.uid,name:me.name,text,t:F.serverTimestamp()});$('announcementText').value='';}catch(e){fail(e)}};
+    F.onSnapshot(F.query(C('announcements'),F.orderBy('t','desc'),F.limit(30)),ss=>{const items=ss.docs.map(d=>({id:d.id,...d.data()}));for(const id of ['announcementList','publicAnnouncementList']){const box=$(id);if(box){box.replaceChildren();items.forEach(x=>{const a=mk('article','card');a.append(mk('b','',x.name||'Thông báo'),mk('p','',x.text));box.append(a);});}}const pub=$('publicAnnouncementCard');if(pub)pub.hidden=!items.length;if(ss.docChanges().some(c=>c.type==='added'&&!c.doc.metadata.hasPendingWrites)){const x=ss.docChanges().find(c=>c.type==='added').doc.data();if(x.uid!==me.uid)toast('Thông báo: '+x.text);}},()=>{});
+    const peerSel=$('mg-peer'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');let gameUnsub=null;const refreshGamePeers=()=>{peerSel.replaceChildren(mk('option','','Chọn bạn bè'));[...fu].forEach(uid=>{if(U[uid]){const o=mk('option','',nm(uid));o.value=uid;peerSel.append(o);}})};refreshGamePeers();peerSel.onfocus=refreshGamePeers;function openSharedGame(id){if(gameUnsub)gameUnsub();gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{if(!snap.exists())return;const g=snap.data();boardEl.replaceChildren();if(g.game==='rps'){['✊','✋','✌️'].forEach(choice=>{const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';return;}g.cells.forEach((v,i)=>{const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),snap=await tx.get(ref);if(!snap.exists())return;const fresh=snap.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc'},fail)};$('mg-invite').onclick=async()=>{const peer=peerSel.value;if(!peer)return toast('Chọn bạn bè trước.');try{const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'playing',t:F.serverTimestamp()});openSharedGame(r.id)}catch(e){fail(e)}};F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{roomList.replaceChildren();ss.docs.forEach(d=>{const g=d.data(),b=mk('button','b s sm',(g.game==='rps'?'Oẳn tù tì với ':'Caro với ')+(g.names[g.players.find(x=>x!==me.uid)]||'bạn'));b.onclick=()=>openSharedGame(d.id);roomList.append(b)});ss.docChanges().forEach(c=>{const g=c.doc.data();if(c.type==='added'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){seenGameInvites.add(c.doc.id);localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));toast('Bạn được mời chơi '+(g.game==='rps'?'Oẳn tù tì':'Caro')+'. Mở Mini game để vào ván.');}});});const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));window.twinySetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
+    const hwReadFile=f=>new Promise((ok,no)=>{if(!f)return ok(null);if(f.size>500000)return no(Error('Tệp tối đa 500 KB'));const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f);});
+    $('hw-send').onclick=async()=>{const text=$('hw-text').value.trim(),f=$('hw-file').files[0];if(!text&&!f)return toast('Nhập câu hỏi hoặc chọn tệp.');try{const file=await hwReadFile(f);await F.addDoc(C('homework'),{uid:me.uid,name:me.name,text,file,replies:[],t:F.serverTimestamp()});$('hw-text').value='';$('hw-file').value='';}catch(e){toast(e.message||'Không đăng được bài.');}};
+    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.append(mk('b','',x.name||'Bạn'));if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}if(x.text)card.append(mk('p','',x.text));(x.replies||[]).forEach(y=>card.append(mk('p','reply-quote',(y.name||'Bạn')+': '+y.text)));const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
     $('cs').onclick = () => {
       const t = $('ci').value.trim();
       if (t) {
         $('ci').value = '';
-        sendMsg({ text: t.slice(0, 300) });
+        const r=replyingTo;replyingTo=null;$('replyPreview').hidden=true;sendMsg({text:t.slice(0,300),...(r?{replyTo:r.id,replyName:nm(r.uid),replyText:(r.text||'Nội dung').slice(0,100)}:{})});
       }
     };
     $('ci').onkeydown = (e) => { if (e.key === 'Enter') $('cs').click(); };
@@ -4633,6 +4670,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       font: $('lk-font').value, color: $('lk-color').value, size: Number($('lk-size').value),
       position: $('lk-position').value, align: $('lk-align').value, background: $('lk-bg').value,
       shadow: $('lk-shadow').value === 'on',
+      ...(()=>{const e=$('pv').querySelector('.lk-cap');if(!e||!e.dataset.dragged)return {};return {x:parseFloat(e.style.left),y:parseFloat(e.style.top)};})(),
     });
     const styleCaption = (el, settings) => {
       const fonts = { modern: '"Be Vietnam Pro", sans-serif', hand: '"Dancing Script", cursive', serif: 'Georgia, serif' };
@@ -4641,6 +4679,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       el.style.color = /^#[\da-f]{6}$/i.test(settings.color || '') ? settings.color : '#ffffff';
       el.style.fontSize = `${Math.max(14, Math.min(38, Number(settings.size) || 22))}px`;
       el.style.textAlign = ['left', 'center', 'right'].includes(settings.align) ? settings.align : 'center';
+      if(Number.isFinite(Number(settings.x))&&Number.isFinite(Number(settings.y))){el.style.left=Math.max(0,Math.min(100,Number(settings.x)))+'%';el.style.top=Math.max(0,Math.min(100,Number(settings.y)))+'%';el.style.bottom='auto';el.style.transform='none';}
       el.style.background = settings.background === 'soft' ? 'rgba(0,0,0,.36)' : 'transparent';
       el.style.textShadow = settings.shadow === false ? 'none' : '0 2px 8px rgba(0,0,0,.9)';
       el.style.borderRadius = settings.background === 'soft' ? '10px' : '0';
@@ -4651,7 +4690,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       let label = p.querySelector('.lk-cap');
       if (!label) { label = mk('div', 'lk-cap'); p.append(label); }
       label.textContent = $('cap').value.trim();
-      styleCaption(label, captionSettings());
+      const settings=captionSettings();styleCaption(label,settings);label.style.pointerEvents='auto';label.style.touchAction='none';label.style.cursor='move';if(!label.dataset.dragBound){label.dataset.dragBound='1';label.onpointerdown=e=>{label._drag={x:e.clientX,y:e.clientY,left:label.offsetLeft,top:label.offsetTop};label.setPointerCapture(e.pointerId);};label.onpointermove=e=>{if(!label._drag)return;const r=p.getBoundingClientRect();const x=Math.max(0,Math.min(r.width-label.offsetWidth,label._drag.left+e.clientX-label._drag.x));const y=Math.max(0,Math.min(r.height-label.offsetHeight,label._drag.top+e.clientY-label._drag.y));label.style.left=(x/r.width*100)+'%';label.style.top=(y/r.height*100)+'%';label.style.bottom='auto';label.style.width='86%';label.dataset.dragged='1';};label.onpointerup=()=>{label._drag=null;}}
     }
     $('cap').oninput = updateCaptionPreview;
     ['lk-font', 'lk-color', 'lk-size', 'lk-position', 'lk-align', 'lk-bg', 'lk-shadow'].forEach((id) => {
@@ -4737,6 +4776,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       F.addDoc(C('locket'), {
         uid: me.uid,
         name: me.name,
+        audience: [...fu],
         kind: media.kind,
         data: media.data,
         shotAt: media.shotAt,
@@ -4748,11 +4788,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         .then(() => { $('cap').value = ''; $('redo').click(); toast('Đã gửi Locket cho bạn bè'); })
         .catch((e) => ((e && e.code) || '').includes('permission') ? fail(e) : toast('Chưa gửi được. Ảnh hoặc video có thể quá nặng.'));
     };
-    F.onSnapshot(F.query(C('locket'), F.orderBy('t', 'desc'), F.limit(60)), (s) => { LK = rdoc(s); lkRefresh(); dMem(); });
-    F.onSnapshot(F.query(C('locket'), F.orderBy('t', 'desc'), F.limit(60)), ping((t, x) => {
-      if (t === 'added' && x.uid !== me.uid && vis(x.uid)) toast(`${x.name} vừa gửi một Locket`);
-      if (t === 'modified' && x.uid === me.uid) toast('Có người vừa tương tác với Locket của bạn');
-    }));
+    let LKmine=[],LKfriends=[],LKadmin=[];
+    const mergeLocket=()=>{const m=new Map();[...LKfriends,...LKmine,...LKadmin].forEach(x=>m.set(x.id,x));LK=[...m.values()].sort((a,b)=>ts(b)-ts(a)).slice(0,60);lkRefresh();dMem();};
+    async function migrateLegacyLocket(){if(!noteFriendsReady||!noteOutgoingReady)return;try{const ss=await F.getDocs(F.query(C('locket'),F.where('uid','==',me.uid),F.limit(60)));await Promise.all(ss.docs.filter(d=>!Array.isArray(d.data().audience)).map(d=>F.updateDoc(d.ref,{audience:[...fu]})));}catch(e){console.warn('Không thể cập nhật quyền xem Locket cũ',e);}}
+    const friendLocketPing=ping((t,x)=>{if(t==='added'&&vis(x.uid))toast((x.name||'Bạn bè')+' vừa gửi một Locket');});const ownLocketPing=ping((t,x)=>{if(t==='modified')toast('Có người vừa tương tác với Locket của bạn');});
+    F.onSnapshot(F.query(C('locket'),F.where('audience','array-contains',me.uid),F.limit(60)),s=>{LKfriends=rdoc(s);mergeLocket();friendLocketPing(s);},fail);
+    F.onSnapshot(F.query(C('locket'),F.where('uid','==',me.uid),F.limit(60)),s=>{LKmine=rdoc(s);mergeLocket();ownLocketPing(s);},fail);
+    if(me.admin)F.onSnapshot(F.query(C('locket'),F.orderBy('t','desc'),F.limit(60)),s=>{LKadmin=rdoc(s);mergeLocket();},fail);
+    migrateLegacyLocket();
 
     const RX = [['i-heart', 'Yêu thích'], ['i-laugh', 'Haha'], ['i-fire', 'Lửa'], ['i-star', 'Sao'], ['i-thumb', 'Thích']];
     const mediaEl = (p) => {
@@ -5082,6 +5125,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
 
     const editPf = () => {
+      const cropBox=mk('div','card'),cropX=mk('input'),cropY=mk('input'),clipIn=mk('input');cropX.type=cropY.type='range';cropX.min=cropY.min='0';cropX.max=cropY.max='100';cropX.value=String(Math.round(((window.twinyVideoCrop||{}).x??.5)*100));cropY.value=String(Math.round(((window.twinyVideoCrop||{}).y??.5)*100));clipIn.type='range';clipIn.min='0';clipIn.max='30';clipIn.step='.25';clipIn.value=String(Number(localStorage.getItem('twinyVideoStart')||0));cropBox.append(mk('b','','Cắt video bìa (tối đa 5 giây)'),mk('label','','Điểm bắt đầu (giây)'),clipIn,mk('label','','Vùng cắt ngang'),cropX,mk('label','','Vùng cắt dọc'),cropY);const saveCrop=()=>{window.twinyVideoCrop={x:Number(cropX.value)/100,y:Number(cropY.value)/100};localStorage.setItem('twinyVideoCrop',JSON.stringify(window.twinyVideoCrop));};cropX.oninput=cropY.oninput=saveCrop;clipIn.oninput=()=>{window.twinyVideoStart=Number(clipIn.value);localStorage.setItem('twinyVideoStart',String(window.twinyVideoStart));};
+      const displayName=mk('input');displayName.maxLength=24;displayName.value=MY().name||me.name;displayName.placeholder='Tên tài khoản';
       const cap = mk('textarea');
       cap.rows = 3; cap.maxLength = 120;
       cap.placeholder = 'Viết caption cho tài khoản của bạn…';
@@ -5110,35 +5155,21 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         return b;
       };
       const a1 = mkb(' Ảnh đại diện', 'i-user', async (f) => F.updateDoc(UD(me.uid), { av: await sq(f, 96) }));
-      const a2 = mkb(' Ảnh bìa', 'i-img', async (f) => {
-        const d = await shrink(f, 900, 0.65);
-        if (d.length > 900000) throw new Error('Ảnh quá nặng.');
-        await setMedia('cv', 'img', d);
-      });
-      const a3 = mkb(' Nền (ảnh/video ≤5s)', 'i-vid', async (f) => {
-        if (f.type.startsWith('video/')) await setMedia('bg', 'vid', await squeeze(f));
-        else {
-          const d = await shrink(f, 900, 0.6);
-          if (d.length > 900000) throw new Error('Ảnh quá nặng.');
-          await setMedia('bg', 'img', d);
-        }
-      }, 'image/*,video/*');
-      const a4 = mi('button', 'b s sm', 'i-trash', ' Xóa nền');
-      a4.onclick = () => F.deleteDoc(F.doc(db, 'media', `${me.uid}_bg`)).then(() => { MD[`${me.uid}_bg`] = null; dPf(); toast('Đã xóa nền'); }).catch(fail);
+      const a2 = mkb(' Ảnh/video bìa (video tối đa 5 giây)', 'i-img', async (f) => {if(f.type.startsWith('video/')){await setMedia('cv','vid',await squeeze(f));return;}const d=await shrink(f,900,.65);if(d.length>900000)throw new Error('Ảnh quá nặng.');await setMedia('cv','img',d);},'image/*,video/*');
 
       const sv = mi('button', 'b', 'i-send', ' Lưu thay đổi');
       sv.onclick = () => {
-        const patch = { cap: cap.value.trim().slice(0, 120), bdayPublic: Boolean(pubChk.checked) };
+        const newName=displayName.value.trim();if(!newName)return toast('Tên tài khoản không được để trống.');const patch={name:newName.slice(0,24),cap:cap.value.trim().slice(0,120),bdayPublic:Boolean(pubChk.checked)};
         if (dSel.value || mSel.value) {
           const d = parseInt(dSel.value, 10), m = parseInt(mSel.value, 10);
           if (!isValidBirthday(d, m)) return toast('Ngày sinh không hợp lệ.');
           patch.bday = { day: d, month: m };
         }
-        F.updateDoc(UD(me.uid), patch).then(() => { cl(); toast('Đã lưu hồ sơ'); }).catch(fail);
+        F.updateDoc(UD(me.uid),patch).then(()=>{me.name=newName;cl();toast('Đã lưu hồ sơ');}).catch(fail);
       };
       const r = mk('div', 'row');
-      r.append(a1, a2, a3, a4);
-      md('Chỉnh sửa hồ sơ', cap, bdayBox, r, sv);
+      r.append(a1,a2);
+      md('Chỉnh sửa hồ sơ', displayName, cap, bdayBox, cropBox, r, sv);
     };
 
     const nick = (id) => {
@@ -5204,13 +5235,6 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
       const mine = id === me.uid;
       const w = mk('div', 'pfw');
-      const bg = MD[`${id}_bg`];
-      if (bg && (bg.data || '').startsWith('data:')) {
-        const e = bg.kind === 'vid' ? mk('video', 'pbg') : mk('img', 'pbg');
-        e.src = bg.data;
-        if (bg.kind === 'vid') e.muted = e.loop = e.autoplay = e.playsInline = true;
-        w.append(e);
-      }
       const inn = mk('div', 'pfin');
       const cv = mk('div', 'pcv');
       const c = MD[`${id}_cv`];
@@ -5909,6 +5933,7 @@ function initMiniGames() {
     stage.hidden = true;
     stage.replaceChildren();
     hub.hidden = false;
+    if(window.twinySetGameMultiVisible)window.twinySetGameMultiVisible(true);
     if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
     hub.replaceChildren();
 
@@ -5921,9 +5946,7 @@ function initMiniGames() {
         mk('p', '', g.desc),
         mk('div', 'mg-best', g.bestLabel(best))
       );
-      const btn = mk('button', 'b sm', 'Chơi ngay');
-      btn.type = 'button';
-      btn.onclick = () => launchGame(g);
+      const btn=mk('button','b sm','Chơi ngay');btn.type='button';btn.onclick=()=>launchGame(g);
       card.append(btn);
       hub.append(card);
     });
@@ -5935,6 +5958,7 @@ function initMiniGames() {
       activeCleanup = null;
     }
     hub.hidden = true;
+    if(window.twinySetGameMultiVisible)window.twinySetGameMultiVisible(false);
     stage.hidden = false;
     if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
     stage.replaceChildren();
@@ -7323,6 +7347,9 @@ function initDynamicIsland() {
     return window.twinyYouTubeApiPromise;
   };
 
+  // Nạp API sớm để nút Play không phải chờ tải thư viện từ đầu.
+  loadYouTubeAPI().catch(() => {});
+
   const saveQueue = () => {
     try {
       localStorage.setItem(STORAGE_QUEUE, JSON.stringify(queue.slice(-15)));
@@ -7571,7 +7598,6 @@ function initDynamicIsland() {
   const togglePlayPause = () => {
     if (!currentSource) {
       if (urlInput.value.trim()) handleAddAndPlay();
-      else if (queue.length) playAt(currentIndex, true);
       else playRandomSuggestion(true);
       return;
     }
@@ -7683,6 +7709,7 @@ function createStreakFlow() {
   let opened = false;
   let seen = false;
   let lit = false;
+  let igniting = false;
   let days = 0;
   let dx = 0;
   let dy = 0;
@@ -7770,11 +7797,20 @@ function createStreakFlow() {
     $('ok').focus();
   }
 
-  function ignite() {
+  async function ignite() {
+    if (lit || igniting) return;
+    igniting = true;
+    try {
+      if (onCommit) await onCommit('lit', days, vnDayKey());
+    } catch {
+      igniting = false;
+      toast('Chuỗi chưa được lưu. Kiểm tra kết nối rồi thử lại nhé.');
+      return;
+    }
+    igniting = false;
     lit = true;
     fw.classList.add('lit');
     snowOff();
-    if (onCommit) onCommit('lit', days, vnDayKey());
     $('t4').textContent = `${name} ơi! Chuỗi lửa đã sáng lại 🔥`;
     $('t4s').textContent = 'Đây là thông điệp dành cho bạn ✨';
     $('mt').textContent = MSGS[Math.floor(Math.random() * MSGS.length)].replace(/\{n\}/g, () => name);
@@ -7798,7 +7834,7 @@ function createStreakFlow() {
     if (seen && !lit && near()) ignite();
   }
 
-  function confirmDays() {
+  async function confirmDays() {
     const v = daysInput.value.trim();
     if (!v) {
       derr.textContent = 'Vui lòng nhập số ngày nhé!';
@@ -7815,7 +7851,17 @@ function createStreakFlow() {
     } else {
       days = parsed;
     }
-    if (onCommit) onCommit('intro', days, vnDayKey());
+    const confirmButton = $('dok');
+    if (confirmButton.disabled) return;
+    confirmButton.disabled = true;
+    try {
+      if (onCommit) await onCommit('intro', days, vnDayKey());
+    } catch {
+      derr.textContent = 'Chưa lưu được chuỗi. Hãy kiểm tra kết nối rồi thử lại.';
+      confirmButton.disabled = false;
+      return;
+    }
+    confirmButton.disabled = false;
     $('qm').classList.remove('on');
     const c = $('cnt');
     const n = String(days).length;
@@ -7840,6 +7886,7 @@ function createStreakFlow() {
     opened = false;
     seen = false;
     lit = false;
+    igniting = false;
     days = 0;
     dx = 0;
     dy = 0;
