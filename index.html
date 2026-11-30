@@ -565,6 +565,12 @@ main {
 }
 .view { display: none; max-width: 1020px; margin: auto; animation: fadeIn 0.2s ease; }
 .view.on { display: block; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 920px; }
+.home-tile { min-height: 106px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border: 1px solid var(--bd); border-radius: 18px; color: var(--ink); background: var(--sf); box-shadow: var(--sh); cursor: pointer; transition: transform .18s,border-color .18s; }
+.home-tile:hover { transform: translateY(-2px); border-color: var(--ac2); }
+.home-tile .i { width: 24px; height: 24px; color: var(--ac); }
+.home-tile strong,.home-tile small { display: block; }.home-tile small { color: var(--mut); font-size: .76rem; margin-top: 2px; }
+.mobile-nav-toggle { display: none; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 .ph { position: relative; padding: 2px 96px 16px 2px; }
@@ -631,7 +637,8 @@ main {
 .m.me { align-self: flex-end; background: var(--g); color: var(--onac); border-radius: 18px 18px 5px 18px; }
 .m.highlight { box-shadow: 0 0 0 3px #ffb02e; }
 .m b.m-sender { display: block; font-size: 0.74rem; opacity: 0.8; margin-bottom: 2px; }
-.m img { display: block; max-width: 100%; border-radius: 12px; margin-top: 5px; }
+.m img{display:block;width:auto;max-width:min(100%,180px);max-height:220px;object-fit:contain;border-radius:12px;margin-top:5px}
+.m video.sticker{display:block;width:min(180px,100%);max-height:220px;border-radius:12px;margin-top:5px;object-fit:contain}
 .m-meta { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 4px; font-size: 0.68rem; opacity: 0.75; }
 .m.del { opacity: 0.6; font-style: italic; background: none; border: 1px dashed var(--bd); color: var(--mut); }
 .m-acts {
@@ -903,7 +910,7 @@ main {
 }
 .box video, .box img { width: 100%; border-radius: 18px; }
 #toast {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto;
   transform: translateX(-50%); background: #241833; color: #fff;
   padding: 11px 20px; border-radius: 99px; font-weight: 600;
   opacity: 0; pointer-events: none; transition: opacity 0.28s;
@@ -1042,6 +1049,15 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
   body.in main { padding-left: 78px; padding-right: 12px; min-height: calc(100dvh - 48px); }
   body.in main>section { max-width: 1020px; }
   body.in.mobile-nav-hidden #tabs { transform: translateX(calc(-100% - 12px)); opacity: 0; visibility: hidden; pointer-events: none; }
+  body.in.mobile-nav-collapsed #tabs { transform: translateX(calc(-100% - 12px)); opacity: 0; visibility: hidden; pointer-events: none; }
+  body.in.mobile-nav-collapsed main { padding-left: 12px; }
+  body.in.mobile-nav-collapsed .top { padding-left: 12px; }
+  body.in.mobile-nav-collapsed .mobile-nav-toggle:not([hidden]) { display: inline-flex; position: fixed; z-index: 86; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px; width: 42px; height: 42px; align-items: center; justify-content: center; border: 1px solid var(--bd); border-radius: 14px; color: var(--ink); background: var(--sf); box-shadow: var(--sh); font-size: 1.25rem; }
+  body.in.mobile-nav-hidden .mobile-nav-toggle { display: none !important; }
+  body.in .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  body.in .home-tile { min-height: 82px; padding: 10px; gap: 8px; }
+  body.in .home-tile small { display: none; }
+  body.in .tab[data-v="dr"] { display: none; }
   body.in.mobile-nav-hidden main { padding-left: 12px; }
   body.in.mobile-nav-hidden .top { padding-left: 12px; }
   body.in .chat { height: calc(100dvh - 108px); min-height: 0; }
@@ -1087,7 +1103,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
 .mgrid .mm{display:flex;flex-direction:column;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:8px;transition:transform .2s}
 .mgrid .mm:hover{transform:translateY(-3px)}
-.mm img,.mpick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.mm img,.mm video,.mpick img,.mpick video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
 .mr{display:flex;gap:4px;flex-wrap:wrap}.mr .b{flex:1;padding:6px 8px;font-size:.76rem}
 .mpick{border:0;background:none;padding:0;cursor:pointer;border-radius:12px;transition:transform .15s}.mpick:hover{transform:scale(1.05)}
 .tt-ov{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:rgba(10,6,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:viewIn .3s ease}
@@ -1253,6 +1269,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 </style>
 </head>
 <body>
+<button type="button" id="autoLocketToggle" class="b sm" aria-pressed="false" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:80">Tự mở Locket: Tắt</button>
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5b6e"/><stop offset="1" stop-color="#6a4dff"/></linearGradient>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></symbol>
@@ -1436,6 +1453,12 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
   </header>
 
   <main>
+    <!-- MOBILE-FRIENDLY HOME HUB -->
+    <section class="view on" id="v-home">
+      <div class="ph"><h1>Trang chính</h1><p>Mở nhanh các chức năng của Twiny.</p></div>
+      <div class="home-grid" id="home-grid"></div>
+    </section>
+
     <!-- LOCKET -->
     <section class="view" id="v-lk">
       <div class="sub">
@@ -1449,6 +1472,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
             <button type="button" class="b" id="camOn"><svg class="i"><use href="#i-cam"/></svg>Bật camera</button>
           </div>
           <video id="cv" autoplay playsinline muted hidden></video>
+          <button type="button" id="camFlip" class="b sm" hidden style="position:absolute;right:10px;top:10px;z-index:3">Đổi camera</button>
           <div id="pv" hidden></div>
           <button type="button" class="shut" id="shut" hidden aria-label="Chạm để chụp, giữ để quay"></button>
         </div>
@@ -1474,7 +1498,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
     </section>
 
     <!-- NOTE -->
-    <section class="view on" id="v-nt">
+    <section class="view" id="v-nt">
       <div class="sub">
         <button type="button" class="chip on" data-t="nt-w">Ghi note</button>
         <button type="button" class="chip" data-t="nt-v">Tường note</button>
@@ -1538,7 +1562,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
           <button type="button" class="ib" id="memeBtn" aria-label="Gửi meme" title="Gửi meme đã lưu">😂</button>
           <button type="button" class="ib" id="micBtn" aria-label="Ghi âm tin nhắn thoại" title="Ghi âm tin nhắn thoại"><svg class="i"><use href="#i-mic"/></svg></button>
           <span class="rec-pill" id="recPill" hidden><i class="rec-dot"></i><span id="recTime">0:00</span><button type="button" class="b sm" id="recStop">Dừng</button></span>
-          <input id="fi" type="file" accept="image/*" hidden>
+          <input id="fi" type="file" accept="image/*,video/*" hidden>
           <input id="ci" maxlength="300" placeholder="Nhắn gì đó…" autocomplete="off">
           <button type="button" class="b" id="cs" aria-label="Gửi tin nhắn"><svg class="i"><use href="#i-send"/></svg></button>
         </div>
@@ -1574,7 +1598,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
     <!-- KHO MEME -->
     <section class="view" id="v-me">
       <div class="card">
-        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meme của mọi người</h2><label class="b" style="cursor:pointer">＋ Gửi meme<input id="me-up" type="file" accept="image/*" hidden></label></div>
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meme của mọi người</h2><label class="b" style="cursor:pointer">＋ Gửi meme<input id="me-up" type="file" accept="image/*,video/*" hidden></label></div>
         <div class="sub row" style="margin-top:12px"><button type="button" class="chip on" data-t="me-a">Kho chung</button><button type="button" class="chip" data-t="me-b">Đã lưu</button></div>
         <div id="me-a"><div id="me-all" class="mgrid"></div></div>
         <div id="me-b" hidden><div id="me-saved" class="mgrid"></div></div>
@@ -2228,21 +2252,50 @@ let navKey = 'home';
 let profileReturnView = 'fr';
 function initNavigation() {
   const TB = [
-    ['nt', 'i-home', 'Trang chính', '', 'nt-w', 'home'],
+    ['home', 'i-home', 'Trang chính'],
     ['ch', 'i-chat', 'Tin nhắn'],
-    ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
+    ['pf', 'i-user', 'Hồ sơ'],
+    ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
     ['nt', 'i-note', 'Note', '', 'nt-v', 'note'],
     ['tt', 'i-tt', 'TikTok', 'Xem TikTok của bạn bè ngay trong Twiny.'],
-    ['pf', 'i-user', 'Hồ sơ'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
-    ['dr', 'i-draw', 'Bảng vẽ', 'Vẽ tranh với lớp, hình, tô màu, rồi lưu hoặc tải về.'],
     ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
     ['st', 'i-gear', 'Cài đặt'],
+    ['dr', 'i-draw', 'Bảng vẽ', 'Vẽ tranh với lớp, hình, tô màu, rồi lưu hoặc tải về.'],
   ];
 
   const tabsEl = $('tabs');
   tabsEl.replaceChildren();
+  const HOME = [
+    ['ch', 'i-chat', 'Tin nhắn', 'Chat cá nhân và nhóm'],
+    ['fr', 'i-users', 'Bạn bè', 'Tìm và quản lý bạn bè'],
+    ['lk', 'i-cam', 'Locket', 'Chia sẻ khoảnh khắc'],
+    ['nt', 'i-note', 'Note', 'Ghi và xem note'],
+    ['tt', 'i-tt', 'TikTok', 'Mở video toàn màn hình'],
+    ['pf', 'i-user', 'Hồ sơ', 'Trang cá nhân'],
+    ['mg', 'i-game', 'Mini game', 'Chơi cùng bạn bè'],
+    ['me', 'i-meme', 'Kho meme', 'Xem và lưu meme'],
+    ['st', 'i-gear', 'Cài đặt', 'Tùy chỉnh Twiny'],
+    ['music', 'i-music', 'Nhạc', 'Mở trình phát nhạc'],
+  ];
+  const homeGrid = $('home-grid');
+  HOME.forEach(([id, icon, label, detail]) => {
+    const tile = mi('button', 'home-tile', icon);
+    tile.type = 'button';
+    const copy = mk('span');
+    copy.append(mk('strong', '', label), mk('small', '', detail));
+    tile.append(copy);
+    tile.onclick = () => {
+      if (id === 'music') $('di-toggle-exp').click();
+      else {
+        if (id === 'nt') document.querySelector('.chip[data-t="nt-v"]')?.click();
+        go(id, true);
+      }
+      if (matchMedia('(max-width: 720px)').matches) { document.body.classList.add('mobile-nav-collapsed'); syncMobileNavigation(); }
+    };
+    homeGrid.append(tile);
+  });
   const selectNav = () => document.querySelectorAll('.tab').forEach((t) => {
     const selected = t.dataset.nav === navKey;
     t.classList.toggle('on', selected);
@@ -2270,12 +2323,20 @@ function initNavigation() {
       }
       go(id, true);
       selectNav();
+      if (matchMedia('(max-width: 720px)').matches) { document.body.classList.add('mobile-nav-collapsed'); syncMobileNavigation(); }
     };
     tabsEl.append(b);
   });
   selectNav();
   window.twinySelectNav = selectNav;
   window.twinySyncMobileNavigation = syncMobileNavigation;
+  const navToggle = mk('button', 'mobile-nav-toggle', '☰');
+  navToggle.type = 'button';
+  navToggle.hidden = true;
+  navToggle.setAttribute('aria-label', 'Mở thanh chức năng');
+  navToggle.title = 'Mở thanh chức năng';
+  navToggle.onclick = () => { document.body.classList.remove('mobile-nav-collapsed'); syncMobileNavigation(); };
+  document.body.append(navToggle);
   const focusBack = mi('button', 'b s sm mobile-focus-back', 'i-back', 'Quay lại');
   focusBack.type = 'button';
   focusBack.hidden = true;
@@ -2306,17 +2367,18 @@ function initNavigation() {
   $('md').onclick = (e) => { if (e.target.id === 'md') cl(); };
 }
 
-let camStopFn = () => {};
+let camStopFn=()=>{};
+const autoLocketToggle=document.getElementById('autoLocketToggle');if(autoLocketToggle){const syncAutoLocket=()=>{const on=localStorage.getItem('twinyAutoLocket')==='1';autoLocketToggle.setAttribute('aria-pressed',String(on));autoLocketToggle.textContent=`Tự mở Locket: ${on?'Bật':'Tắt'}`;};syncAutoLocket();autoLocketToggle.onclick=()=>{localStorage.setItem('twinyAutoLocket',autoLocketToggle.getAttribute('aria-pressed')!=='true'?'1':'0');syncAutoLocket();};}
 function go(id, tab) {
   if (id !== 'lk') camStopFn();
-  if (id === 'nt') {
-    const noteView = document.querySelector('#v-nt .sub .chip.on')?.dataset.t === 'nt-v';
-    document.body.dataset.navKey = navKey = noteView ? 'note' : 'home';
-  } else navKey = id;
+  else if(localStorage.getItem('twinyAutoLocket')==='1')setTimeout(()=>{const b=document.getElementById('camOn');if(b&&!b.hidden)b.click();},0);
+  navKey = id === 'nt' ? 'note' : id;
+  document.body.dataset.navKey = navKey;
   const selectNav = window.twinySelectNav;
   if (selectNav) selectNav();
   else document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === id));
   document.querySelectorAll('main>section').forEach((s) => s.classList.toggle('on', s.id === `v-${id}`));
+  if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('mobile-nav-collapsed');
   syncMobileNavigation();
   window.scrollTo(0, 0);
   if (window.onTab) window.onTab(id, tab);
@@ -2331,6 +2393,8 @@ function syncMobileNavigation() {
   document.body.classList.toggle('mobile-nav-hidden', !!focused);
   const back = document.querySelector('.mobile-focus-back');
   if (back) back.hidden = !focused || !!document.querySelector('.tt-full');
+  const toggle = document.querySelector('.mobile-nav-toggle');
+  if (toggle) toggle.hidden = !document.body.classList.contains('mobile-nav-collapsed') || !!focused;
 }
 
 async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
@@ -3149,6 +3213,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const previewOfMsg = (m) => {
       if (m.del) return 'Tin nhắn đã thu hồi';
       if (m.voice) return `🎤 Tin nhắn thoại (${formatDuration(m.dur || 0)})`;
+      if (m.vid) return '🎞️ Đã gửi nhãn dán video';
       if (m.img) return '📷 Đã gửi một ảnh';
       if (m.tt) return '🎵 Đã chia sẻ video TikTok';
       return m.text || 'Tin nhắn mới';
@@ -3163,7 +3228,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (notifFeed.length > 20) notifFeed.pop();
       $('bell-dot').hidden = false;
 
-      // In-app toast clickable banner
+      if(cur&&cur.id===room.id&&document.querySelector('#v-ch.on')&&!document.hidden)return;
       const toastEl = $('toast');
       toastEl.replaceChildren();
       toastEl.append(mk('span', '', `💬 ${label}: ${preview.slice(0, 50)} `));
@@ -3283,7 +3348,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
 
     F.onSnapshot(F.query(C('chats'), F.where('members', 'array-contains', me.uid)), (s) => {
-      GR = rdoc(s);
+      GR = rdoc(s).filter((chat) => chat.type === 'group');
       syncRoomListeners();
       dRooms();
       if (cur && cur.type === 'group' && !GR.some((g) => g.id === cur.id)) closeRoom();
@@ -3511,12 +3576,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           } else {
             if (m.text) d.append(mk('span', '', m.text));
             if ((m.img || '').startsWith('data:image/')) {
-              const i = mk('img');
-              i.src = m.img;
-              i.alt = 'Ảnh';
-              i.onload = () => { if (stick) L.scrollTop = L.scrollHeight; };
-              d.append(i);
+              const i = mk('img', m.sticker ? 'sticker' : ''); i.src = m.img; i.alt = m.sticker ? 'Nhãn dán' : 'Ảnh';
+              i.onload = () => { if (stick) L.scrollTop = L.scrollHeight; }; d.append(i);
             }
+            if ((m.vid || '').startsWith('data:video/')) { const v = mk('video','sticker'); v.src=m.vid; v.controls=true; v.loop=true; v.playsInline=true; v.preload='metadata'; d.append(v); }
             if ((m.voice || '').startsWith('data:audio/')) {
               const vWrap = mk('div', 'voice-msg');
               const au = document.createElement('audio');
@@ -3575,6 +3638,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         uid: me.uid,
         text: '',
         img: '',
+        vid: '',
         tt: '',
         voice: '',
         dur: 0,
@@ -3708,6 +3772,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const n = mk('input');
       n.placeholder = 'Tên nhóm';
       n.maxLength = 30;
+      n.required = true;
+      n.setAttribute('aria-label', 'Tên nhóm, bắt buộc');
       const L = mk('div');
       const sel = new Set();
       [...fu]
@@ -3723,8 +3789,12 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         });
       if (!fu.size) L.append(mk('p', 'mut', 'Hãy kết bạn trước để mời vào nhóm.'));
       const b = mi('button', 'b', 'i-plus', 'Tạo nhóm');
+      let creatingGroup = false;
       b.onclick = () => {
+        if (creatingGroup) return;
         if (!n.value.trim() || !sel.size) return toast('Nhập tên nhóm và chọn ít nhất 1 bạn.');
+        creatingGroup = true;
+        b.disabled = true;
         F.addDoc(C('chats'), {
           type: 'group',
           name: n.value.trim(),
@@ -3737,7 +3807,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
             toast('Đã tạo nhóm');
             openRoom({ id: r.id, type: 'group', name: n.value.trim(), owner: me.uid, n: sel.size + 1 });
           })
-          .catch(fail);
+          .catch((e) => { creatingGroup = false; b.disabled = false; fail(e); });
       };
       md('Tạo nhóm chat', n, L, b);
     };
@@ -3867,11 +3937,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         });
         const acts = mk('div', 'row');
         acts.style.cssText = 'margin-top:12px;flex-wrap:wrap';
-        const add = mi('button', 'b', 'i-plus', ' Thêm thành viên');
-        add.type = 'button';
-        add.onclick = () => addMembersModal(room);
-        acts.append(add);
         if (isOwner) {
+          const add = mi('button', 'b', 'i-plus', ' Thêm thành viên');
+          add.type = 'button';
+          add.onclick = () => addMembersModal(room);
+          acts.append(add);
           const del = mi('button', 'b s', 'i-trash', ' Xóa nhóm');
           del.type = 'button';
           del.style.color = '#e11d48';
@@ -4366,7 +4436,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const L = $('di-sug');
       if (!L) return;
       L.replaceChildren();
-      const list = seeded ? SG : DEFSONGS.map((id) => ({ id }));
+      const list = seeded && SG.length ? SG : DEFSONGS.map((id) => ({ id }));
+      window.twinySuggestedSongs = list.filter((s) => /^[\w-]{11}$/.test(s.id || '')).map((s) => ({ ...s }));
       if (!list.length) L.append(mk('p', 'mut', 'Chưa có bài gợi ý.'));
       list.forEach((s, i) => {
         const r = mk('div', 'sg');
@@ -4427,8 +4498,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (!A) return;
       A.replaceChildren(); B.replaceChildren();
       const card = (m) => {
-        const d = mk('div', 'mm'), i = mk('img'), row = mk('div', 'mr');
-        i.src = m.data; i.alt = `Meme của ${m.name || ''}`; i.loading = 'lazy';
+        const d=mk('div','mm'),i=m.kind==='video'?mk('video'):mk('img'),row=mk('div','mr');
+        i.src=m.data;i.alt=`Meme của ${m.name||''}`;i.loading='lazy';if(m.kind==='video'){i.controls=true;i.loop=true;i.playsInline=true;}
         const s = mk('button', 'b sm', MS.has(m.id) ? 'Bỏ lưu' : 'Lưu về');
         s.type = 'button';
         s.onclick = () => {
@@ -4453,24 +4524,24 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     F.onSnapshot(F.query(C('memes'), F.orderBy('t', 'desc'), F.limit(120)), (s) => { MM = rdoc(s); dMe(); }, () => {});
     F.onSnapshot(F.query(C('msaved'), F.where('uid', '==', me.uid)), (s) => { MS = new Set(s.docs.map((d) => d.data().mid)); dMe(); }, () => {});
+    const readSmallVideo=(f)=>new Promise((resolve,reject)=>{if(!f.type.startsWith('video/')||f.size>145000)return reject(new Error('video size/type'));const r=new FileReader();r.onload=()=>typeof r.result==='string'&&r.result.length<190000?resolve(r.result):reject(new Error('video size'));r.onerror=reject;r.readAsDataURL(f);});
     $('me-up').onchange = async (e) => {
       const f = e.target.files[0];
       e.target.value = '';
       if (!f) return;
       try {
-        const data = await memeImg(f);
-        await F.addDoc(C('memes'), { uid: me.uid, name: me.name, data, t: F.serverTimestamp() });
-        toast('Đã gửi meme vào kho chung');
-      } catch { toast('Không gửi được meme (ảnh quá nặng hoặc lỗi mạng).'); }
+        const isVideo=f.type.startsWith('video/'); const data=isVideo?await readSmallVideo(f):await memeImg(f);
+        await F.addDoc(C('memes'),{uid:me.uid,name:me.name,data,kind:isVideo?'video':'image',t:F.serverTimestamp()}); toast('Đã gửi meme vào kho chung');
+      } catch { toast('Video sticker cần nhỏ hơn 145 KB; ảnh được nén tự động.'); }
     };
     $('memeBtn').onclick = () => {
       const sv = MM.filter((m) => MS.has(m.id));
       if (!sv.length) return toast('Chưa có meme đã lưu. Vào tab Kho meme để lưu nhé.');
       const g = mk('div', 'mgrid');
       sv.forEach((m) => {
-        const b = mk('button', 'mpick'), i = mk('img');
-        b.type = 'button'; i.src = m.data; i.alt = 'Meme'; b.append(i);
-        b.onclick = () => { cl(); sendMsg({ img: m.data }); };
+        const b=mk('button','mpick'),i=m.kind==='video'?mk('video'):mk('img');
+        b.type='button';i.src=m.data;i.alt='Nhãn dán';if(m.kind==='video'){i.muted=true;i.loop=true;i.autoplay=true;i.playsInline=true;}b.append(i);
+        b.onclick=()=>{cl();sendMsg(m.kind==='video'?{vid:m.data}:{img:m.data,sticker:true});};
         g.append(b);
       });
       md('Gửi meme đã lưu', g);
@@ -4517,23 +4588,26 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     /* ================= LOCKET ================= */
     let stream, rec, chunks = [], media = null, t0 = 0, tm;
+    let cameraFacing='user';
     $('camOn').onclick = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         return toast('Trình duyệt không hỗ trợ hoặc đang chạy ngoài HTTPS.');
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } },
+          video:{facingMode:{ideal:cameraFacing},width:{ideal:720},height:{ideal:720}},
           audio: false,
         });
         $('cv').srcObject = stream;
         $('cv').hidden = false;
         $('camOff').hidden = true;
         $('shut').hidden = false;
+        $('camFlip').hidden = false;
       } catch {
         toast('Bạn chưa cấp quyền camera. Hãy cho phép trong trình duyệt để dùng Locket.');
       }
     };
+    $('camFlip').onclick=async()=>{cameraFacing=cameraFacing==='user'?'environment':'user';if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}await $('camOn').onclick();};
     const preview = (m) => {
       media = { ...m, shotAt: Number(m.shotAt) || Date.now() };
       const p = $('pv');
@@ -4541,6 +4615,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       p.hidden = false;
       $('cv').hidden = true;
       $('shut').hidden = true;
+      $('camFlip').hidden = true;
       $('hint').hidden = true;
       $('send').hidden = false;
       const e = media.kind === 'vid' ? mk('video') : mk('img');
@@ -7317,7 +7392,7 @@ function initDynamicIsland() {
       const row = mk('div', `di-q-item${idx === currentIndex ? ' on' : ''}`);
       const pick = mk('button', 'q-pick', `${idx === currentIndex ? '▶ ' : ''}${item.title} — ${item.artist}`);
       pick.type = 'button';
-      pick.onclick = () => playAt(idx);
+      pick.onclick = () => playAt(idx, true);
       const rm = mk('button', 'di-ic', '✕');
       rm.type = 'button';
       rm.setAttribute('aria-label', 'Xóa khỏi danh sách');
@@ -7350,16 +7425,16 @@ function initDynamicIsland() {
     }
   };
 
-  const playAt = (idx) => {
+  const playAt = (idx, userInitiated = false) => {
     if (!queue.length) return;
     currentIndex = ((idx % queue.length) + queue.length) % queue.length;
     const item = queue[currentIndex];
     saveQueue();
     renderQueue();
-    startSource(item, currentIndex);
+    startSource(item, currentIndex, userInitiated);
   };
 
-  const startSource = (src, idx = currentIndex) => {
+  const startSource = (src, idx = currentIndex, userInitiated = false) => {
     stopPlayback();
     currentSource = src;
     urlInput.value = src.url || '';
@@ -7371,23 +7446,29 @@ function initDynamicIsland() {
       embedWrap.hidden = false;
       setMeta({ title: src.title, artist: src.artist, cover: src.cover, badge: 'YouTube' });
       setPlayIcons(false);
-      setStatus('Đã mở YouTube. Nhấn Play trong trình phát để bắt đầu nghe.');
+      setStatus(userInitiated ? 'Đang khởi động phát nhạc…' : 'Đã mở bài gợi ý.');
       loadYouTubeAPI().then((YT) => {
         if (currentSource !== src || !mount.isConnected) return;
-        const playerVars = { autoplay: 0, controls: 1, playsinline: 1, enablejsapi: 1 };
+        const playerVars = { autoplay: userInitiated ? 1 : 0, controls: 1, playsinline: 1, enablejsapi: 1 };
         if (/^https?:$/.test(location.protocol)) playerVars.origin = location.origin;
         if (src.listId) { playerVars.listType = 'playlist'; playerVars.list = src.listId; }
         ytPlayer = new YT.Player(mount, {
           width: '100%', height: '176', videoId: src.videoId || undefined, playerVars,
           events: {
-            onReady: (event) => { if (currentSource === src) { ytPlayer = event.target; applyVolume(); } },
+            onReady: (event) => {
+              if (currentSource !== src) return;
+              ytPlayer = event.target;
+              applyVolume();
+              const frame = event.target.getIframe(); if (frame) frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+              if (userInitiated) event.target.playVideo();
+            },
             onStateChange: (event) => {
               if (currentSource !== src) return;
               if (event.data === YT.PlayerState.PLAYING) { ytUserStarted = true; setPlayIcons(true); setStatus('Đang phát qua YouTube.', true); }
               else if (event.data === YT.PlayerState.PAUSED) { setPlayIcons(false); setStatus('YouTube đang tạm dừng.'); }
               else if (event.data === YT.PlayerState.ENDED) { setPlayIcons(false); setStatus('Bài hát đã kết thúc.'); if (queue.length > 1) playAt(currentIndex + 1); }
               else if (event.data === YT.PlayerState.BUFFERING) setStatus('YouTube đang tải…');
-              else if (event.data === YT.PlayerState.UNSTARTED || event.data === YT.PlayerState.CUED) { setPlayIcons(false); setStatus('Nhấn Play trong YouTube để bắt đầu.'); }
+              else if (event.data === YT.PlayerState.UNSTARTED || event.data === YT.PlayerState.CUED) { if (userInitiated) { event.target.playVideo(); setStatus('Đang bắt đầu phát nhạc…'); } else { setPlayIcons(false); setStatus('Nhấn nút phát để nghe bài này.'); } }
             },
             onError: (event) => {
               if (currentSource !== src) return;
@@ -7443,7 +7524,32 @@ function initDynamicIsland() {
     }
   };
 
+  const playRandomSuggestion = (userInitiated = true) => {
+    const suggestions = Array.isArray(window.twinySuggestedSongs) ? window.twinySuggestedSongs.filter((s) => /^[\w-]{11}$/.test(s.id || '')) : [];
+    if (!suggestions.length) {
+      setExpanded(true);
+      setStatus('Chưa tải được danh sách nhạc gợi ý. Hãy kiểm tra kết nối hoặc thử thêm link.');
+      return;
+    }
+    const song = suggestions[Math.floor(Math.random() * suggestions.length)];
+    const url = `https://www.youtube.com/watch?v=${song.id}`;
+    const existing = queue.findIndex((item) => item.url === url);
+    if (existing >= 0) currentIndex = existing;
+    else {
+      const parsed = detectMusicSource(url);
+      if (parsed.error) { setStatus(parsed.error); return; }
+      parsed.title = song.title || parsed.title;
+      queue.push(parsed);
+      currentIndex = queue.length - 1;
+      saveQueue();
+      renderQueue();
+    }
+    setExpanded(true);
+    playAt(currentIndex, userInitiated);
+  };
+
   const handleAddAndPlay = () => {
+    if (!urlInput.value.trim()) { playRandomSuggestion(true); return; }
     const parsed = detectMusicSource(urlInput.value);
     if (parsed.error) {
       setExpanded(true);
@@ -7452,20 +7558,21 @@ function initDynamicIsland() {
     }
     const existingIdx = queue.findIndex((q) => q.url === parsed.url);
     if (existingIdx >= 0) {
-      playAt(existingIdx);
+      playAt(existingIdx, true);
     } else {
       queue.push(parsed);
       currentIndex = queue.length - 1;
       saveQueue();
       renderQueue();
-      startSource(parsed, currentIndex);
+      startSource(parsed, currentIndex, true);
     }
   };
 
   const togglePlayPause = () => {
     if (!currentSource) {
-      if (queue.length) playAt(currentIndex);
-      else setExpanded(true);
+      if (urlInput.value.trim()) handleAddAndPlay();
+      else if (queue.length) playAt(currentIndex, true);
+      else playRandomSuggestion(true);
       return;
     }
     if (currentSource.kind === 'audio' && audio) {
@@ -7477,10 +7584,10 @@ function initDynamicIsland() {
       }
       return;
     }
-    if (currentSource.kind === 'youtube' && ytPlayer) {
+    if (currentSource.kind === 'youtube') {
+      if (!ytPlayer) { setStatus('Trình phát YouTube đang tải…'); return; }
       if (playing) ytPlayer.pauseVideo();
-      else if (ytUserStarted) ytPlayer.playVideo();
-      else setStatus('Hãy nhấn Play trong trình phát YouTube để bắt đầu.');
+      else { ytUserStarted = true; ytPlayer.playVideo(); }
       return;
     }
     if (currentSource.kind === 'spotify') {
@@ -7490,7 +7597,7 @@ function initDynamicIsland() {
   };
 
   const nextTrack = () => {
-    if (queue.length > 1) return playAt(currentIndex + 1);
+    if (queue.length > 1) return playAt(currentIndex + 1, true);
     if (currentSource && currentSource.kind === 'youtube' && currentSource.listId) {
       if (ytPlayer) ytPlayer.nextVideo();
     } else {
@@ -7499,7 +7606,7 @@ function initDynamicIsland() {
   };
 
   const prevTrack = () => {
-    if (queue.length > 1) return playAt(currentIndex - 1);
+    if (queue.length > 1) return playAt(currentIndex - 1, true);
     if (currentSource && currentSource.kind === 'youtube' && currentSource.listId) {
       if (ytPlayer) ytPlayer.previousVideo();
     }
