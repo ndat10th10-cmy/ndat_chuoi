@@ -1372,10 +1372,14 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
           <label class="cp">Màu nền<input type="color" id="c-bg" value="#fff7f1"></label>
         </div>
         <h3>Kiểu giao diện</h3><div class="row" id="st-g"><button type="button" class="chip" data-g="0">Thường</button><button type="button" class="chip" data-g="1">Liquid Glass</button></div>
-        <h3>Hiệu ứng</h3><div class="row"><button type="button" class="chip" id="st-snow">❄️ Tuyết rơi</button></div>
         <div style="margin-top:12px">
           <button type="button" class="b s sm" id="replay-intro-btn">✨ Xem lại Intro TWINY</button>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Tính năng phụ</h2>
+        <div class="row"><button type="button" class="chip" id="st-snow" aria-label="Bật hoặc tắt tuyết rơi">❄️ Tuyết rơi</button></div>
       </div>
 
       <div class="card" style="margin-top:14px">
@@ -1491,7 +1495,7 @@ function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=[];for(var i=0;i<Mat
 function step(){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.95)';x.shadowColor='rgba(90,120,180,.55)';x.shadowBlur=4;for(var i=0;i<f.length;i++){var p=f[i];p.d+=.012;p.y+=p.s;p.x+=Math.sin(p.d)*.6;if(p.y>h+5){p.y=-5;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}raf=requestAnimationFrame(step)}
 var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.twSnow=function(on){cancelAnimationFrame(raf);if(!on||calm){c.remove();return}if(!c.isConnected){document.body.append(c);x=c.getContext('2d')}if(!hooked){hooked=1;addEventListener('resize',rs)}rs();step()};
-document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.twSnow!=='0')window.twSnow(true)}catch(e){}});
+document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.twSnow==='1')window.twSnow(true)}catch(e){}});
 })();
 </script>
 <script type="module">
@@ -3657,8 +3661,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       window.twSnow && window.twSnow(on);
       $('st-snow').classList.toggle('on', on);
     };
-    $('st-snow').onclick = () => setSnow(localStorage.twSnow === '0');
-    setSnow(localStorage.twSnow !== '0');
+    $('st-snow').onclick = () => setSnow(localStorage.twSnow !== '1');
+    setSnow(localStorage.twSnow === '1');
 
 
     /* ================= LOCKET ================= */
