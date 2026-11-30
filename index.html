@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>try{if(localStorage.twGlass==="1")document.documentElement.dataset.glass="1"}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Twiny — Không gian riêng cho nhóm bạn thân</title>
@@ -983,6 +984,48 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* ===== Twiny+: animation, nhạc gợi ý, kho meme, TikTok overlay, mini game, Liquid Glass ===== */
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+.view.on{animation:viewIn .45s cubic-bezier(.2,.8,.2,1)}
+.card{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-2px)}
+.rk,.mm,.sg{animation:popIn .35s cubic-bezier(.2,.8,.2,1) both}
+.tab{transition:background .2s,transform .2s,color .2s}.tab:hover{transform:translateY(-1px)}.tab:active{transform:scale(.94)}
+.chip{transition:transform .15s,background .2s,border-color .2s}.chip:active{transform:scale(.94)}
+.di-sug-h{margin-top:10px;font-weight:700;font-size:.82rem;opacity:.75}
+.di-sug{display:flex;flex-direction:column;gap:5px;margin-top:6px;max-height:150px;overflow-y:auto}
+.sg{display:flex;gap:6px;align-items:center}
+.sgp{flex:1;text-align:left;border:1px solid var(--bd);background:var(--sf);color:var(--ink);padding:8px 12px;border-radius:12px;cursor:pointer;font:inherit;font-size:.84rem;transition:transform .15s,border-color .2s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgp:hover{border-color:var(--ac2);transform:translateX(2px)}
+.sgd{border:0;background:#e11d48;color:#fff;border-radius:10px;padding:7px 10px;cursor:pointer;font:inherit;font-size:.78rem}
+.di-sug-add{display:flex;gap:6px;margin-top:8px}.di-sug-add input{flex:1;min-width:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.mgrid .mm{display:flex;flex-direction:column;gap:6px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:8px;transition:transform .2s}
+.mgrid .mm:hover{transform:translateY(-3px)}
+.mm img,.mpick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.mr{display:flex;gap:4px;flex-wrap:wrap}.mr .b{flex:1;padding:6px 8px;font-size:.76rem}
+.mpick{border:0;background:none;padding:0;cursor:pointer;border-radius:12px;transition:transform .15s}.mpick:hover{transform:scale(1.05)}
+.tt-ov{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;background:rgba(10,6,24,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:viewIn .3s ease}
+.tt-h{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;color:#fff}
+.tt-b{flex:1;overflow:auto;display:flex;justify-content:center;padding:0 12px 24px}.tt-b iframe{width:min(420px,100%);border:0;border-radius:18px;background:#000}
+.mg-hud>span{padding:6px 14px;border-radius:99px;background:var(--sf);border:1px solid var(--bd);box-shadow:0 4px 12px -6px rgba(0,0,0,.25)}
+.mg-canvas{border:3px solid var(--bd)!important;box-shadow:0 18px 40px -18px var(--ac2)!important}
+.mg-card{transition:transform .25s,box-shadow .25s,border-color .2s}.mg-card:hover{box-shadow:0 18px 36px -16px var(--ac2)}
+.mc{border-radius:18px;transition:transform .25s,background .2s;box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}.mc:hover{transform:translateY(-2px) scale(1.04)}
+.mg-stage{animation:viewIn .4s ease}
+@media (prefers-reduced-motion:reduce){.view.on,.rk,.mm,.sg,.tt-ov,.mg-stage{animation:none}.card:hover{transform:none}}
+/* ---- Liquid Glass ---- */
+html[data-glass="1"] body{background-color:#dfe9ff;background-image:radial-gradient(60vmax 60vmax at 10% 6%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%),radial-gradient(55vmax 55vmax at 94% 12%,color-mix(in srgb,var(--ac2) 50%,transparent),transparent 60%),radial-gradient(60vmax 60vmax at 72% 102%,rgba(94,231,223,.5),transparent 60%),radial-gradient(50vmax 50vmax at 0% 96%,rgba(255,209,102,.5),transparent 60%);background-attachment:fixed}
+html[data-glass="1"][data-dark="1"] body{background-color:#0b1020}
+html[data-glass="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h){position:relative;background:linear-gradient(135deg,rgba(255,255,255,.36),rgba(255,255,255,.12))!important;-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid rgba(255,255,255,.5)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.2),inset 1px 0 0 rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.14),0 12px 38px -12px rgba(20,30,90,.38)!important}
+html[data-glass="1"][data-dark="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h){background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border-color:rgba(255,255,255,.2)!important}
+html[data-glass="1"] :is(.card,.mg-card,.tabs)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 30%),radial-gradient(120% 60% at 0 0,rgba(255,255,255,.35),transparent 55%);mix-blend-mode:soft-light;opacity:.75}
+html[data-glass="1"] :is(.tabs,.di-island){-webkit-backdrop-filter:url(#lgf) blur(14px) saturate(190%);backdrop-filter:url(#lgf) blur(14px) saturate(190%)}
+html[data-glass="1"] :is(input,textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.34)!important;border:1px solid rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-glass="1"][data-dark="1"] :is(input,textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
+html[data-glass="1"] .chip.on,html[data-glass="1"] .b:not(.s){box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 18px -8px var(--ac)}
+html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 </style>
 </head>
 <body>
@@ -1024,7 +1067,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
 <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 14h16v6H4zM6 10h12v4H6zM12 6v4M9 5c0-1 1-2 3-2s3 1 3 2"/></symbol>
-<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol> <symbol id="i-meme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.5h.01M15 9.5h.01"/></symbol> <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 </defs></svg>
 
 <!-- I. INTRO WEBSITE TWINY -->
@@ -1068,7 +1111,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
     <div class="di-expanded" id="di-expanded" hidden>
       <div class="di-exp-head">
         <span class="di-source-badge" id="di-source">Sẵn sàng</span>
-        <button type="button" class="di-ic" id="di-collapse" aria-label="Thu gọn Dynamic Island" title="Thu gọn"><svg class="i"><use href="#i-x"/></svg></button>
+        <button type="button" class="di-ic" id="di-collapse" aria-label="Thu nhỏ trình phát nhạc" title="Thu nhỏ"><svg class="i"><use href="#i-minus"/></svg></button>
       </div>
       <div class="di-exp-main">
         <div class="di-vinyl lg" id="di-vinyl-lg">
@@ -1096,6 +1139,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
       </div>
       <div id="di-embed-wrap" class="di-embed-wrap" hidden></div>
       <p class="di-status" id="di-status" role="status"></p>
+      <div class="di-sug-h">Gợi ý cho bạn</div><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
       <div class="di-queue" id="di-queue"></div>
     </div>
   </div>
@@ -1259,6 +1303,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
         </div>
         <div class="cmp" id="cmp" hidden>
           <button type="button" class="ib" id="pic" aria-label="Gửi ảnh" title="Gửi ảnh"><svg class="i"><use href="#i-img"/></svg></button>
+          <button type="button" class="ib" id="memeBtn" aria-label="Gửi meme" title="Gửi meme đã lưu">😂</button>
           <button type="button" class="ib" id="micBtn" aria-label="Ghi âm tin nhắn thoại" title="Ghi âm tin nhắn thoại"><svg class="i"><use href="#i-mic"/></svg></button>
           <span class="rec-pill" id="recPill" hidden><i class="rec-dot"></i><span id="recTime">0:00</span><button type="button" class="b sm" id="recStop">Dừng</button></span>
           <input id="fi" type="file" accept="image/*" hidden>
@@ -1273,7 +1318,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
       <div class="card">
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0">Xem TikTok trong Twiny</h2>
-          <a class="b s sm" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-tt"/></svg>Mở TikTok</a>
+          
         </div>
         <h3>Tài khoản TikTok của bạn</h3>
         <div class="row"><input id="ta" placeholder="@tên hoặc link TikTok của bạn" style="flex:1;min-width:200px"><button type="button" class="b" id="tsv">Lưu</button></div>
@@ -1292,9 +1337,20 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
         <div class="row mut" id="myid" style="margin-bottom:8px"></div>
         <div class="row">
           <input id="fn" maxlength="24" placeholder="Nhập ID hoặc tên tài khoản để kết bạn" style="flex:1">
-          <button type="button" class="b" id="fb">Kết bạn</button>
+          <button type="button" class="b" id="fb">Tìm</button>
         </div>
+        <div id="fres" style="margin-top:10px"></div>
         <div id="fl" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- KHO MEME -->
+    <section class="view" id="v-me">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meme của mọi người</h2><label class="b" style="cursor:pointer">＋ Gửi meme<input id="me-up" type="file" accept="image/*" hidden></label></div>
+        <div class="sub row" style="margin-top:12px"><button type="button" class="chip on" data-t="me-a">Kho chung</button><button type="button" class="chip" data-t="me-b">Đã lưu</button></div>
+        <div id="me-a"><div id="me-all" class="mgrid"></div></div>
+        <div id="me-b" hidden><div id="me-saved" class="mgrid"></div></div>
       </div>
     </section>
 
@@ -1315,6 +1371,8 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
           <label class="cp">Màu phụ<input type="color" id="c-ac2" value="#6a4dff"></label>
           <label class="cp">Màu nền<input type="color" id="c-bg" value="#fff7f1"></label>
         </div>
+        <h3>Kiểu giao diện</h3><div class="row" id="st-g"><button type="button" class="chip" data-g="0">Thường</button><button type="button" class="chip" data-g="1">Liquid Glass</button></div>
+        <h3>Hiệu ứng</h3><div class="row"><button type="button" class="chip" id="st-snow">❄️ Tuyết rơi</button></div>
         <div style="margin-top:12px">
           <button type="button" class="b s sm" id="replay-intro-btn">✨ Xem lại Intro TWINY</button>
         </div>
@@ -1426,6 +1484,16 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 <div id="md" role="dialog" aria-modal="true"><div class="box" id="md-box"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+(function(){var c=document.createElement('canvas'),x,w,h,f=[],raf=0,hooked=0;c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99999';
+function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=[];for(var i=0;i<Math.min(110,Math.round(w/9));i++)f.push({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*2.6,s:.5+Math.random()*1.2,d:Math.random()*6})}
+function step(){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.95)';x.shadowColor='rgba(90,120,180,.55)';x.shadowBlur=4;for(var i=0;i<f.length;i++){var p=f[i];p.d+=.012;p.y+=p.s;p.x+=Math.sin(p.d)*.6;if(p.y>h+5){p.y=-5;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}raf=requestAnimationFrame(step)}
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.twSnow=function(on){cancelAnimationFrame(raf);if(!on||calm){c.remove();return}if(!c.isConnected){document.body.append(c);x=c.getContext('2d')}if(!hooked){hooked=1;addEventListener('resize',rs)}rs();step()};
+document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.twSnow!=='0')window.twSnow(true)}catch(e){}});
+})();
+</script>
 <script type="module">
 // Twiny single-file bundle. Generated from the supplied project files.
 
@@ -1883,14 +1951,14 @@ const RULES = `rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
-    function admin() { return signed() && request.auth.token.email == 'ndt@chuoi-ndt.example'; }
+    function admin() { return signed() && exists(/databases/$(db)/documents/handles/U3H2FTL2) && get(/databases/$(db)/documents/handles/U3H2FTL2).data.uid == request.auth.uid; }
     match /users/{u} {
       allow read: if signed();
       allow create, update: if signed() && request.auth.uid == u;
       allow delete: if signed() && (request.auth.uid == u || admin());
       match /starred/{s} { allow read, write, delete: if signed() && (request.auth.uid == u || admin()); }
     }
-    match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != 'U3H2FTL2' && (resource.data.uid == request.auth.uid || admin()); }
     match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
     match /follows/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
     match /wishes/{w} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
@@ -1909,6 +1977,9 @@ service cloud.firestore {
     }
     match /notes/{n} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /locket/{l} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed(); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /songs/{s} { allow read: if signed(); allow write: if admin(); }
+    match /memes/{m} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.data is string && request.resource.data.data.size() < 200000; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /msaved/{s} { allow read: if signed() && resource.data.uid == request.auth.uid; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && resource.data.uid == request.auth.uid; }
   }
 }`;
 
@@ -1922,6 +1993,7 @@ function initNavigation() {
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
     ['dr', 'i-draw', 'Bảng vẽ', 'Vẽ tranh với lớp, hình, tô màu, rồi lưu hoặc tải về.'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
+    ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
   ];
 
   const tabsEl = $('tabs');
@@ -2095,12 +2167,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         s = await F.getDoc(UD(u.uid));
       }
       const data = s.data();
+      let isAd = false;
+      try { const hd = await F.getDoc(F.doc(db, 'handles', 'U3H2FTL2')); isAd = hd.exists() && hd.data().uid === u.uid; } catch {}
       me = {
         uid: u.uid,
         name: data.name,
         key: data.key || key(data.name),
         introDay: data.introDay || '',
-        admin: (data.key || key(data.name)) === 'ndt',
+        admin: isAd,
       };
       document.body.classList.add('in');
       dynamicIsland.show();
@@ -3342,6 +3416,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     /* ================= TIKTOK ================= */
     const tid = (u) => (u.match(/\/(?:video|embed\/v2|player\/v1)\/(\d{8,})/) || [])[1];
+    const ttOv = (w) => {
+      document.querySelectorAll('.tt-ov').forEach((x) => x.remove());
+      const o = mk('div', 'tt-ov'), h = mk('div', 'tt-h'), c = mk('button', 'b s sm', 'Đóng'), b = mk('div', 'tt-b');
+      c.type = 'button'; c.onclick = () => o.remove();
+      h.append(mk('b', '', 'TikTok'), c); b.append(w); o.append(h, b);
+      o.onclick = (e) => { if (e.target === b) o.remove(); };
+      document.body.append(o);
+    };
     const loadTT = () => {
       document.getElementById('ttjs')?.remove();
       const s = document.createElement('script');
@@ -3356,7 +3438,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const w = mk('div');
       w.style.marginTop = '14px';
       w.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${n}" data-unique-id="${n}" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@${n}?refer=creator_embed">@${n}</a></section></blockquote>`;
-      $('tv').replaceChildren(w);
+      ttOv(w);
       loadTT();
     };
     const showTT = (id) => {
@@ -3385,7 +3467,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const w = mk('div');
       w.style.marginTop = '14px';
       w.append(f, mk('br'), s);
-      $('tv').replaceChildren(w);
+      ttOv(w);
     };
     const dTT = () => {
       const L = $('tl');
@@ -3414,6 +3496,170 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       embedCreator(n);
     };
     $('tn').onkeydown = (e) => { if (e.key === 'Enter') $('tgo').click(); };
+    /* ===== Nhạc gợi ý (admin quản lý), Kho meme, tìm bạn, giao diện kính, tuyết ===== */
+    const yid = (u) => ((u || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+    const yurl = (id) => `https://www.youtube.com/watch?v=${id}`;
+    const DEFSONGS = ['gtQ6oG7AKz8', 'QvmQTJG8U2Q', 'n83MHO5l9zg', 'ut2jDuMrHbs', 'r0AKp90zZRE'];
+    let SG = [], seeded = false;
+    const TTL = {};
+    const ytTitle = async (id) => {
+      if (TTL[id]) return TTL[id];
+      try {
+        const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(yurl(id)));
+        const j = await r.json();
+        return (TTL[id] = j.title || '');
+      } catch { return ''; }
+    };
+    const dSug = () => {
+      const L = $('di-sug');
+      if (!L) return;
+      L.replaceChildren();
+      const list = seeded ? SG : DEFSONGS.map((id) => ({ id }));
+      if (!list.length) L.append(mk('p', 'mut', 'Chưa có bài gợi ý.'));
+      list.forEach((s, i) => {
+        const r = mk('div', 'sg');
+        const t = s.title || TTL[s.id];
+        const b = mk('button', 'sgp', `♪ ${t || `Bài gợi ý ${i + 1}`}`);
+        b.type = 'button';
+        b.onclick = () => { $('di-url').value = yurl(s.id); $('di-add-play').click(); };
+        r.append(b);
+        if (me.admin && s.dk) {
+          const x = mk('button', 'sgd', 'Xóa');
+          x.type = 'button';
+          x.onclick = () => F.deleteDoc(F.doc(db, 'songs', s.dk)).catch(fail);
+          r.append(x);
+        }
+        L.append(r);
+        if (!t) ytTitle(s.id).then((n) => { if (n) { TTL[s.id] = n; dSug(); } });
+      });
+    };
+    $('di-sug-add').hidden = !me.admin;
+    $('di-sg-add').onclick = async () => {
+      const id = yid($('di-sg-url').value);
+      if (!id) return toast('Link YouTube chưa đúng.');
+      const title = await ytTitle(id);
+      F.setDoc(F.doc(db, 'songs', 's_' + id), { id, title, o: Date.now(), by: me.uid, t: F.serverTimestamp() })
+        .then(() => { $('di-sg-url').value = ''; toast('Đã thêm bài gợi ý'); }).catch(fail);
+    };
+    const seedSongs = () => {
+      DEFSONGS.forEach((id, i) => F.setDoc(F.doc(db, 'songs', 's_' + id), { id, title: '', o: i, by: me.uid, t: F.serverTimestamp() }).catch(() => {}));
+      F.setDoc(F.doc(db, 'songs', '_seed'), { t: F.serverTimestamp() }).catch(() => {});
+    };
+    F.onSnapshot(C('songs'), (s) => {
+      seeded = s.docs.some((d) => d.id === '_seed');
+      SG = s.docs.filter((d) => d.id !== '_seed').map((d) => ({ ...d.data(), dk: d.id })).sort((a, b) => (a.o || 0) - (b.o || 0));
+      dSug();
+      if (me.admin && !seeded) seedSongs();
+    }, () => {});
+    dSug();
+
+    let MM = [], MS = new Set();
+    const memeImg = (f) => new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const i = new Image();
+        i.onload = () => {
+          const k = Math.min(1, 360 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+          c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+          c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+          let d = c.toDataURL('image/webp', 0.82);
+          if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', 0.8);
+          d.length < 180000 ? ok(d) : no(new Error('big'));
+        };
+        i.onerror = no; i.src = r.result;
+      };
+      r.onerror = no; r.readAsDataURL(f);
+    });
+    const dMe = () => {
+      const A = $('me-all'), B = $('me-saved');
+      if (!A) return;
+      A.replaceChildren(); B.replaceChildren();
+      const card = (m) => {
+        const d = mk('div', 'mm'), i = mk('img'), row = mk('div', 'mr');
+        i.src = m.data; i.alt = `Meme của ${m.name || ''}`; i.loading = 'lazy';
+        const s = mk('button', 'b sm', MS.has(m.id) ? 'Bỏ lưu' : 'Lưu về');
+        s.type = 'button';
+        s.onclick = () => {
+          const ref = F.doc(db, 'msaved', `${me.uid}_${m.id}`);
+          (MS.has(m.id) ? F.deleteDoc(ref) : F.setDoc(ref, { uid: me.uid, mid: m.id, t: F.serverTimestamp() })).catch(fail);
+        };
+        row.append(s);
+        if (m.uid === me.uid || me.admin) {
+          const x = mk('button', 'b s sm', 'Xóa');
+          x.type = 'button';
+          x.onclick = () => F.deleteDoc(F.doc(db, 'memes', m.id)).catch(fail);
+          row.append(x);
+        }
+        d.append(i, row);
+        return d;
+      };
+      if (!MM.length) A.append(mk('p', 'mut', 'Kho chưa có meme. Hãy gửi meme đầu tiên!'));
+      MM.forEach((m) => A.append(card(m)));
+      const sv = MM.filter((m) => MS.has(m.id));
+      if (!sv.length) B.append(mk('p', 'mut', 'Bạn chưa lưu meme nào.'));
+      sv.forEach((m) => B.append(card(m)));
+    };
+    F.onSnapshot(F.query(C('memes'), F.orderBy('t', 'desc'), F.limit(120)), (s) => { MM = rdoc(s); dMe(); }, () => {});
+    F.onSnapshot(F.query(C('msaved'), F.where('uid', '==', me.uid)), (s) => { MS = new Set(s.docs.map((d) => d.data().mid)); dMe(); }, () => {});
+    $('me-up').onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const data = await memeImg(f);
+        await F.addDoc(C('memes'), { uid: me.uid, name: me.name, data, t: F.serverTimestamp() });
+        toast('Đã gửi meme vào kho chung');
+      } catch { toast('Không gửi được meme (ảnh quá nặng hoặc lỗi mạng).'); }
+    };
+    $('memeBtn').onclick = () => {
+      const sv = MM.filter((m) => MS.has(m.id));
+      if (!sv.length) return toast('Chưa có meme đã lưu. Vào tab Kho meme để lưu nhé.');
+      const g = mk('div', 'mgrid');
+      sv.forEach((m) => {
+        const b = mk('button', 'mpick'), i = mk('img');
+        b.type = 'button'; i.src = m.data; i.alt = 'Meme'; b.append(i);
+        b.onclick = () => { cl(); sendMsg({ img: m.data }); };
+        g.append(b);
+      });
+      md('Gửi meme đã lưu', g);
+    };
+
+    const fsr = () => {
+      const R = $('fres'), q = $('fn').value.trim();
+      R.replaceChildren();
+      if (q.length < 2) return;
+      const k = key(q), up = q.toUpperCase(), lq = q.toLowerCase();
+      const a = Object.values(U).filter((u) => u.id !== me.uid && (u.pid === up || (k && (u.key || '').includes(k)) || (u.name || '').toLowerCase().includes(lq))).slice(0, 6);
+      if (!a.length) return R.append(mk('p', 'mut', 'Không tìm thấy tài khoản này.'));
+      a.forEach((u) => {
+        const d = mk('div', 'rk'), w = mk('div', 'grow');
+        w.append(mk('b', '', u.name), mk('div', 'mut', u.pid ? `ID: ${u.pid}` : ''));
+        const v = mi('button', 'b s sm', 'i-user', ' Xem hồ sơ');
+        v.type = 'button'; v.onclick = () => openPf(u.id);
+        d.append(av(u), w, v);
+        if (fu.has(u.id)) d.append(mk('span', 'chip', 'Bạn bè'));
+        else { const a2 = mi('button', 'b sm', 'i-users', ' Kết bạn'); a2.type = 'button'; a2.onclick = () => addFriend(u.name); d.append(a2); }
+        R.append(d);
+      });
+    };
+    $('fn').oninput = fsr; $('fb').onclick = fsr;
+    $('fn').onkeydown = (e) => { if (e.key === 'Enter') fsr(); };
+
+    const setGlass = (v) => {
+      try { localStorage.twGlass = v; } catch {}
+      document.documentElement.dataset.glass = v === '1' ? '1' : '';
+      document.querySelectorAll('#st-g .chip').forEach((c) => c.classList.toggle('on', c.dataset.g === v));
+    };
+    document.querySelectorAll('#st-g .chip').forEach((c) => { c.onclick = () => setGlass(c.dataset.g); });
+    setGlass(localStorage.twGlass === '1' ? '1' : '0');
+    const setSnow = (on) => {
+      try { localStorage.twSnow = on ? '1' : '0'; } catch {}
+      window.twSnow && window.twSnow(on);
+      $('st-snow').classList.toggle('on', on);
+    };
+    $('st-snow').onclick = () => setSnow(localStorage.twSnow === '0');
+    setSnow(localStorage.twSnow !== '0');
+
 
     /* ================= LOCKET ================= */
     let stream, rec, chunks = [], media = null, t0 = 0, tm;
@@ -3703,19 +3949,20 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       MD[`${me.uid}_${k}`] = { uid: me.uid, kind, data };
       dPf();
     };
-    const loadFollows = (id) =>
-      Promise.all([
-        F.getDocs(F.query(C('follows'), F.where('to', '==', id))),
-        F.getDocs(F.query(C('follows'), F.where('from', '==', id))),
-      ])
-        .then(([a, b]) => {
-          if (pfUid === id) {
-            fer = a.docs.map((d) => d.data().from).filter((x) => U[x]);
-            fing = b.docs.map((d) => d.data().to).filter((x) => U[x]);
-            dPf();
-          }
-        })
-        .catch(() => {});
+    const loadFollows = (id) => {
+      const k = (U[id] || {}).key || '';
+      return Promise.all([
+        F.getDocs(F.query(C('friends'), F.where('fromUid', '==', id))),
+        k ? F.getDocs(F.query(C('friends'), F.where('toKey', '==', k))) : Promise.resolve({ docs: [] }),
+      ]).then(([a, b]) => {
+        if (pfUid !== id) return;
+        const byKey = (kk) => (Object.values(U).find((u) => u.key === kk) || {}).id;
+        const out = a.docs.map((d) => d.data()), inn = b.docs.map((d) => d.data());
+        fing = [...new Set([...out.map((r) => byKey(r.toKey)), ...inn.filter((r) => r.status === 'accepted').map((r) => r.fromUid)])].filter((x) => x && U[x]);
+        fer = [...new Set([...inn.map((r) => r.fromUid), ...out.filter((r) => r.status === 'accepted').map((r) => byKey(r.toKey))])].filter((x) => x && U[x]);
+        dPf();
+      }).catch(() => {});
+    };
     const toggleFollow = (id) => {
       const ref = F.doc(db, 'follows', `${me.uid}_${id}`);
       (fer.includes(me.uid) ? F.deleteDoc(ref) : F.setDoc(ref, { from: me.uid, to: id, t: F.serverTimestamp() }))
@@ -3933,9 +4180,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         g.onclick = () => go('st');
         ac.append(e, g);
       } else {
-        const f = mk('button', 'b sm', validFer.includes(me.uid) ? 'Bỏ theo dõi' : 'Theo dõi');
-        f.onclick = () => toggleFollow(id);
-        ac.append(f);
+        const rl = fu.has(id) ? 'Bạn bè' : validFing.includes(me.uid) ? 'Follower của bạn' : validFer.includes(me.uid) ? 'Bạn đang follow' : '';
+        if (rl) ac.append(mk('span', 'chip', rl));
         if (fu.has(id)) {
           const m = mi('button', 'b s sm', 'i-chat', ' Nhắn tin');
           m.onclick = () => { go('ch'); openRoom(dmRoom(id)); };
@@ -4932,21 +5178,17 @@ function initMiniGames() {
      3. RẮN SĂN MỒI (Snake)
      ========================================================= */
   function mountSnake(root) {
-    const G = 15, Z = 22;
-    let s = [[7, 7], [6, 7], [5, 7]], f = [3, 3], d = [1, 0], nd = [1, 0], sc = 0, best = lsGet('best_snake', 0), timer = null;
+    const G = 16, Z = 24, BASE = 150, MIN = 75;
+    let s = [], f = [0, 0], d = [1, 0], nd = [1, 0], sc = 0, best = lsGet('best_snake', 0), timer = null, spd = BASE, run = false, over = false;
     const hud = mk('div', 'mg-hud');
-    const scEl = mk('span', '', 'Điểm: 0');
-    const bsEl = mk('span', '', `Kỷ lục: ${best}`);
-    hud.append(scEl, bsEl);
+    const scEl = mk('span', '', 'Điểm 0'), spEl = mk('span', '', 'Tốc độ 1'), bsEl = mk('span', '', `Kỷ lục ${best}`);
+    hud.append(scEl, spEl, bsEl);
     const cv = mk('canvas', 'mg-canvas');
     cv.width = G * Z; cv.height = G * Z;
     const ctx = cv.getContext('2d');
-
     const ctrl = mk('div', 'gb');
     const startBtn = mk('button', 'b', 'Bắt đầu');
-    const restartBtn = mk('button', 'b s', 'Chơi lại');
-    ctrl.append(startBtn, restartBtn);
-
+    ctrl.append(startBtn);
     const dpad = mk('div', 'gb');
     [['◀', [-1, 0]], ['▲', [0, -1]], ['▼', [0, 1]], ['▶', [1, 0]]].forEach(([lbl, vec]) => {
       const b = mk('button', 'b s sm', lbl);
@@ -4954,75 +5196,82 @@ function initMiniGames() {
       b.onclick = () => setDir(vec);
       dpad.append(b);
     });
-    root.append(hud, cv, ctrl, dpad);
-
-    const setDir = (m) => {
-      if (m[0] + d[0] || m[1] + d[1]) nd = m;
-    };
-    const placeFood = () => {
-      do { f = [Math.floor(Math.random() * G), Math.floor(Math.random() * G)]; }
-      while (s.some((p) => p[0] === f[0] && p[1] === f[1]));
-    };
-    const draw = (over = false) => {
-      ctx.fillStyle = '#18122b';
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#ff5b6e';
-      ctx.beginPath();
-      ctx.arc(f[0] * Z + Z / 2, f[1] * Z + Z / 2, Z * 0.36, 0, Math.PI * 2);
-      ctx.fill();
-      s.forEach((p, i) => {
-        ctx.fillStyle = i ? '#8b72ff' : '#ffffff';
-        ctx.fillRect(p[0] * Z + 1, p[1] * Z + 1, Z - 2, Z - 2);
-      });
-      if (over) {
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 20px "Be Vietnam Pro", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`Thua rồi! ${sc} điểm`, cv.width / 2, cv.height / 2);
+    root.append(hud, cv, ctrl, dpad, mk('p', 'mut', 'Rắn có thể đi xuyên tường và xuất hiện ở mặt bên kia. Mỗi mồi làm rắn nhanh hơn, tối đa tới mức vừa phải.'));
+    const setDir = (m) => { if (m[0] + d[0] || m[1] + d[1]) nd = m; };
+    const free = (x, y) => !s.some((p) => p[0] === x && p[1] === y);
+    const placeFood = () => { do { f = [Math.floor(Math.random() * G), Math.floor(Math.random() * G)]; } while (!free(f[0], f[1])); };
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+    const draw = () => {
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { ctx.fillStyle = (x + y) % 2 ? '#1d1634' : '#221a3d'; ctx.fillRect(x * Z, y * Z, Z, Z); }
+      const fx = f[0] * Z + Z / 2, fy = f[1] * Z + Z / 2, pulse = 1 + Math.sin(Date.now() / 180) * 0.06;
+      const gl = ctx.createRadialGradient(fx, fy, 2, fx, fy, Z);
+      gl.addColorStop(0, 'rgba(255,91,110,.55)'); gl.addColorStop(1, 'rgba(255,91,110,0)');
+      ctx.fillStyle = gl; ctx.fillRect(fx - Z, fy - Z, Z * 2, Z * 2);
+      ctx.fillStyle = '#ff5b6e'; ctx.beginPath(); ctx.arc(fx, fy, Z * 0.36 * pulse, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(fx + 3, fy - Z * 0.4, 4, 2, -0.6, 0, 7); ctx.fill();
+      for (let i = s.length - 1; i >= 0; i--) {
+        const p = s[i], t = 1 - i / Math.max(s.length, 1);
+        ctx.fillStyle = i === 0 ? '#ffffff' : `hsl(${255 + t * 60},85%,${52 + t * 14}%)`;
+        rr(p[0] * Z + 1.5, p[1] * Z + 1.5, Z - 3, Z - 3, i === 0 ? 9 : 7); ctx.fill();
+      }
+      if (s.length) {
+        const h = s[0], ex = d[0] * 4, ey = d[1] * 4;
+        ctx.fillStyle = '#18122b';
+        [[-4, -3], [4, -3]].forEach(([ox, oy]) => { ctx.beginPath(); ctx.arc(h[0] * Z + Z / 2 + (d[1] ? ox : ex), h[1] * Z + Z / 2 + (d[0] ? oy : ey), 2.2, 0, 7); ctx.fill(); });
+      }
+      if (over || !run) {
+        ctx.fillStyle = 'rgba(10,6,24,.66)'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.font = 'bold 22px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(over ? `Thua rồi! ${sc} điểm` : 'Sẵn sàng chưa?', cv.width / 2, cv.height / 2 - 4);
+        ctx.font = '14px "Be Vietnam Pro", sans-serif';
+        ctx.fillText(over ? 'Bấm Chơi lại để thử tiếp' : 'Bấm Bắt đầu hoặc vuốt để điều khiển', cv.width / 2, cv.height / 2 + 22);
       }
     };
+    const lvl = () => Math.round((BASE - spd) / 5) + 1;
+    const loop = () => { tick(); if (run) timer = setTimeout(loop, spd); };
     const tick = () => {
       d = nd;
-      const h = [s[0][0] + d[0], s[0][1] + d[1]];
-      if (h[0] < 0 || h[1] < 0 || h[0] >= G || h[1] >= G || s.some((p) => p[0] === h[0] && p[1] === h[1])) {
-        clearInterval(timer); timer = null;
+      const h = [(s[0][0] + d[0] + G) % G, (s[0][1] + d[1] + G) % G];
+      if (s.slice(0, -1).some((p) => p[0] === h[0] && p[1] === h[1])) {
+        run = false; over = true;
         if (sc > best) { best = sc; lsSet('best_snake', best); }
-        bsEl.textContent = `Kỷ lục: ${best}`;
-        return draw(true);
+        bsEl.textContent = `Kỷ lục ${best}`;
+        startBtn.textContent = 'Chơi lại';
+        return draw();
       }
       s.unshift(h);
       if (h[0] === f[0] && h[1] === f[1]) {
-        sc++; scEl.textContent = `Điểm: ${sc}`; placeFood();
+        sc++; scEl.textContent = `Điểm ${sc}`;
+        spd = Math.max(MIN, BASE - sc * 5); spEl.textContent = `Tốc độ ${lvl()}`;
+        placeFood();
       } else s.pop();
-      draw(false);
+      draw();
     };
     const start = () => {
-      s = [[7, 7], [6, 7], [5, 7]]; d = nd = [1, 0]; sc = 0; scEl.textContent = 'Điểm: 0';
-      placeFood(); clearInterval(timer); timer = setInterval(tick, 115); draw(false);
+      clearTimeout(timer);
+      s = [[7, 8], [6, 8], [5, 8]]; d = nd = [1, 0]; sc = 0; spd = BASE; over = false; run = true;
+      scEl.textContent = 'Điểm 0'; spEl.textContent = 'Tốc độ 1'; startBtn.textContent = 'Chơi lại';
+      placeFood(); draw(); timer = setTimeout(loop, spd);
     };
     startBtn.onclick = start;
-    restartBtn.onclick = start;
-    draw(false);
-
+    s = [[7, 8], [6, 8], [5, 8]]; placeFood(); draw();
     let sx = 0, sy = 0;
     cv.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; };
     cv.onpointerup = (e) => {
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.hypot(dx, dy) < 20) return;
-      if (Math.abs(dx) > Math.abs(dy)) setDir([dx > 0 ? 1 : -1, 0]);
-      else setDir([0, dy > 0 ? 1 : -1]);
+      if (!run && !over) start();
+      Math.abs(dx) > Math.abs(dy) ? setDir([dx > 0 ? 1 : -1, 0]) : setDir([0, dy > 0 ? 1 : -1]);
     };
-
     const onKey = (e) => {
       if (!isGameActive() || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
       const map = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
       const vec = map[e.key.toLowerCase()];
-      if (vec) { e.preventDefault(); setDir(vec); }
+      if (vec) { e.preventDefault(); if (!run && !over) start(); setDir(vec); }
     };
     window.addEventListener('keydown', onKey);
-    return () => { clearInterval(timer); window.removeEventListener('keydown', onKey); };
+    return () => { run = false; clearTimeout(timer); window.removeEventListener('keydown', onKey); };
   }
 
   /* =========================================================
