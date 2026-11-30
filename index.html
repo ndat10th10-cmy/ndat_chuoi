@@ -7,7 +7,7 @@
 <title>Twiny — Không gian riêng cho nhóm bạn thân</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -1072,6 +1072,129 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 .tt-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 16px 10px}
 .tt-bar input{flex:1;min-width:160px}
 .tt-hint{color:#fff;text-align:center;max-width:420px;margin:30px auto;line-height:1.5}
+
+/* ---- Chức năng phụ, nhóm, TikTok toàn màn hình ---- */
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.swr:last-child{border-bottom:0}
+.swr small{display:block;color:var(--mut);font-size:.78rem;font-weight:500}
+.sw2{width:46px;height:26px;border-radius:99px;border:0;background:var(--bd);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.sw2.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.sw2.on::after{transform:translateX(20px)}
+.ri{display:flex;flex-direction:column;gap:2px;min-width:min(340px,78vw)}
+.ri h3{margin:10px 0 2px}
+.tt-big{padding:14px 28px;font-size:1.05rem;border-radius:999px;background:linear-gradient(135deg,#25f4ee,#fe2c55 70%,#111);color:#fff}
+.tt-full{position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;color:#fff;animation:viewIn .25s ease}
+.tt-fbar{flex:none;height:max(2vh,30px);display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0b0b10;border-bottom:1px solid rgba(255,255,255,.1)}
+.tt-fbar button{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;display:inline-flex;gap:6px;align-items:center;height:100%;padding:0}
+.tt-fbar .i{width:14px;height:14px}
+.tt-fcnt{font-size:.75rem;opacity:.7}
+.tt-fstage{position:relative;flex:1;min-height:0}
+.tt-ffeed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.tt-ffeed::-webkit-scrollbar{display:none}
+.ttp{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;position:relative}
+.ttp iframe{height:100%;width:min(100%,430px);border:0;background:#000}
+.ttp .cr{width:min(100%,780px);height:100%;overflow:auto;padding:8px}
+.tt-ph{color:rgba(255,255,255,.7);text-align:center;max-width:320px;line-height:1.5}
+.tt-fside{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.tt-fside button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,28,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.tt-fside button:disabled{opacity:.35;cursor:default}
+.tt-fside button[hidden]{display:none}
+.tt-fadd{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(94%,460px);display:flex;gap:8px;z-index:3;padding:8px;border-radius:16px;background:rgba(20,20,28,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tt-fadd[hidden]{display:none}
+.tt-fadd input{flex:1;min-width:0}
+#toast{z-index:10050!important}
+
+/* ---- Thiệp ẩn danh ---- */
+.ac-badge{background:var(--ac);color:#fff;border-radius:99px;font-size:.66rem;padding:1px 6px;margin-left:5px;font-weight:800}
+.ac-badge[hidden]{display:none}
+.ac-ov{position:fixed;inset:0;z-index:9200;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;animation:viewIn .3s ease}
+.ac-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.ac-body{flex:1;overflow:auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ac-send{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;max-width:900px;margin:auto}
+.ac-form{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ac-form h3{margin:10px 0 2px}
+.ac-prev{display:flex;justify-content:center;align-items:flex-start;position:sticky;top:0;align-self:start}
+.ac-note{margin:6px 0;color:var(--mut);font-size:.82rem}
+.ac-themes{display:flex;gap:10px;flex-wrap:wrap}
+.ac-th{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 4px 10px -4px rgba(0,0,0,.4);transition:transform .2s}
+.ac-th:hover{transform:scale(1.1)}
+.ac-th.on{border-color:var(--ink);transform:scale(1.12)}
+@media(max-width:760px){.ac-send{grid-template-columns:1fr}.ac-prev{order:-1;position:static}}
+.ac-card{position:relative;width:260px;aspect-ratio:3/4;border-radius:20px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:10px;background:var(--cg);color:var(--ci);overflow:hidden;box-shadow:0 24px 50px -16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .15s ease-out;isolation:isolate;flex:none}
+.ac-card::before{content:"";position:absolute;inset:9px;border-radius:14px;border:1.5px solid currentColor;opacity:.35;pointer-events:none;z-index:2}
+.ac-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx,30%) 0%,rgba(255,255,255,.4),transparent 55%);pointer-events:none;mix-blend-mode:soft-light;z-index:2}
+.ac-shine{position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.3) 80%,transparent 90%);animation:acSpin 7s linear infinite;pointer-events:none;mix-blend-mode:overlay;z-index:2}
+.ac-fl{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ac-fl span{position:absolute;bottom:-30px;animation:acFloat linear infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.ac-top{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.ac-stk{font-size:2rem;animation:acBob 2.4s ease-in-out infinite}
+.ac-to{font-family:"Dancing Script","Segoe Script",cursive;font-size:1.55rem;font-weight:700;line-height:1.1}
+.ac-msg{position:relative;z-index:1;flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.95rem;line-height:1.6;font-weight:500;scrollbar-width:none}
+.ac-sig{position:relative;z-index:1;text-align:right;font-family:"Dancing Script","Segoe Script",cursive;font-size:1.25rem;font-weight:700}
+@keyframes acFloat{from{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.9}to{transform:translateY(-400px) rotate(40deg);opacity:0}}
+@keyframes acBob{50%{transform:translateY(-4px) rotate(6deg)}}
+@keyframes acSpin{to{transform:rotate(360deg)}}
+.ac-card.ac-fly{animation:acFly 1s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes acFly{0%{transform:none;opacity:1}35%{transform:scale(.9) rotate(-3deg)}100%{transform:translateY(-130%) scale(.3) rotate(14deg);opacity:0}}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;max-width:900px;margin:auto}
+.ac-tile{position:relative;aspect-ratio:3/2;border:0;border-radius:12px;cursor:pointer;background:linear-gradient(160deg,#f8e8d0,#ecd2b0);box-shadow:0 12px 24px -12px rgba(0,0,0,.45);transition:transform .25s;padding:0;overflow:hidden}
+.ac-tile:hover{transform:translateY(-4px) rotate(-1deg)}
+.ac-tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f3dfc0,#e6c9a0);clip-path:polygon(0 0,100% 0,50% 58%)}
+.ac-tile i{position:absolute;left:50%;top:44%;width:32px;height:32px;margin:-16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#b3122c 70%);display:grid;place-items:center;font-style:normal;font-size:.95rem;box-shadow:0 4px 8px rgba(120,0,20,.4)}
+.ac-tile small{position:absolute;left:8px;bottom:6px;color:#6b4a2a;font-weight:700;font-size:.72rem}
+.ac-tile.new{animation:acGlow 2s ease-in-out infinite}
+.ac-tile.seen{filter:saturate(.55)}
+@keyframes acGlow{50%{box-shadow:0 12px 24px -12px rgba(0,0,0,.45),0 0 22px 4px rgba(255,120,170,.65)}}
+.ac-scene{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 30%,rgba(255,170,215,.28),rgba(10,6,24,.94) 70%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:viewIn .3s ease}
+.ac-stage{position:relative;width:340px;height:520px;transform:scale(var(--fit,1));transform-origin:center;flex:none;margin:calc((520px * var(--fit,1) - 520px) / 2) 0}
+.ac-envl{position:absolute;left:20px;bottom:30px;width:300px;height:200px;perspective:900px}
+.ac-eb{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#f8e8d0,#ecd2b0);box-shadow:0 24px 44px -10px rgba(0,0,0,.6);transition:opacity .6s}
+.ac-ef{position:absolute;inset:0;border-radius:10px;z-index:3;background:linear-gradient(160deg,#fbefe0,#efd9ba);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);transition:opacity .6s}
+.ac-eflap{position:absolute;left:0;top:0;width:100%;height:58%;transform-origin:50% 0;z-index:4;background:linear-gradient(180deg,#f3dfc0,#e6c9a0);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .7s ease,z-index 0s .3s,opacity .6s}
+.ac-ecard{position:absolute;left:20px;bottom:10px;width:260px;transform-origin:50% 100%;transform:scale(.5);z-index:2;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.ac-eseal{position:absolute;left:50%;top:44%;width:56px;height:56px;margin:-28px;border-radius:50%;z-index:5;border:0;background:radial-gradient(circle at 35% 30%,#ff6b6b,#b3122c 70%);color:#fff;font-size:1.45rem;cursor:pointer;box-shadow:0 6px 14px rgba(120,0,20,.5);animation:acPulse 1.6s ease-in-out infinite;transition:opacity .4s,transform .4s}
+@keyframes acPulse{50%{transform:scale(1.12)}}
+.ac-envl.open .ac-eflap{transform:rotateX(180deg);z-index:1}
+.ac-envl.open .ac-eseal{opacity:0;transform:scale(.3);pointer-events:none;animation:none}
+.ac-envl.rise .ac-ecard{transform:translateY(-150px) scale(.8)}
+.ac-envl.show .ac-ecard{transform:translateY(-95px) scale(1)}
+.ac-envl.show .ac-eb,.ac-envl.show .ac-ef,.ac-envl.show .ac-eflap{opacity:0}
+.ac-hint{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-weight:700;opacity:.85;animation:acPulse 2s ease-in-out infinite}
+.ac-sbtns{display:flex;gap:10px;position:relative;z-index:6}
+.ac-sbtns[hidden]{display:none}
+.ac-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.ac-conf i{position:absolute;top:-20px;border-radius:2px;animation:acConf linear forwards}
+@keyframes acConf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+
+/* ---- Nhạc: giao diện gọn & đẹp hơn ---- */
+.di-island{background:linear-gradient(135deg,rgba(40,28,70,.92),rgba(16,12,30,.94));border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 32px -12px rgba(10,4,24,.75),inset 0 1px 0 rgba(255,255,255,.14);border-radius:999px;padding:4px 8px 4px 5px;width:min(100%,250px)}
+.di-island[data-expanded="true"]{width:min(94vw,350px);border-radius:24px;padding:12px}
+.di-compact{min-height:34px;gap:6px}
+.di-vinyl{width:28px;height:28px;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.di-island.playing .di-vinyl{box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 14px 1px rgba(255,91,110,.7)}
+.di-vinyl.lg{width:54px;height:54px}
+.di-meta-sm strong{font-size:.74rem}.di-meta-sm small{font-size:.64rem}
+.di-ic{width:26px;height:26px}.di-ic .i{width:14px;height:14px}
+.di-play-pill{background:linear-gradient(135deg,#ff5b6e,#6a4dff)}
+.di-exp-head{margin-bottom:8px}
+.di-exp-main{gap:12px}
+.di-exp-info strong{font-size:.9rem}
+.di-controls{flex-wrap:nowrap;justify-content:flex-start;gap:4px;margin-top:6px}
+.di-play-main{width:32px;height:32px;box-shadow:0 6px 14px -6px #6a4dff}
+.di-vol-wrap{flex:1;min-width:0;margin-left:6px}.di-vol-wrap input{width:100%;accent-color:#ff5b6e}
+.di-url-row{margin-top:10px}.di-url-row input{border-radius:999px;padding:7px 14px}.di-url-row .b{border-radius:999px}
+.di-status{margin:6px 0 0;font-size:.74rem}
+.di-more{margin-top:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
+.di-more>summary{cursor:pointer;font-size:.76rem;font-weight:700;opacity:.8;list-style:none;user-select:none}
+.di-more>summary::-webkit-details-marker{display:none}
+.di-more>summary::after{content:"▾";margin-left:6px}
+.di-more[open]>summary::after{content:"▴"}
+.di-sug{flex-direction:row;flex-wrap:wrap;max-height:86px;gap:5px;margin-top:8px}
+.di-island .sg{flex:0 1 auto;max-width:100%}
+.di-island .sgp{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.di-island .sgp:hover{background:rgba(255,255,255,.2);transform:none}
+.di-queue{max-height:96px}
 </style>
 </head>
 <body>
@@ -1186,8 +1309,8 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
       </div>
       <div id="di-embed-wrap" class="di-embed-wrap" hidden></div>
       <p class="di-status" id="di-status" role="status"></p>
-      <div class="di-sug-h">Gợi ý cho bạn</div><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
-      <div class="di-queue" id="di-queue"></div>
+      <details class="di-more"><summary>Gợi ý &amp; hàng chờ</summary><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
+      <div class="di-queue" id="di-queue"></div></details>
     </div>
   </div>
 </div>
@@ -1319,6 +1442,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0">Trò chuyện</h2>
           <div class="row" style="gap:4px">
+            <button type="button" class="b s sm" id="acBtn" title="Gửi thiệp ẩn danh">💌 Thiệp<span class="ac-badge" id="acBadge" hidden></span></button>
             <button type="button" class="b s sm" id="starredBtn" title="Tin nhắn đã đánh dấu sao"><svg class="i"><use href="#i-star"/></svg>Đã sao</button>
             <button type="button" class="b sm" id="newG"><svg class="i"><use href="#i-plus"/></svg>Nhóm</button>
           </div>
@@ -1332,6 +1456,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
             <b id="rt">Chọn một cuộc trò chuyện</b>
             <div class="mut" id="rs"></div>
           </div>
+          <button type="button" class="b s sm" id="roomInfoBtn" hidden title="Nhóm &amp; thông báo" aria-label="Nhóm và thông báo"><svg class="i"><use href="#i-gear"/></svg></button>
           <button type="button" class="b s sm" id="roomStarredBtn" hidden title="Tin nhắn đã đánh dấu sao"><svg class="i"><use href="#i-star"/></svg></button>
         </div>
         <div class="pin-bar" id="pinBar" hidden>
@@ -1362,23 +1487,13 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 
     <!-- TIKTOK -->
     <section class="view" id="v-tt">
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Xem TikTok trong Twiny</h2>
-          
-        </div>
-        <div class="ttpower">
-          <button type="button" class="b" id="tton"><svg class="i"><use href="#i-play"/></svg>Bật TikTok</button>
-          <a class="b s" id="ttweb" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Mở tiktok.com</a>
-        </div>
-        <p class="mut" style="margin:6px 0 0">“Bật TikTok” mở trình xem ngay trong Twiny: bấm vào video để xem, lướt tiếp như bình thường. TikTok không cho nhúng cả trang chủ vào web khác, nên muốn lướt feed đầy đủ thì bấm “Mở tiktok.com”.</p>
+      <div class="card tt-card">
+        <h2 style="margin:0">TikTok</h2>
+        <p class="mut" style="margin:6px 0 14px">Xem và lướt video TikTok ngay trong Twiny, không phải chuyển sang trang khác.</p>
+        <button type="button" class="b tt-big" id="tton"><svg class="i"><use href="#i-play"/></svg>Bật TikTok</button>
         <h3>Tài khoản TikTok của bạn</h3>
+        <p class="mut" style="margin:0 0 8px">Lưu để bạn bè xem được video của bạn trong Twiny.</p>
         <div class="row"><input id="ta" placeholder="@tên hoặc link TikTok của bạn" style="flex:1;min-width:200px"><button type="button" class="b" id="tsv">Lưu</button></div>
-        <h3>Bạn bè trên TikTok</h3>
-        <div id="tl" class="row"></div>
-        <h3>Xem tài khoản hoặc video khác</h3>
-        <div class="row"><input id="tn" placeholder="@tên hoặc link video" style="flex:1;min-width:200px"><button type="button" class="b" id="tgo"><svg class="i"><use href="#i-play"/></svg>Xem</button></div>
-        <div id="tv"></div>
       </div>
     </section>
 
@@ -1423,15 +1538,15 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
           <label class="cp">Màu phụ<input type="color" id="c-ac2" value="#6a4dff"></label>
           <label class="cp">Màu nền<input type="color" id="c-bg" value="#fff7f1"></label>
         </div>
-        <h3>Kiểu giao diện</h3><div class="row" id="st-g"><button type="button" class="chip" data-g="0">Thường</button><button type="button" class="chip" data-g="1">Liquid Glass</button></div>
         <div style="margin-top:12px">
           <button type="button" class="b s sm" id="replay-intro-btn">✨ Xem lại Intro TWINY</button>
         </div>
       </div>
 
       <div class="card" style="margin-top:14px">
-        <h2>Tính năng phụ</h2>
-        <div class="row"><button type="button" class="chip" id="st-snow" aria-label="Bật hoặc tắt tuyết rơi">❄️ Tuyết rơi</button></div>
+        <h2>Chức năng phụ</h2>
+        <div class="swr"><div><b>❄️ Hiệu ứng tuyết rơi</b><small>Tuyết nhẹ rơi trên toàn trang</small></div><button type="button" class="sw2" id="st-snow" role="switch" aria-checked="false" aria-label="Bật hoặc tắt tuyết rơi"></button></div>
+        <div class="swr"><div><b>🫧 Liquid Glass</b><small>Giao diện kính mờ trong suốt</small></div><button type="button" class="sw2" id="st-glass" role="switch" aria-checked="false" aria-label="Bật hoặc tắt Liquid Glass"></button></div>
       </div>
 
       <div class="card" style="margin-top:14px">
@@ -1467,7 +1582,6 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
     </section>
   </main>
 
-  <button type="button" class="b" id="ttback">← Về tin nhắn</button>
 </div>
 
 <!-- DAILY STREAK / GIFT MODAL FLOW (Asia/Ho_Chi_Minh UTC+7) -->
@@ -2014,6 +2128,7 @@ service cloud.firestore {
       allow create, update: if signed() && request.auth.uid == u;
       allow delete: if signed() && (request.auth.uid == u || admin());
       match /starred/{s} { allow read, write, delete: if signed() && (request.auth.uid == u || admin()); }
+      match /sentcards/{s} { allow read, write, delete: if signed() && request.auth.uid == u; }
     }
     match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != 'U3H2FTL2' && (resource.data.uid == request.auth.uid || admin()); }
     match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
@@ -2035,6 +2150,12 @@ service cloud.firestore {
     match /notes/{n} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /locket/{l} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed(); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /songs/{s} { allow read: if signed(); allow write: if admin(); }
+    match /cards/{c} {
+      allow read: if signed() && resource.data.to == request.auth.uid;
+      allow create: if signed() && request.resource.data.keys().hasOnly(['to','msg','theme','stk','t']) && request.resource.data.msg is string && request.resource.data.msg.size() <= 400;
+      allow update: if signed() && resource.data.to == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']);
+      allow delete: if signed() && (resource.data.to == request.auth.uid || admin());
+    }
     match /memes/{m} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.data is string && request.resource.data.data.size() < 200000; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /msaved/{s} { allow read: if signed() && resource.data.uid == request.auth.uid; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && resource.data.uid == request.auth.uid; }
   }
@@ -2083,7 +2204,6 @@ function initNavigation() {
     });
   });
 
-  $('ttback').onclick = () => go('ch', true);
   $('md').onclick = (e) => { if (e.target.id === 'md') cl(); };
 }
 
@@ -2329,6 +2449,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     // Streak commit handler (Vietnam Timezone Asia/Ho_Chi_Minh)
     streakFlow.setCommitHandler((type, days, vnDay) => {
+      if (type === 'open') { F.updateDoc(UD(me.uid), { giftDay: vnDay }).catch(fail); return; }
       const payload = type === 'lit'
         ? { days, streakDay: vnDay, introDay: vnDay, litAt: F.serverTimestamp() }
         : { days, streakDay: vnDay, introDay: vnDay };
@@ -2344,7 +2465,19 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
     });
 
-    $('streak-btn').onclick = () => streakFlow.play(MY());
+    const leftToReset = () => {
+      const v = Date.now() + 7 * 36e5;
+      const ms = (Math.floor(v / 864e5) + 1) * 864e5 - v;
+      return `${Math.floor(ms / 36e5)} giờ ${Math.floor((ms % 36e5) / 6e4)} phút`;
+    };
+    $('streak-btn').onclick = () => {
+      const eff = getEffectiveStreak(MY());
+      if (eff.checkedInToday) {
+        toast(`Hôm nay bạn đã mở hộp quà chuỗi rồi 🎁 Hộp quà reset lúc 00:00 giờ Việt Nam (còn ${leftToReset()}).`);
+        return;
+      }
+      streakFlow.play(MY());
+    };
 
     let rh = 0;
     const rulesHelp = () => {
@@ -2549,6 +2682,9 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           days: x.days || 0,
           streakDay: x.streakDay || '',
           introDay: x.introDay || '',
+          giftDay: x.giftDay || '',
+          mutedChats: x.mutedChats || {},
+          mutedUsers: x.mutedUsers || {},
           bday: x.bday || null,
           bdayPublic: !!x.bdayPublic,
           notifEnabled: x.notifEnabled !== false,
@@ -2637,7 +2773,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       dFr();
       dTT();
       dNt();
-      dFeed();
+      lkRefresh();
       dMem();
       syncRoomListeners();
       // Clear unread counts synced from another device
@@ -3000,7 +3136,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
                 markRoomRead(r.id);
               } else if (isFromOther) {
                 unread++;
-                if (!docSnap.metadata.hasPendingWrites && MY().notifEnabled !== false) {
+                if (!docSnap.metadata.hasPendingWrites && MY().notifEnabled !== false && !isMutedChat(r.id) && !isMutedUser(m.uid)) {
                   showClickableNotification(r, m);
                 }
               }
@@ -3185,6 +3321,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('cmp').hidden = true;
       $('pinBar').hidden = true;
       $('roomStarredBtn').hidden = true;
+      $('roomInfoBtn').hidden = true;
       $('msgs').replaceChildren(mk('p', 'mut', 'Chỉ nhắn được với bạn bè và nhóm bạn tham gia.'));
       dRooms();
     };
@@ -3199,6 +3336,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('rs').textContent = c.type === 'group' ? (c.owner === me.uid ? 'Bạn là chủ phòng' : `Chủ phòng: ${nm(c.owner)}`) : 'Trò chuyện 1-1';
       $('cmp').hidden = false;
       $('roomStarredBtn').hidden = false;
+      $('roomInfoBtn').hidden = false;
       markRoomRead(c.id);
       dRooms();
 
@@ -3252,13 +3390,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
             }
             if (/^\d{8,}$/.test(m.tt || '')) {
               const b = mi('button', 'b s sm', 'i-tt', 'Xem video TikTok');
-              b.onclick = () => {
-                const f = mk('iframe', 'tf');
-                f.src = `https://www.tiktok.com/embed/v2/${m.tt}`;
-                f.allow = 'autoplay;fullscreen';
-                f.title = 'TikTok';
-                b.replaceWith(f);
-              };
+              b.onclick = () => openTT(m.tt);
               d.append(b);
             }
 
@@ -3471,16 +3603,413 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       md('Tạo nhóm chat', n, L, b);
     };
 
+
+    /* ================= NHÓM: THÔNG TIN, THÀNH VIÊN, THÔNG BÁO ================= */
+    const isMutedChat = (id) => !!(MY().mutedChats || {})[id];
+    const isMutedUser = (u) => !!(MY().mutedUsers || {})[u];
+    const setMute = (kind, id, muted) =>
+      F.updateDoc(UD(me.uid), { [`${kind}.${id}`]: muted ? true : F.deleteField() }).catch(fail);
+    const mkSw = (on, fn) => {
+      const b = mk('button', `sw2${on ? ' on' : ''}`);
+      b.type = 'button';
+      b.setAttribute('role', 'switch');
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.onclick = () => {
+        const n = !b.classList.contains('on');
+        b.classList.toggle('on', n);
+        b.setAttribute('aria-checked', n ? 'true' : 'false');
+        fn(n);
+      };
+      return b;
+    };
+    const swRow = (left, sw) => {
+      const r = mk('div', 'swr');
+      r.append(left, sw);
+      return r;
+    };
+    const roomGroup = (id) => GR.find((x) => x.id === id);
+
+    const addMembersModal = (room) => {
+      const g = roomGroup(room.id);
+      if (!g) return;
+      const cand = [...fu].filter((i) => U[i] && !g.members.includes(i));
+      const L = mk('div');
+      const sel = new Set();
+      if (!cand.length) L.append(mk('p', 'mut', 'Tất cả bạn bè của bạn đã ở trong nhóm.'));
+      cand.forEach((i) => {
+        const l = mk('label', 'row');
+        const c = mk('input');
+        c.type = 'checkbox';
+        c.style.width = 'auto';
+        c.onchange = () => (c.checked ? sel.add(i) : sel.delete(i));
+        l.append(c, av(U[i]), mk('span', '', U[i].name));
+        L.append(l);
+      });
+      const ok = mi('button', 'b', 'i-plus', ' Thêm vào nhóm');
+      ok.type = 'button';
+      ok.onclick = () => {
+        if (!sel.size) return toast('Chọn ít nhất 1 bạn để thêm.');
+        F.updateDoc(F.doc(db, 'chats', room.id), { members: F.arrayUnion(...sel) })
+          .then(() => { cl(); toast('Đã thêm thành viên vào nhóm'); })
+          .catch(fail);
+      };
+      md('Thêm thành viên', L, ok);
+    };
+
+    const deleteGroup = async (room) => {
+      const okk = await confirmModal('Xóa nhóm?', `Nhóm "${room.name}" cùng toàn bộ tin nhắn sẽ bị xóa với mọi thành viên.`, 'Xóa nhóm', true);
+      if (!okk) return;
+      try {
+        const col = F.collection(db, 'chats', room.id, 'msgs');
+        for (let n = 0; n < 60; n++) {
+          const s = await F.getDocs(F.query(col, F.limit(200)));
+          if (s.empty) break;
+          await Promise.all(s.docs.map((d) => F.deleteDoc(d.ref)));
+          if (s.size < 200) break;
+        }
+        await F.deleteDoc(F.doc(db, 'chats', room.id));
+        closeRoom();
+        toast('Đã xóa nhóm');
+      } catch (e) { fail(e); }
+    };
+
+    const leaveGroup = async (room) => {
+      const okk = await confirmModal('Rời nhóm?', `Bạn sẽ không còn nhận tin nhắn từ "${room.name}".`, 'Rời nhóm', true);
+      if (!okk) return;
+      F.updateDoc(F.doc(db, 'chats', room.id), { members: F.arrayRemove(me.uid) })
+        .then(() => { closeRoom(); toast('Đã rời nhóm'); })
+        .catch(fail);
+    };
+
+    const openRoomInfo = () => {
+      if (!cur) return;
+      const room = cur;
+      const g = room.type === 'group' ? roomGroup(room.id) : null;
+      if (room.type === 'group' && !g) return;
+      const box = mk('div', 'ri');
+      const isOwner = !!g && g.owner === me.uid;
+
+      if (g) {
+        const l = mk('div');
+        l.append(mk('b', '', 'Thông báo cả nhóm'), mk('small', '', 'Tắt để không hiện thông báo tin mới từ nhóm này'));
+        box.append(swRow(l, mkSw(!isMutedChat(room.id), (on) => setMute('mutedChats', room.id, !on))));
+        const hm = mk('h3', '', `Thành viên (${g.members.filter((m) => U[m]).length})`);
+        box.append(hm);
+        g.members.filter((m) => U[m]).forEach((m) => {
+          const r = mk('div', 'swr');
+          const left = mk('div', 'row');
+          left.style.cssText = 'gap:8px;flex:1;min-width:0';
+          const nmw = mk('div', 'grow');
+          nmw.append(mk('b', '', m === me.uid ? `${U[m].name} (bạn)` : nm(m)));
+          if (m === g.owner) nmw.append(mk('small', '', 'Chủ nhóm'));
+          left.append(av(U[m]), nmw);
+          r.append(left);
+          if (m !== me.uid) {
+            const s = mkSw(!isMutedUser(m), (on) => setMute('mutedUsers', m, !on));
+            s.title = 'Thông báo tin nhắn từ người này';
+            r.append(s);
+            if (isOwner) {
+              const x = mi('button', 'ib', 'i-x');
+              x.type = 'button';
+              x.title = 'Xóa khỏi nhóm';
+              x.onclick = async () => {
+                if (!(await confirmModal('Xóa thành viên?', `Xóa ${nm(m)} khỏi nhóm "${room.name}"?`, 'Xóa', true))) return;
+                F.updateDoc(F.doc(db, 'chats', room.id), { members: F.arrayRemove(m) })
+                  .then(() => { toast('Đã xóa khỏi nhóm'); openRoomInfo(); })
+                  .catch(fail);
+              };
+              r.append(x);
+            }
+          }
+          box.append(r);
+        });
+        const acts = mk('div', 'row');
+        acts.style.cssText = 'margin-top:12px;flex-wrap:wrap';
+        const add = mi('button', 'b', 'i-plus', ' Thêm thành viên');
+        add.type = 'button';
+        add.onclick = () => addMembersModal(room);
+        acts.append(add);
+        if (isOwner) {
+          const del = mi('button', 'b s', 'i-trash', ' Xóa nhóm');
+          del.type = 'button';
+          del.style.color = '#e11d48';
+          del.onclick = () => deleteGroup(room);
+          acts.append(del);
+        } else {
+          const lv = mi('button', 'b s', 'i-back', ' Rời nhóm');
+          lv.type = 'button';
+          lv.onclick = () => leaveGroup(room);
+          acts.append(lv);
+        }
+        box.append(acts);
+        md(`Nhóm · ${room.name}`, box);
+      } else {
+        const l = mk('div');
+        l.append(mk('b', '', `Thông báo từ ${nm(room.peer)}`), mk('small', '', 'Tắt để không hiện thông báo tin mới từ người này'));
+        box.append(swRow(l, mkSw(!isMutedUser(room.peer), (on) => setMute('mutedUsers', room.peer, !on))));
+        md(`Trò chuyện · ${room.name}`, box);
+      }
+    };
+    $('roomInfoBtn').onclick = openRoomInfo;
+
+
+    /* ================= THIỆP ẨN DANH ================= */
+    const AC_THEMES = [
+      { id: 'rose', n: 'Hoa hồng', g: 'linear-gradient(145deg,#ffb3c7 0%,#ff7aa2 45%,#c2185b 100%)', ink: '#fff', fl: ['🌹', '💗', '🌸', '✨'] },
+      { id: 'night', n: 'Đêm sao', g: 'linear-gradient(160deg,#0f0c29 0%,#302b63 55%,#5b4bb7 100%)', ink: '#f3eeff', fl: ['⭐', '✨', '🌙', '💫'] },
+      { id: 'sakura', n: 'Anh đào', g: 'linear-gradient(150deg,#fff0f5 0%,#ffd6e7 50%,#f9a8d4 100%)', ink: '#6b1d44', fl: ['🌸', '🌸', '💮', '🎀'] },
+      { id: 'ocean', n: 'Đại dương', g: 'linear-gradient(155deg,#a1ffce 0%,#27c1d6 50%,#1b5fa8 100%)', ink: '#06304f', fl: ['🫧', '🐚', '🌊', '✨'] },
+      { id: 'sunset', n: 'Hoàng hôn', g: 'linear-gradient(160deg,#ffe29f 0%,#ffa99f 45%,#ff719a 100%)', ink: '#5a1b2b', fl: ['☀️', '🧡', '✨', '🌇'] },
+      { id: 'gold', n: 'Hoàng kim', g: 'linear-gradient(150deg,#141414 0%,#2b2b2b 50%,#4a3c1c 100%)', ink: '#f6e2a3', fl: ['✨', '👑', '💛', '⭐'] },
+    ];
+    const AC_STK = ['💌', '🌹', '🎀', '🧸', '🍀', '🎁', '🌟', '🦋'];
+    const acCard = (o) => {
+      const c = mk('div', 'ac-card');
+      const fl = mk('div', 'ac-fl');
+      const top = mk('div', 'ac-top');
+      const stk = mk('span', 'ac-stk');
+      const to = mk('div', 'ac-to');
+      const msg = mk('div', 'ac-msg');
+      top.append(stk, to);
+      c.append(fl, top, msg, mk('div', 'ac-sig', '— một người bí mật 💌'), mk('i', 'ac-shine'));
+      let tiltOn = !!o.tilt;
+      let cur2 = {};
+      let lastTheme = '';
+      c.set = (n) => {
+        cur2 = { ...cur2, ...n };
+        const T = AC_THEMES.find((x) => x.id === cur2.theme) || AC_THEMES[0];
+        c.style.setProperty('--cg', T.g);
+        c.style.setProperty('--ci', T.ink);
+        stk.textContent = cur2.stk || '💌';
+        to.textContent = cur2.toName ? `Gửi ${cur2.toName},` : 'Gửi bạn,';
+        msg.textContent = cur2.msg || 'Lời nhắn của bạn sẽ hiện ở đây…';
+        if (T.id !== lastTheme) {
+          lastTheme = T.id;
+          fl.replaceChildren();
+          for (let i = 0; i < 14; i++) {
+            const s = mk('span', '', T.fl[i % T.fl.length]);
+            s.style.cssText = `left:${(i * 7.3 + Math.random() * 5) % 94}%;font-size:${12 + Math.random() * 16}px;animation-duration:${6 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s`;
+            fl.append(s);
+          }
+        }
+      };
+      c.tilt = (v) => { tiltOn = v; if (!v) c.style.transform = ''; };
+      c.onpointermove = (e) => {
+        if (!tiltOn) return;
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        c.style.transform = `perspective(800px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+        c.style.setProperty('--sx', `${(x + 0.5) * 100}%`);
+      };
+      c.onpointerleave = () => { if (tiltOn) c.style.transform = ''; };
+      c.set(o);
+      return c;
+    };
+    const acConfetti = (host) => {
+      const w = mk('div', 'ac-conf');
+      for (let i = 0; i < 48; i++) {
+        const s = mk('i');
+        s.style.cssText = `left:${Math.random() * 100}%;background:hsl(${Math.random() * 360} 90% 62%);animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.5}s;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px;--r:${Math.random() * 720 - 360}deg;--dx:${Math.random() * 160 - 80}px`;
+        w.append(s);
+      }
+      host.append(w);
+      setTimeout(() => w.remove(), 6500);
+    };
+    let CD = [];
+    let SCD = [];
+    let acRender = null;
+    let acFirst = true;
+    const acBadgeUpd = () => {
+      const n = CD.filter((c) => !c.seen).length;
+      const b = $('acBadge');
+      b.hidden = !n;
+      b.textContent = n > 9 ? '9+' : String(n);
+    };
+    F.onSnapshot(F.query(C('cards'), F.where('to', '==', me.uid)), (s) => {
+      CD = rdoc(s);
+      if (!acFirst) s.docChanges().forEach((c) => { if (c.type === 'added' && !c.doc.metadata.hasPendingWrites) toast('💌 Bạn vừa nhận được một thiệp ẩn danh'); });
+      acFirst = false;
+      acBadgeUpd();
+      if (acRender) acRender();
+    }, () => {});
+    F.onSnapshot(F.collection(db, 'users', me.uid, 'sentcards'), (s) => { SCD = rdoc(s); }, () => {});
+
+    const openCardScene = (c, host) => {
+      const sc = mk('div', 'ac-scene');
+      const stage = mk('div', 'ac-stage');
+      stage.style.setProperty('--fit', String(Math.min(1, (innerHeight - 110) / 520, (innerWidth - 24) / 340)));
+      const env = mk('div', 'ac-envl');
+      const cw = mk('div', 'ac-ecard');
+      const card = acCard({ toName: (U[me.uid] || {}).name || me.name, msg: c.msg, theme: c.theme, stk: c.stk });
+      cw.append(card);
+      const seal = mk('button', 'ac-eseal', '💌');
+      seal.type = 'button';
+      seal.setAttribute('aria-label', 'Mở thiệp');
+      env.append(mk('div', 'ac-eb'), cw, mk('div', 'ac-ef'), mk('div', 'ac-eflap'), seal);
+      const hint = mk('div', 'ac-hint', 'Bấm vào con dấu để mở thiệp ✨');
+      stage.append(env, hint);
+      const btns = mk('div', 'ac-sbtns');
+      btns.hidden = true;
+      const cls = mk('button', 'b s', 'Đóng');
+      cls.type = 'button';
+      cls.onclick = () => sc.remove();
+      const del = mi('button', 'b s', 'i-trash', ' Xóa thiệp');
+      del.type = 'button';
+      del.onclick = () => {
+        if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.lastChild.textContent = ' Bấm lần nữa để xóa'; return; }
+        F.deleteDoc(F.doc(db, 'cards', c.id)).then(() => sc.remove()).catch(fail);
+      };
+      btns.append(cls, del);
+      sc.append(stage, btns);
+      host.append(sc);
+      let opened = false;
+      const openIt = () => {
+        if (opened) return;
+        opened = true;
+        hint.remove();
+        env.classList.add('open');
+        setTimeout(() => env.classList.add('rise'), 650);
+        setTimeout(() => { env.classList.add('show'); acConfetti(sc); card.tilt(true); btns.hidden = false; }, 1500);
+        if (!c.seen) F.updateDoc(F.doc(db, 'cards', c.id), { seen: true }).catch(() => {});
+      };
+      seal.onclick = openIt;
+      env.onclick = (e) => { if (e.target === env || e.target.classList.contains('ac-eb') || e.target.classList.contains('ac-ef')) openIt(); };
+    };
+
+    const openAC = (start) => {
+      document.querySelectorAll('.ac-ov').forEach((x) => x.remove());
+      const ov = document.body.style.overflow;
+      const root = mk('div', 'ac-ov');
+      const head = mk('div', 'ac-head');
+      const tabs = mk('div', 'row');
+      tabs.style.gap = '6px';
+      const tSend = mk('button', 'chip on', 'Gửi thiệp');
+      const tBox = mk('button', 'chip', 'Hộp thư');
+      tSend.type = tBox.type = 'button';
+      const bdg = mk('span', 'ac-badge');
+      tBox.append(bdg);
+      tabs.append(tSend, tBox);
+      const x = mi('button', 'ib', 'i-x');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Đóng');
+      const close = () => { acRender = null; document.body.style.overflow = ov; root.remove(); };
+      x.onclick = close;
+      head.append(mk('b', '', '💌 Thiệp ẩn danh'), tabs, x);
+      const body = mk('div', 'ac-body');
+      root.append(head, body);
+      document.body.append(root);
+      document.body.style.overflow = 'hidden';
+      const bd = () => { const n = CD.filter((c) => !c.seen).length; bdg.hidden = !n; bdg.textContent = String(n); };
+
+      const renderSend = () => {
+        acRender = null;
+        tSend.classList.add('on');
+        tBox.classList.remove('on');
+        body.replaceChildren();
+        const st = { to: '', theme: 'rose', stk: '💌', msg: '' };
+        const friends = [...fu].filter((i) => U[i]);
+        const wrap = mk('div', 'ac-send');
+        const form = mk('div', 'ac-form');
+        const prev = mk('div', 'ac-prev');
+        const card = acCard({ toName: '', msg: '', theme: st.theme, stk: st.stk, tilt: true });
+        prev.append(card);
+        form.append(mk('h3', '', 'Gửi cho'));
+        const rc = mk('div', 'row');
+        rc.style.flexWrap = 'wrap';
+        if (!friends.length) rc.append(mk('p', 'mut', 'Hãy kết bạn trước để gửi thiệp.'));
+        friends.forEach((i) => {
+          const b = mk('button', 'chip');
+          b.type = 'button';
+          b.append(av(U[i]), nm(i));
+          b.onclick = () => { st.to = i; rc.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); card.set({ toName: nm(i) }); };
+          rc.append(b);
+        });
+        form.append(rc, mk('h3', '', 'Kiểu thiệp'));
+        const th = mk('div', 'ac-themes');
+        AC_THEMES.forEach((T) => {
+          const b = mk('button', `ac-th${T.id === st.theme ? ' on' : ''}`);
+          b.type = 'button';
+          b.title = T.n;
+          b.setAttribute('aria-label', T.n);
+          b.style.background = T.g;
+          b.onclick = () => { st.theme = T.id; th.querySelectorAll('.ac-th').forEach((c) => c.classList.toggle('on', c === b)); card.set({ theme: T.id }); };
+          th.append(b);
+        });
+        form.append(th, mk('h3', '', 'Hình trang trí'));
+        const sk = mk('div', 'row');
+        sk.style.flexWrap = 'wrap';
+        AC_STK.forEach((e) => {
+          const b = mk('button', `chip${e === st.stk ? ' on' : ''}`, e);
+          b.type = 'button';
+          b.onclick = () => { st.stk = e; sk.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); card.set({ stk: e }); };
+          sk.append(b);
+        });
+        const ta = mk('textarea');
+        ta.rows = 4;
+        ta.maxLength = 280;
+        ta.placeholder = 'Viết điều bạn muốn nói…';
+        const cnt = mk('small', 'mut', '0/280');
+        ta.oninput = () => { st.msg = ta.value; cnt.textContent = `${ta.value.length}/280`; card.set({ msg: ta.value }); };
+        const send = mi('button', 'b', 'i-send', ' Gửi thiệp ẩn danh');
+        send.type = 'button';
+        form.append(sk, mk('h3', '', 'Lời nhắn'), ta, cnt, mk('p', 'ac-note', '🔒 Người nhận sẽ không biết bạn là ai: thiệp không lưu tên người gửi.'), send);
+        send.onclick = async () => {
+          if (!st.to) return toast('Chọn người nhận trước nhé.');
+          const m = st.msg.trim();
+          if (!m) return toast('Hãy viết lời nhắn cho tấm thiệp.');
+          if (SCD.filter((c) => Date.now() - ts(c) < 864e5).length >= 10) return toast('Bạn đã gửi đủ 10 thiệp trong 24 giờ qua.');
+          send.disabled = true;
+          try {
+            const ref = await F.addDoc(C('cards'), { to: st.to, msg: m, theme: st.theme, stk: st.stk, t: F.serverTimestamp() });
+            F.setDoc(F.doc(db, 'users', me.uid, 'sentcards', ref.id), { to: st.to, theme: st.theme, t: F.serverTimestamp() }).catch(() => {});
+            card.tilt(false);
+            card.classList.add('ac-fly');
+            toast('Đã gửi thiệp ẩn danh 💌');
+            setTimeout(() => {
+              ta.value = '';
+              st.msg = '';
+              cnt.textContent = '0/280';
+              card.classList.remove('ac-fly');
+              card.set({ msg: '' });
+              card.tilt(true);
+              send.disabled = false;
+            }, 1100);
+          } catch (e) { send.disabled = false; fail(e); }
+        };
+        wrap.append(form, prev);
+        body.append(wrap);
+        bd();
+      };
+
+      const renderBox = () => {
+        tBox.classList.add('on');
+        tSend.classList.remove('on');
+        body.replaceChildren();
+        if (!CD.length) {
+          body.append(mk('p', 'mut', 'Chưa có thiệp nào gửi tới bạn. Khi có người gửi, một phong thư sẽ xuất hiện ở đây 💌'));
+        } else {
+          const g = mk('div', 'ac-grid');
+          CD.forEach((c) => {
+            const b = mk('button', `ac-tile${c.seen ? ' seen' : ' new'}`);
+            b.type = 'button';
+            b.append(mk('i', '', '💌'), mk('small', '', c.seen ? ago(ts(c)) : `Mới · ${ago(ts(c))}`));
+            b.onclick = () => openCardScene(c, root);
+            g.append(b);
+          });
+          body.append(g);
+        }
+        bd();
+        acRender = renderBox;
+      };
+      tSend.onclick = renderSend;
+      tBox.onclick = renderBox;
+      if (start === 'box') renderBox(); else renderSend();
+    };
+    $('acBtn').onclick = () => openAC(CD.some((c) => !c.seen) ? 'box' : 'send');
+
     /* ================= TIKTOK ================= */
     const tid = (u) => (u.match(/\/(?:video|embed\/v2|player\/v1)\/(\d{8,})/) || [])[1];
-    const ttOv = (w) => {
-      document.querySelectorAll('.tt-ov').forEach((x) => x.remove());
-      const o = mk('div', 'tt-ov'), h = mk('div', 'tt-h'), c = mk('button', 'b s sm', 'Đóng'), b = mk('div', 'tt-b');
-      c.type = 'button'; c.onclick = () => o.remove();
-      h.append(mk('b', '', 'TikTok'), c); b.append(w); o.append(h, b);
-      o.onclick = (e) => { if (e.target === b) o.remove(); };
-      document.body.append(o);
-    };
     const loadTT = () => {
       document.getElementById('ttjs')?.remove();
       const s = document.createElement('script');
@@ -3489,132 +4018,190 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       s.src = 'https://www.tiktok.com/embed.js';
       document.body.append(s);
     };
-    const embedCreator = (n) => {
-      n = (n || '').replace(/[^A-Za-z0-9._]/g, '');
-      if (!n) return;
-      const w = mk('div');
-      w.style.marginTop = '14px';
-      w.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${n}" data-unique-id="${n}" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@${n}?refer=creator_embed">@${n}</a></section></blockquote>`;
-      ttOv(w);
-      loadTT();
-    };
-    const showTT = (id) => {
-      const f = mk('iframe', 'tf');
-      f.src = `https://www.tiktok.com/embed/v2/${id}`;
-      f.allow = 'autoplay;fullscreen';
-      f.title = 'TikTok';
-      f.style.height = '600px';
-      const s = mi('button', 'b', 'i-send', 'Chia sẻ vào chat');
-      s.onclick = () => {
-        const r = rooms();
-        if (!r.length) return toast('Chưa có cuộc trò chuyện nào.');
-        const L = mk('div');
-        r.forEach((c) => {
-          const b = mk('button', 'rm', c.name);
-          b.onclick = () => {
-            go('ch');
-            openRoom(c);
-            cl();
-            sendMsg({ tt: id }).then(() => toast('Đã chia sẻ video'));
-          };
-          L.append(b);
-        });
-        md('Chọn nơi chia sẻ', L);
-      };
-      const w = mk('div');
-      w.style.marginTop = '14px';
-      w.append(f, mk('br'), s);
-      ttOv(w);
-    };
-    const dTT = () => {
-      const L = $('tl');
-      L.replaceChildren();
-      const a = [me.uid, ...fu].filter((i) => U[i] && ttName(U[i].tt));
-      if (!a.length) L.append(mk('p', 'mut', 'Chưa có bạn nào lưu tài khoản TikTok.'));
-      a.forEach((i) => {
-        const b = mk('button', 'chip');
-        b.append(av(U[i]), `${i === me.uid ? 'Của tôi ' : ''}@${ttName(U[i].tt)}`);
-        b.onclick = () => embedCreator(ttName(U[i].tt));
+    const shareTT = (id) => {
+      const r = rooms();
+      if (!r.length) return toast('Chưa có cuộc trò chuyện nào.');
+      const L = mk('div');
+      r.forEach((c) => {
+        const b = mk('button', 'rm', c.name);
+        b.onclick = () => {
+          closeTT();
+          go('ch');
+          openRoom(c);
+          cl();
+          sendMsg({ tt: id }).then(() => toast('Đã chia sẻ video'));
+        };
         L.append(b);
       });
+      md('Chọn nơi chia sẻ', L);
     };
-    $('tsv').onclick = () => {
-      const t = saveTT($('ta').value);
-      if (!t) return toast('Nhập @tên hoặc link TikTok hợp lệ.');
-      toast('Đã lưu tài khoản TikTok');
-      embedCreator(ttName(t));
+    const TTQ = 'twTTq';
+    const ttQ = () => {
+      try {
+        const a = JSON.parse(localStorage.getItem(TTQ) || '[]');
+        return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 40) : [];
+      } catch { return []; }
     };
-    $('tgo').onclick = () => {
-      const v = $('tn').value.trim();
-      const id = tid(v);
-      if (id) return showTT(id);
-      const n = ttName(norm(v) || v) || v.replace(/^@/, '');
-      if (!/^[A-Za-z0-9._]{2,}$/.test(n)) return toast('Nhập @tên TikTok hoặc link video.');
-      embedCreator(n);
+    const ttQSave = (a) => { try { localStorage.setItem(TTQ, JSON.stringify(a.slice(0, 40))); } catch {} };
+    let ttFull = null;
+    const closeTT = () => {
+      if (!ttFull) return;
+      ttFull.io.disconnect();
+      document.removeEventListener('keydown', ttFull.key);
+      document.body.style.overflow = ttFull.ov;
+      ttFull.root.remove();
+      ttFull = null;
     };
-    $('tn').onkeydown = (e) => { if (e.key === 'Enter') $('tgo').click(); };
-    const openTT = (first) => {
-      document.querySelectorAll('.tt-ov').forEach((x) => x.remove());
-      const o = mk('div', 'tt-ov'), h = mk('div', 'tt-h'), bar = mk('div', 'tt-bar'), b = mk('div', 'tt-b');
-      const ttl = mk('b', '', 'TikTok');
-      const real = mk('a', 'b s sm', 'Mở trên TikTok');
-      real.href = 'https://www.tiktok.com/';
-      real.target = '_blank';
-      real.rel = 'noopener noreferrer';
-      real.style.textDecoration = 'none';
-      const x = mk('button', 'b s sm', 'Đóng');
-      x.type = 'button';
-      x.onclick = () => o.remove();
-      h.append(ttl, real, x);
-      const acc = [me.uid, ...fu].filter((i) => U[i] && ttName(U[i].tt)).map((i) => ({ uid: i, n: ttName(U[i].tt) }));
-      const play = (n) => {
-        n = (n || '').replace(/[^A-Za-z0-9._]/g, '');
-        if (!n) return;
-        ttl.textContent = `TikTok · @${n}`;
-        real.href = `https://www.tiktok.com/@${n}`;
-        const w = mk('div');
-        w.style.cssText = 'width:100%;display:flex;justify-content:center';
-        w.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${n}" data-unique-id="${n}" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@${n}?refer=creator_embed">@${n}</a></section></blockquote>`;
-        b.replaceChildren(w);
-        loadTT();
-      };
-      const playVid = (id) => {
-        const f = mk('iframe', 'tf');
-        f.src = `https://www.tiktok.com/embed/v2/${id}`;
-        f.allow = 'autoplay;fullscreen';
-        f.title = 'TikTok';
-        f.style.height = '600px';
-        ttl.textContent = 'TikTok · video';
-        real.href = `https://www.tiktok.com/embed/v2/${id}`;
-        b.replaceChildren(f);
-      };
+    const openTT = (focus) => {
+      closeTT();
+      const root = mk('div', 'tt-full');
+      root.setAttribute('role', 'dialog');
+      root.setAttribute('aria-label', 'TikTok');
+      const bar = mk('div', 'tt-fbar');
+      const back = mi('button', '', 'i-back', ' Quay về trang chính');
+      back.type = 'button';
+      back.onclick = closeTT;
+      const cnt = mk('span', 'tt-fcnt', '');
+      bar.append(back, cnt);
+      const stage = mk('div', 'tt-fstage');
+      const feed = mk('div', 'tt-ffeed');
+      const side = mk('div', 'tt-fside');
+      const mkB = (ic, title, fn) => { const b = mi('button', '', ic); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; return b; };
+      const up = mkB('i-back', 'Video trước', () => go2(-1));
+      up.firstChild.style.transform = 'rotate(90deg)';
+      const dn = mkB('i-back', 'Video tiếp', () => go2(1));
+      dn.firstChild.style.transform = 'rotate(-90deg)';
+      const addB = mkB('i-plus', 'Thêm video hoặc tài khoản', () => { panel.hidden = !panel.hidden; if (!panel.hidden) inp.focus(); });
+      const shB = mkB('i-send', 'Chia sẻ vào chat', () => { const k = curK(); if (k && k.startsWith('v:')) shareTT(k.slice(2)); });
+      const delB = mkB('i-trash', 'Xóa khỏi danh sách', () => {
+        const k = curK();
+        if (!k) return;
+        ttQSave(ttQ().filter((x) => x !== k));
+        build(true);
+      });
+      side.append(up, dn, addB, shB, delB);
+      const panel = mk('div', 'tt-fadd');
+      panel.hidden = true;
       const inp = mk('input');
       inp.placeholder = '@tên hoặc dán link video TikTok';
-      const go = mi('button', 'b sm', 'i-play', ' Xem');
-      go.type = 'button';
-      const run = () => {
+      const addGo = mk('button', 'b sm', 'Thêm');
+      addGo.type = 'button';
+      const addIt = () => {
         const v = inp.value.trim();
+        if (/^(https?:\/\/)?(vm|vt)\.tiktok\.com/i.test(v)) return toast('Link rút gọn chưa dùng được. Hãy dán link đầy đủ dạng tiktok.com/@tên/video/…');
         const id = tid(v);
-        if (id) return playVid(id);
-        const n = ttName(norm(v) || v) || v.replace(/^@/, '');
-        if (!/^[A-Za-z0-9._]{2,}$/.test(n)) return toast('Nhập @tên TikTok hoặc link video.');
-        play(n);
+        let k = '';
+        if (id) k = `v:${id}`;
+        else {
+          const n = ttName(norm(v) || v) || v.replace(/^@/, '');
+          if (/^[A-Za-z0-9._]{2,}$/.test(n)) k = `c:${n}`;
+        }
+        if (!k) return toast('Nhập @tên TikTok hoặc link video hợp lệ.');
+        ttQSave([k, ...ttQ().filter((x) => x !== k)]);
+        inp.value = '';
+        panel.hidden = true;
+        build(true);
       };
-      go.onclick = run;
-      inp.onkeydown = (e) => { if (e.key === 'Enter') run(); };
-      bar.append(inp, go);
-      acc.forEach((a) => {
-        const c = mk('button', 'chip');
-        c.type = 'button';
-        c.append(av(U[a.uid]), `${a.uid === me.uid ? 'Của tôi ' : ''}@${a.n}`);
-        c.onclick = () => play(a.n);
-        bar.append(c);
-      });
-      o.append(h, bar, b);
-      document.body.append(o);
-      if (first) play(first);
-      else if (acc.length) play(acc[0].n);
-      else b.append(mk('p', 'tt-hint', 'Nhập @tên hoặc dán link video TikTok ở trên để xem. Tài khoản TikTok bạn và bạn bè lưu trong Twiny sẽ hiện thành nút ở đây.'));
+      addGo.onclick = addIt;
+      inp.onkeydown = (e) => { if (e.key === 'Enter') addIt(); e.stopPropagation(); };
+      panel.append(inp, addGo);
+      stage.append(feed, side, panel);
+      root.append(bar, stage);
+      document.body.append(root);
+
+      const items = () => {
+        const acc = [me.uid, ...fu].filter((i) => U[i] && ttName(U[i].tt)).map((i) => `c:${ttName(U[i].tt)}`);
+        return [...new Set([...(focus ? [`v:${focus}`] : []), ...ttQ(), ...acc])];
+      };
+      let pages = [];
+      let idx = 0;
+      const curK = () => (pages[idx] ? pages[idx].dataset.k : '');
+      const load = (p) => {
+        if (p.dataset.on === '1') return;
+        p.dataset.on = '1';
+        const k = p.dataset.k;
+        p.replaceChildren();
+        if (k.startsWith('v:')) {
+          const f = mk('iframe');
+          f.src = `https://www.tiktok.com/embed/v2/${k.slice(2)}`;
+          f.allow = 'autoplay;fullscreen;encrypted-media';
+          f.allowFullscreen = true;
+          f.title = 'TikTok';
+          p.append(f);
+        } else {
+          const n = k.slice(2);
+          const w = mk('div', 'cr');
+          w.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${n}" data-unique-id="${n}" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@${n}?refer=creator_embed">@${n}</a></section></blockquote>`;
+          p.append(w);
+          loadTT();
+        }
+      };
+      const unload = (p) => {
+        if (p.dataset.on !== '1') return;
+        p.dataset.on = '0';
+        p.replaceChildren(mk('div', 'tt-ph', 'Đang tải…'));
+      };
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          if (e.isIntersecting && e.intersectionRatio > 0.55) {
+            idx = pages.indexOf(e.target);
+            load(e.target);
+            pages.forEach((p, i) => { if (Math.abs(i - idx) > 1) unload(p); });
+            upd();
+          }
+        });
+      }, { root: feed, threshold: [0.55, 0.9] });
+      const upd = () => {
+        cnt.textContent = pages.length ? `${idx + 1} / ${pages.length}` : '';
+        const k = curK();
+        shB.hidden = !(k && k.startsWith('v:'));
+        delB.hidden = !(k && ttQ().includes(k));
+        up.disabled = idx <= 0;
+        dn.disabled = idx >= pages.length - 1;
+      };
+      const go2 = (d) => {
+        const p = pages[Math.max(0, Math.min(pages.length - 1, idx + d))];
+        if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      const build = (top) => {
+        pages.forEach((p) => io.unobserve(p));
+        feed.replaceChildren();
+        const list = items();
+        pages = list.map((k) => {
+          const p = mk('div', 'ttp');
+          p.dataset.k = k;
+          p.append(mk('div', 'tt-ph', 'Đang tải…'));
+          feed.append(p);
+          io.observe(p);
+          return p;
+        });
+        if (!pages.length) {
+          const p = mk('div', 'ttp');
+          p.append(mk('p', 'tt-ph', 'Chưa có gì để xem. Bấm ＋ để dán link video hoặc @tên TikTok.'));
+          feed.append(p);
+          panel.hidden = false;
+        }
+        idx = 0;
+        feed.scrollTop = 0;
+        upd();
+        if (top && pages[0]) load(pages[0]);
+      };
+      const key = (e) => {
+        if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+        if (e.key === 'Escape') closeTT();
+        else if (e.key === 'ArrowDown') { e.preventDefault(); go2(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); go2(-1); }
+      };
+      document.addEventListener('keydown', key);
+      ttFull = { root, io, key, ov: document.body.style.overflow, refresh: () => {} };
+      document.body.style.overflow = 'hidden';
+      build(true);
+    };
+    const dTT = () => {};
+    $('tsv').onclick = () => {
+      const x = saveTT($('ta').value);
+      if (!x) return toast('Nhập @tên hoặc link TikTok hợp lệ.');
+      toast('Đã lưu tài khoản TikTok');
     };
     $('tton').onclick = () => openTT();
     /* ===== Nhạc gợi ý (admin quản lý), Kho meme, tìm bạn, giao diện kính, tuyết ===== */
@@ -3769,14 +4356,16 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const setGlass = (v) => {
       try { localStorage.twGlass = v; } catch {}
       document.documentElement.dataset.glass = v === '1' ? '1' : '';
-      document.querySelectorAll('#st-g .chip').forEach((c) => c.classList.toggle('on', c.dataset.g === v));
+      $('st-glass').classList.toggle('on', v === '1');
+      $('st-glass').setAttribute('aria-checked', v === '1' ? 'true' : 'false');
     };
-    document.querySelectorAll('#st-g .chip').forEach((c) => { c.onclick = () => setGlass(c.dataset.g); });
+    $('st-glass').onclick = () => setGlass(localStorage.twGlass === '1' ? '0' : '1');
     setGlass(localStorage.twGlass === '1' ? '1' : '0');
     const setSnow = (on) => {
       try { localStorage.twSnow = on ? '1' : '0'; } catch {}
       window.twSnow && window.twSnow(on);
       $('st-snow').classList.toggle('on', on);
+      $('st-snow').setAttribute('aria-checked', on ? 'true' : 'false');
     };
     $('st-snow').onclick = () => setSnow(localStorage.twSnow !== '1');
     setSnow(localStorage.twSnow === '1');
@@ -3902,7 +4491,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         .then(() => { $('cap').value = ''; $('redo').click(); toast('Đã gửi Locket cho bạn bè'); })
         .catch((e) => ((e && e.code) || '').includes('permission') ? fail(e) : toast('Chưa gửi được. Ảnh hoặc video có thể quá nặng.'));
     };
-    F.onSnapshot(F.query(C('locket'), F.orderBy('t', 'desc'), F.limit(60)), (s) => { LK = rdoc(s); dFeed(); dMem(); });
+    F.onSnapshot(F.query(C('locket'), F.orderBy('t', 'desc'), F.limit(60)), (s) => { LK = rdoc(s); lkRefresh(); dMem(); });
     F.onSnapshot(F.query(C('locket'), F.orderBy('t', 'desc'), F.limit(60)), ping((t, x) => {
       if (t === 'added' && x.uid !== me.uid && vis(x.uid)) toast(`${x.name} vừa gửi một Locket`);
       if (t === 'modified' && x.uid === me.uid) toast('Có người vừa tương tác với Locket của bạn');
@@ -3919,6 +4508,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     const lkOpen = new Set();
     const lkDraft = {};
+    const lkLive = new Set();
     let lkFocus = '';
     const lkRef = (id) => F.doc(db, 'locket', id);
     const lkFail = (e) => {
@@ -3926,8 +4516,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       fail(e);
     };
     const reactLk = (p, n) => {
-      const cur = (p.rx || {})[me.uid];
-      F.updateDoc(lkRef(p.id), { [`rx.${me.uid}`]: cur === n ? F.deleteField() : n }).catch(lkFail);
+      const cur2 = (p.rx || {})[me.uid];
+      F.updateDoc(lkRef(p.id), { [`rx.${me.uid}`]: cur2 === n ? F.deleteField() : n }).catch(lkFail);
     };
     const sendCm = (p, text) => {
       text = (text || '').trim().slice(0, 200);
@@ -3946,7 +4536,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (cm.length > list.length) {
         const more = mk('button', 'lkm', `Xem tất cả ${cm.length} bình luận`);
         more.type = 'button';
-        more.onclick = () => { lkOpen.add(p.id); dFeed(); };
+        more.onclick = () => { lkOpen.add(p.id); lkRefresh(); };
         box.append(more);
       }
       list.forEach((c) => {
@@ -3973,74 +4563,79 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         inp.value = lkDraft[p.id] || '';
         inp.oninput = () => { lkDraft[p.id] = inp.value; };
         inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendCm(p, inp.value); } };
-        const go = mi('button', 'b sm', 'i-send', ' Gửi');
-        go.type = 'button';
-        go.onclick = () => sendCm(p, inp.value);
-        row.append(inp, go);
+        const gb = mi('button', 'b sm', 'i-send', ' Gửi');
+        gb.type = 'button';
+        gb.onclick = () => sendCm(p, inp.value);
+        row.append(inp, gb);
         box.append(row);
       }
       return box;
     };
+    const lkCard = (p) => {
+      const d = mk('div', 'lk');
+      const f = mk('div', 'ft');
+      const h = mk('div', 'row');
+      h.append(av(U[p.uid]));
+      const w = mk('div', 'grow');
+      w.append(mk('b', '', nm(p.uid)), mk('div', 'mut', ago(ts(p))));
+      h.append(w);
+      if (p.uid === me.uid || me.admin) {
+        const t2 = mi('button', 'ib', 'i-trash');
+        t2.type = 'button';
+        t2.title = 'Xóa Locket';
+        t2.onclick = () => F.deleteDoc(lkRef(p.id)).catch(fail);
+        h.append(t2);
+      }
+      f.append(h);
+      if (p.cap) f.append(mk('span', '', p.cap));
+      const r = mk('div', 'row');
+      const rx = p.rx || {};
+      RX.forEach(([n, label]) => {
+        const c = Object.entries(rx).filter(([k, v]) => v === n && U[k]).length;
+        const b = mi('button', `ib${rx[me.uid] === n ? ' on' : ''}`, n, c ? ` ${c}` : '');
+        b.type = 'button';
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        b.setAttribute('aria-pressed', rx[me.uid] === n ? 'true' : 'false');
+        b.onclick = () => { b.classList.add('pop'); reactLk(p, n); };
+        r.append(b);
+      });
+      const ncm = (p.cm || []).length;
+      const cb = mi('button', `ib${lkOpen.has(p.id) ? ' on' : ''}`, 'i-cmt', ncm ? ` ${ncm}` : '');
+      cb.type = 'button';
+      cb.title = 'Bình luận';
+      cb.setAttribute('aria-label', 'Bình luận');
+      cb.onclick = () => {
+        if (lkOpen.has(p.id)) lkOpen.delete(p.id); else { lkOpen.add(p.id); lkFocus = p.id; }
+        lkRefresh();
+      };
+      r.append(cb);
+      if (p.uid !== me.uid && fu.has(p.uid)) {
+        const c = mi('button', 'ib', 'i-chat');
+        c.type = 'button';
+        c.title = 'Nhắn tin';
+        c.onclick = () => { cl(); go('ch'); openRoom(dmRoom(p.uid)); };
+        r.append(c);
+      }
+      f.append(r, cmBox(p));
+      d.append(mediaEl(p), f);
+      return d;
+    };
     const dFeed = () => {
       const L = $('feed');
-      const act = document.activeElement;
-      const keep = (act && act.dataset && act.dataset.lkin) || lkFocus;
-      lkFocus = '';
       L.replaceChildren();
       const a = LK.filter((p) => vis(p.uid));
       if (!a.length) L.append(mk('p', 'mut', 'Chưa có Locket nào. Chụp một tấm gửi bạn bè nhé.'));
-      a.forEach((p) => {
-        const d = mk('div', 'lk');
-        const f = mk('div', 'ft');
-        const h = mk('div', 'row');
-        h.append(av(U[p.uid]));
-        const w = mk('div', 'grow');
-        w.append(mk('b', '', nm(p.uid)), mk('div', 'mut', ago(ts(p))));
-        h.append(w);
-        if (p.uid === me.uid || me.admin) {
-          const t = mi('button', 'ib', 'i-trash');
-          t.type = 'button';
-          t.title = 'Xóa Locket';
-          t.onclick = () => F.deleteDoc(lkRef(p.id)).catch(fail);
-          h.append(t);
-        }
-        f.append(h);
-        if (p.cap) f.append(mk('span', '', p.cap));
-        const r = mk('div', 'row');
-        const rx = p.rx || {};
-        RX.forEach(([n, label]) => {
-          const c = Object.entries(rx).filter(([k, v]) => v === n && U[k]).length;
-          const b = mi('button', `ib${rx[me.uid] === n ? ' on' : ''}`, n, c ? ` ${c}` : '');
-          b.type = 'button';
-          b.title = label;
-          b.setAttribute('aria-label', label);
-          b.setAttribute('aria-pressed', rx[me.uid] === n ? 'true' : 'false');
-          b.onclick = () => { b.classList.add('pop'); reactLk(p, n); };
-          r.append(b);
-        });
-        const ncm = (p.cm || []).length;
-        const cb = mi('button', `ib${lkOpen.has(p.id) ? ' on' : ''}`, 'i-cmt', ncm ? ` ${ncm}` : '');
-        cb.type = 'button';
-        cb.title = 'Bình luận';
-        cb.setAttribute('aria-label', 'Bình luận');
-        cb.onclick = () => {
-          if (lkOpen.has(p.id)) lkOpen.delete(p.id); else { lkOpen.add(p.id); lkFocus = p.id; }
-          dFeed();
-        };
-        r.append(cb);
-        if (p.uid !== me.uid && fu.has(p.uid)) {
-          const c = mi('button', 'ib', 'i-chat');
-          c.type = 'button';
-          c.title = 'Nhắn tin';
-          c.onclick = () => { go('ch'); openRoom(dmRoom(p.uid)); };
-          r.append(c);
-        }
-        f.append(r, cmBox(p));
-        d.append(mediaEl(p), f);
-        L.append(d);
-      });
+      a.forEach((p) => L.append(lkCard(p)));
+    };
+    const lkRefresh = () => {
+      const act = document.activeElement;
+      const keep = (act && act.dataset && act.dataset.lkin) || lkFocus;
+      lkFocus = '';
+      dFeed();
+      lkLive.forEach((r) => { if (!r.el.isConnected) lkLive.delete(r); else r.render(); });
       if (keep) {
-        const el = L.querySelector(`input[data-lkin="${keep}"]`);
+        const el = [...document.querySelectorAll(`input[data-lkin="${keep}"]`)].find((e) => e.offsetParent !== null);
         if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
       }
     };
@@ -4427,13 +5022,15 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const l1 = secBox('Locket gần đây', 'i-cam', 'locket', id);
       if (!can(id, 'locket')) l1.append(lock());
       else {
-        const g = mk('div', 'mem');
-        LK.filter((p) => p.uid === id).forEach((p) => {
-          const e = mediaEl(p);
-          e.onclick = () => md(nm(id), mediaEl(p), mk('span', '', p.cap || ''));
-          g.append(e);
-        });
-        l1.append(g.children.length ? g : mk('p', 'mut', 'Chưa có Locket nào.'));
+        const g = mk('div', 'fd');
+        const render = () => {
+          g.replaceChildren();
+          LK.filter((p) => p.uid === id).forEach((p) => g.append(lkCard(p)));
+          if (!g.children.length) g.append(mk('p', 'mut', 'Chưa có Locket nào.'));
+        };
+        render();
+        lkLive.add({ el: g, render });
+        l1.append(g);
       }
 
       const w1 = secBox('Lời chúc', 'i-heart', 'wish', id);
@@ -6962,6 +7559,7 @@ function createStreakFlow() {
     if (opened) return;
     opened = true;
     gift.classList.add('open');
+    if (onCommit) onCommit('open', 0, vnDayKey());
     setTimeout(() => {
       $('qm').classList.add('on');
       daysInput.focus();
@@ -7010,6 +7608,7 @@ function createStreakFlow() {
     play(userDoc) {
       reset();
       currentStatus = getEffectiveStreak(userDoc);
+      if (currentStatus.checkedInToday) return;
       $('s2-sub').textContent = 'Lưu ý: Bạn chỉ có thể chọn 1 lần duy nhất nhé!';
       if (currentStatus.checkedInToday) {
         $('q-vn-info').textContent = `Hôm nay (${currentStatus.today}) bạn đã điểm danh chuỗi (${currentStatus.days} ngày). Không tính trùng ngày.`;
@@ -7025,6 +7624,17 @@ function createStreakFlow() {
         daysInput.value = '1';
       }
       overlay.hidden = false;
+      if (userDoc && userDoc.giftDay === currentStatus.today) {
+        // Đã mở hộp hôm nay nhưng chưa xác nhận số ngày: tiếp tục từ chỗ dở
+        picked = true;
+        opened = true;
+        grid.classList.add('lock');
+        gift.classList.add('open');
+        show(3);
+        $('qm').classList.add('on');
+        daysInput.focus();
+        return;
+      }
       show(2);
     },
     finish,
