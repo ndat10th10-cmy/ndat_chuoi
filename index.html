@@ -715,6 +715,18 @@ main {
 }
 .cam video, .cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #cv { transform: scaleX(-1); }
+#pv { position: absolute; inset: 0; z-index: 2; }
+.lk-media-wrap { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: #000; }
+.lk-media-wrap .md { display: block; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.lk-cap { position: absolute; z-index: 2; left: 7%; width: 86%; padding: 5px 9px; overflow-wrap: anywhere; white-space: pre-wrap; pointer-events: none; }
+.lk-cap.top { top: 16%; }.lk-cap.middle { top: 50%; transform: translateY(-50%); }.lk-cap.bottom { bottom: 11%; }
+.lk-shot-time { position: absolute; right: 10px; top: 9px; z-index: 3; padding: 3px 7px; border-radius: 8px; color: #fff; background: rgba(0,0,0,.48); font: 600 12px/1.3 "Be Vietnam Pro", sans-serif; letter-spacing: .02em; }
+.lk-caption-tools { max-width: 440px; margin: 10px auto; padding: 10px; border: 1px solid var(--bd); border-radius: 16px; background: var(--sf); }
+.lk-caption-tools .row { gap: 7px; margin-top: 6px; flex-wrap: nowrap; }
+.lk-caption-tools select { min-width: 0; padding: 8px 9px; font-size: .78rem; }
+.lk-caption-tools input[type=color] { width: 42px; min-width: 42px; height: 38px; padding: 3px; }
+.lk-size { display: flex; align-items: center; gap: 4px; font-size: .75rem; white-space: nowrap; }
+.lk-size input { width: 74px; padding: 0; }
 .shut {
   position: absolute; bottom: 16px; left: 50%; margin-left: -35px;
   width: 70px; height: 70px; border-radius: 50%; border: 5px solid #fff;
@@ -1009,6 +1021,49 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
   .m { max-width: 88%; }
   .ti-sub { letter-spacing: 0.14em; }
 }
+/* Mobile navigation rail: preserve every existing screen while reclaiming the header width. */
+@media (max-width: 720px) {
+  body.in .top { padding-left: 76px; padding-right: 8px; min-height: calc(48px + env(safe-area-inset-top, 0px)); align-items: center; }
+  body.in .brand { padding: 0; }
+  body.in .top-actions { margin-left: auto; padding: 0; }
+  body.in #tabs {
+    position: fixed; z-index: 80; left: max(6px, env(safe-area-inset-left, 0px));
+    top: calc(env(safe-area-inset-top, 0px) + 64px); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: 58px; padding: 8px 5px; flex: none; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+    border: 1px solid var(--bd); border-radius: 20px; background: color-mix(in srgb, var(--sf) 90%, transparent);
+    box-shadow: 0 12px 30px -14px var(--shc); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transition: transform .22s ease, opacity .18s ease, visibility .18s ease;
+  }
+  body.in .tab, body.in .tab.on { min-height: 46px; width: 46px; padding: 7px; margin: 0 auto; justify-content: center; border-radius: 14px; box-shadow: none; }
+  body.in .tab .i { width: 21px; height: 21px; }
+  body.in .tab span, body.in .tab.on span { display: none; }
+  body.in .tab.on { color: var(--ac); background: color-mix(in srgb, var(--ac) 13%, var(--sf)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 28%, transparent); }
+  body.in main { padding-left: 78px; padding-right: 12px; min-height: calc(100dvh - 48px); }
+  body.in main>section { max-width: 1020px; }
+  body.in.mobile-nav-hidden #tabs { transform: translateX(calc(-100% - 12px)); opacity: 0; visibility: hidden; pointer-events: none; }
+  body.in.mobile-nav-hidden main { padding-left: 12px; }
+  body.in.mobile-nav-hidden .top { padding-left: 12px; }
+  body.in .chat { height: calc(100dvh - 108px); min-height: 0; }
+  body.in .chat.in .room { min-height: 0; }
+  body.in .chat.in .cmp { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-focus-back { display: none; }
+  body.in.mobile-nav-hidden .mobile-focus-back:not([hidden]) {
+    display: inline-flex; position: fixed; z-index: 85; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px;
+    min-height: 40px; padding: 7px 12px; box-shadow: 0 6px 18px -10px var(--shc);
+  }
+}
+@media (max-width: 380px) {
+  body.in .top { padding-right: 5px; }
+  body.in .top-actions { gap: 0; }
+  body.in main { padding-right: 8px; }
+  body.in .card { padding: 14px; }
+  .lk-caption-tools .row { flex-wrap: wrap; }
+  .lk-caption-tools .row select { flex: 1 1 28%; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.in #tabs { transition: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -1200,6 +1255,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 <body>
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5b6e"/><stop offset="1" stop-color="#6a4dff"/></linearGradient>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 12.5h5"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></symbol>
@@ -1395,6 +1451,10 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
           <video id="cv" autoplay playsinline muted hidden></video>
           <div id="pv" hidden></div>
           <button type="button" class="shut" id="shut" hidden aria-label="Chạm để chụp, giữ để quay"></button>
+        </div>
+        <div class="lk-caption-tools" id="lk-caption-tools" hidden>
+          <div class="row"><select id="lk-font" aria-label="Kiểu chữ"><option value="modern">Hiện đại</option><option value="hand">Viết tay</option><option value="serif">Serif</option></select><input id="lk-color" type="color" value="#ffffff" aria-label="Màu chữ"><label class="lk-size">Cỡ chữ <input id="lk-size" type="range" min="14" max="38" value="22"></label></div>
+          <div class="row"><select id="lk-position" aria-label="Vị trí chữ"><option value="top">Trên</option><option value="middle">Giữa</option><option value="bottom" selected>Dưới</option></select><select id="lk-align" aria-label="Căn chữ"><option value="left">Trái</option><option value="center" selected>Giữa</option><option value="right">Phải</option></select><select id="lk-bg" aria-label="Nền chữ"><option value="none">Nền trong suốt</option><option value="soft">Nền mờ</option></select><select id="lk-shadow" aria-label="Đổ bóng"><option value="on" selected>Có bóng</option><option value="off">Không bóng</option></select></div>
         </div>
         <p class="mut" id="hint" style="text-align:center;margin:0 0 8px">Chạm nút tròn để chụp ảnh, giữ để quay video (tối đa 5 giây).</p>
         <div class="row" id="send" hidden style="max-width:440px;margin:auto">
@@ -2136,23 +2196,26 @@ service cloud.firestore {
     match /wishes/{w} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
     match /friends/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.fromUid == request.auth.uid; allow update, delete: if signed(); }
     match /chats/{c} {
-      allow read: if signed();
+      allow get: if signed() && (!exists(/databases/$(db)/documents/chats/$(c)) || (resource.data.members is list && request.auth.uid in resource.data.members));
+      allow list: if signed() && resource.data.members is list && request.auth.uid in resource.data.members;
       allow create: if signed() && (request.resource.data.owner == request.auth.uid || (request.resource.data.type == 'dm' && request.auth.uid in request.resource.data.members));
-      allow update: if signed() && (resource.data.owner == request.auth.uid || admin() || (resource.data.members is list && request.auth.uid in resource.data.members));
+      allow update: if signed() && (resource.data.owner == request.auth.uid || admin() || (resource.data.members is list && request.auth.uid in resource.data.members && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned']) || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) && !(request.auth.uid in request.resource.data.members)))));
       allow delete: if signed() && (resource.data.owner == request.auth.uid || admin() || (resource.data.type == 'dm' && resource.data.members is list && request.auth.uid in resource.data.members));
       match /msgs/{m} {
-        allow read: if signed();
-        allow create: if signed() && request.resource.data.uid == request.auth.uid;
-        allow update: if signed() && (resource.data.uid == request.auth.uid || admin() || (exists(/databases/$(db)/documents/chats/$(c)) && get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid));
-        allow delete: if signed() && (resource.data.uid == request.auth.uid || admin() || (exists(/databases/$(db)/documents/chats/$(c)) && (get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid || (get(/databases/$(db)/documents/chats/$(c)).data.type == 'dm' && request.auth.uid in get(/databases/$(db)/documents/chats/$(c)).data.members))));
+        function chatExists() { return exists(/databases/$(db)/documents/chats/$(c)); }
+        function chatMember() { return chatExists() && request.auth.uid in get(/databases/$(db)/documents/chats/$(c)).data.members; }
+        allow read: if signed() && chatMember();
+        allow create: if signed() && chatMember() && !get(/databases/$(db)/documents/chats/$(c)).data.deleting && request.resource.data.uid == request.auth.uid;
+        allow update: if signed() && chatMember() && (resource.data.uid == request.auth.uid || admin() || get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid);
+        allow delete: if signed() && (admin() || (chatMember() && (resource.data.uid == request.auth.uid || get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid)));
       }
     }
     match /notes/{n} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
-    match /locket/{l} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed(); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /locket/{l} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx','cm']) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['rx']) || request.resource.data.rx.diff(resource.data.rx).affectedKeys().hasOnly([request.auth.uid])) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cm']) || (request.resource.data.cm is list && request.resource.data.cm.size() <= 60)); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /songs/{s} { allow read: if signed(); allow write: if admin(); }
     match /cards/{c} {
       allow read: if signed() && resource.data.to == request.auth.uid;
-      allow create: if signed() && request.resource.data.keys().hasOnly(['to','msg','theme','stk','t']) && request.resource.data.msg is string && request.resource.data.msg.size() <= 400;
+      allow create: if signed() && request.resource.data.keys().hasOnly(['to','msg','theme','stk','t']) && request.resource.data.to is string && request.resource.data.to != request.auth.uid && request.resource.data.msg is string && request.resource.data.msg.size() <= 280 && request.resource.data.t == request.time;
       allow update: if signed() && resource.data.to == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']);
       allow delete: if signed() && (resource.data.to == request.auth.uid || admin());
     }
@@ -2161,37 +2224,73 @@ service cloud.firestore {
   }
 }`;
 
+let navKey = 'home';
+let profileReturnView = 'fr';
 function initNavigation() {
   const TB = [
-    ['nt', 'i-note', 'Note', 'Ghi note và dán lên tường, tự biến mất khi hết giờ.'],
+    ['nt', 'i-home', 'Trang chính', '', 'nt-w', 'home'],
     ['ch', 'i-chat', 'Tin nhắn'],
-    ['tt', 'i-tt', 'TikTok', 'Xem TikTok của bạn bè ngay trong Twiny.'],
     ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
-    ['pf', 'i-user', 'Hồ sơ'],
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
-    ['dr', 'i-draw', 'Bảng vẽ', 'Vẽ tranh với lớp, hình, tô màu, rồi lưu hoặc tải về.'],
+    ['nt', 'i-note', 'Note', '', 'nt-v', 'note'],
+    ['tt', 'i-tt', 'TikTok', 'Xem TikTok của bạn bè ngay trong Twiny.'],
+    ['pf', 'i-user', 'Hồ sơ'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
+    ['dr', 'i-draw', 'Bảng vẽ', 'Vẽ tranh với lớp, hình, tô màu, rồi lưu hoặc tải về.'],
     ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
+    ['st', 'i-gear', 'Cài đặt'],
   ];
 
   const tabsEl = $('tabs');
   tabsEl.replaceChildren();
-  TB.forEach(([id, ic, t, d]) => {
+  const selectNav = () => document.querySelectorAll('.tab').forEach((t) => {
+    const selected = t.dataset.nav === navKey;
+    t.classList.toggle('on', selected);
+    t.setAttribute('aria-selected', String(selected));
+  });
+  TB.forEach(([id, ic, t, d, sub, key]) => {
     if (d) {
       const p = mk('div', 'ph');
       p.append(mk('h1', '', t), mk('p', '', d));
       $(`v-${id}`).prepend(p);
     }
-    const b = mi('button', `tab${id === 'nt' ? ' on' : ''}`, ic);
+    const b = mi('button', `tab${(key || id) === navKey ? ' on' : ''}`, ic);
     b.type = 'button';
     b.append(mk('span', '', t));
     b.dataset.v = id;
+    b.dataset.nav = key || id;
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-label', t);
     b.title = t;
-    b.onclick = () => go(id, true);
+    b.onclick = () => {
+      navKey = key || id;
+      if (sub) {
+        const chip = document.querySelector(`.chip[data-t="${sub}"]`);
+        if (chip) chip.click();
+      }
+      go(id, true);
+      selectNav();
+    };
     tabsEl.append(b);
   });
+  selectNav();
+  window.twinySelectNav = selectNav;
+  window.twinySyncMobileNavigation = syncMobileNavigation;
+  const focusBack = mi('button', 'b s sm mobile-focus-back', 'i-back', 'Quay lại');
+  focusBack.type = 'button';
+  focusBack.hidden = true;
+  focusBack.setAttribute('aria-label', 'Quay lại');
+  focusBack.onclick = () => {
+    const active = document.querySelector('main>section.on');
+    if (!active) return;
+    if (active.id === 'v-ch') $('chBack').click();
+    else if (active.id === 'v-pf') { document.body.dataset.profileOther = '0'; go(profileReturnView || 'fr'); }
+    else if (active.id === 'v-mg') {
+      const exit = active.querySelector('.mg-head .row .b:last-child');
+      if (exit && !active.querySelector('#mg-stage').hidden) exit.click(); else go('nt');
+    } else go('nt');
+  };
+  document.body.append(focusBack);
 
   document.querySelectorAll('.sub').forEach((sb) => {
     const ch = [...sb.querySelectorAll('.chip')];
@@ -2210,10 +2309,28 @@ function initNavigation() {
 let camStopFn = () => {};
 function go(id, tab) {
   if (id !== 'lk') camStopFn();
-  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === id));
+  if (id === 'nt') {
+    const noteView = document.querySelector('#v-nt .sub .chip.on')?.dataset.t === 'nt-v';
+    document.body.dataset.navKey = navKey = noteView ? 'note' : 'home';
+  } else navKey = id;
+  const selectNav = window.twinySelectNav;
+  if (selectNav) selectNav();
+  else document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === id));
   document.querySelectorAll('main>section').forEach((s) => s.classList.toggle('on', s.id === `v-${id}`));
+  syncMobileNavigation();
   window.scrollTo(0, 0);
   if (window.onTab) window.onTab(id, tab);
+}
+
+function syncMobileNavigation() {
+  const active = document.querySelector('main>section.on');
+  const id = active && active.id.slice(2);
+  const focused = id === 'dr' || (id === 'ch' && active.classList.contains('in')) ||
+    (id === 'mg' && !$('mg-stage').hidden) || (id === 'pf' && document.body.dataset.profileOther === '1') ||
+    !!document.querySelector('.tt-full');
+  document.body.classList.toggle('mobile-nav-hidden', !!focused);
+  const back = document.querySelector('.mobile-focus-back');
+  if (back) back.hidden = !focused || !!document.querySelector('.tt-full');
 }
 
 async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
@@ -2449,7 +2566,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     // Streak commit handler (Vietnam Timezone Asia/Ho_Chi_Minh)
     streakFlow.setCommitHandler((type, days, vnDay) => {
-      if (type === 'open') { F.updateDoc(UD(me.uid), { giftDay: vnDay }).catch(fail); return; }
+      if (type === 'open') return F.runTransaction(db, async (tr) => {
+        const ref = UD(me.uid);
+        const snap = await tr.get(ref);
+        if (!snap.exists()) throw new Error('gift-user-missing');
+        if ((snap.data().giftDay || '') === vnDay) throw new Error('gift-already-opened');
+        tr.update(ref, { giftDay: vnDay });
+        return true;
+      }).catch((e) => { fail(e); throw e; });
       const payload = type === 'lit'
         ? { days, streakDay: vnDay, introDay: vnDay, litAt: F.serverTimestamp() }
         : { days, streakDay: vnDay, introDay: vnDay };
@@ -3231,11 +3355,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const ensureRoomDoc = async (room) => {
       const ref = F.doc(db, 'chats', room.id);
       if (room.type === 'dm') {
-        await F.setDoc(ref, {
-          type: 'dm',
-          members: [me.uid, room.peer].sort(),
-          owner: me.uid,
-        }, { merge: true });
+        const existing = await F.getDoc(ref);
+        if (!existing.exists()) await F.setDoc(ref, {
+          type: 'dm', members: [me.uid, room.peer].sort(), owner: me.uid,
+        });
+        else if (!Array.isArray(existing.data().members) || !existing.data().members.includes(me.uid)) throw new Error('chat-not-member');
       }
       return ref;
     };
@@ -3324,6 +3448,30 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('roomInfoBtn').hidden = true;
       $('msgs').replaceChildren(mk('p', 'mut', 'Chỉ nhắn được với bạn bè và nhóm bạn tham gia.'));
       dRooms();
+      if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
+    };
+
+    const listenRoom = (c) => {
+      if (!cur || cur.id !== c.id) return;
+      unsubRoomMeta = F.onSnapshot(F.doc(db, 'chats', c.id), (d) => {
+        curRoomMeta = d.exists() ? d.data() : null;
+        if (!d.exists() || curRoomMeta.deleting) {
+          closeRoom();
+          toast('Nhóm đang được xóa hoặc đã bị xóa.');
+          return;
+        }
+        renderPinBar();
+      }, () => {});
+
+      unsubRoomMsgs = F.onSnapshot(
+        F.query(F.collection(db, 'chats', c.id, 'msgs'), F.orderBy('t', 'desc'), F.limit(80)),
+        (s) => {
+          cache = rdoc(s).reverse();
+          markRoomRead(c.id);
+          dMsgs();
+        },
+        fail
+      );
     };
 
     const openRoom = (c) => {
@@ -3339,21 +3487,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('roomInfoBtn').hidden = false;
       markRoomRead(c.id);
       dRooms();
+      if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
 
-      unsubRoomMeta = F.onSnapshot(F.doc(db, 'chats', c.id), (d) => {
-        curRoomMeta = d.exists() ? d.data() : null;
-        renderPinBar();
-      }, () => {});
-
-      unsubRoomMsgs = F.onSnapshot(
-        F.query(F.collection(db, 'chats', c.id, 'msgs'), F.orderBy('t', 'desc'), F.limit(80)),
-        (s) => {
-          cache = rdoc(s).reverse();
-          markRoomRead(c.id);
-          dMsgs();
-        },
-        fail
-      );
+      if (c.type === 'dm') ensureRoomDoc(c).then(() => listenRoom(c)).catch((e) => { if (cur && cur.id === c.id) closeRoom(); fail(e); });
+      else listenRoom(c);
     };
     $('chBack').onclick = closeRoom;
 
@@ -3430,9 +3567,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (stick) L.scrollTop = L.scrollHeight;
     };
 
-    const sendMsg = (o) => {
+    const sendMsg = async (o) => {
       if (!cur) return Promise.resolve();
-      return F.addDoc(F.collection(db, 'chats', cur.id, 'msgs'), {
+      const target = cur;
+      if (target.type === 'dm') await ensureRoomDoc(target);
+      return F.addDoc(F.collection(db, 'chats', target.id, 'msgs'), {
         uid: me.uid,
         text: '',
         img: '',
@@ -3660,17 +3799,20 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const okk = await confirmModal('Xóa nhóm?', `Nhóm "${room.name}" cùng toàn bộ tin nhắn sẽ bị xóa với mọi thành viên.`, 'Xóa nhóm', true);
       if (!okk) return;
       try {
+        await F.updateDoc(F.doc(db, 'chats', room.id), { deleting: true, deletingAt: F.serverTimestamp() });
         const col = F.collection(db, 'chats', room.id, 'msgs');
-        for (let n = 0; n < 60; n++) {
+        while (true) {
           const s = await F.getDocs(F.query(col, F.limit(200)));
           if (s.empty) break;
           await Promise.all(s.docs.map((d) => F.deleteDoc(d.ref)));
-          if (s.size < 200) break;
         }
         await F.deleteDoc(F.doc(db, 'chats', room.id));
         closeRoom();
         toast('Đã xóa nhóm');
-      } catch (e) { fail(e); }
+      } catch (e) {
+        try { await F.updateDoc(F.doc(db, 'chats', room.id), { deleting: false, deletingAt: F.deleteField() }); } catch {}
+        fail(e);
+      }
     };
 
     const leaveGroup = async (room) => {
@@ -4051,6 +4193,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       document.body.style.overflow = ttFull.ov;
       ttFull.root.remove();
       ttFull = null;
+      if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
     };
     const openTT = (focus) => {
       closeTT();
@@ -4108,6 +4251,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       stage.append(feed, side, panel);
       root.append(bar, stage);
       document.body.append(root);
+      if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
 
       const items = () => {
         const acc = [me.uid, ...fu].filter((i) => U[i] && ttName(U[i].tt)).map((i) => `c:${ttName(U[i].tt)}`);
@@ -4391,7 +4535,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
     };
     const preview = (m) => {
-      media = m;
+      media = { ...m, shotAt: Number(m.shotAt) || Date.now() };
       const p = $('pv');
       p.replaceChildren();
       p.hidden = false;
@@ -4399,15 +4543,50 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('shut').hidden = true;
       $('hint').hidden = true;
       $('send').hidden = false;
-      const e = m.kind === 'vid' ? mk('video') : mk('img');
+      const e = media.kind === 'vid' ? mk('video') : mk('img');
       e.src = m.data;
-      if (m.kind === 'vid') e.autoplay = e.loop = e.muted = e.playsInline = true;
+      if (media.kind === 'vid') e.autoplay = e.loop = e.muted = e.playsInline = true;
       e.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
       p.append(e);
+      const shot = mk('div', 'lk-shot-time', new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(media.shotAt)));
+      shot.title = 'Giờ chụp tại Việt Nam';
+      p.append(shot);
+      $('lk-caption-tools').hidden = false;
+      updateCaptionPreview();
     };
+    const captionSettings = () => ({
+      font: $('lk-font').value, color: $('lk-color').value, size: Number($('lk-size').value),
+      position: $('lk-position').value, align: $('lk-align').value, background: $('lk-bg').value,
+      shadow: $('lk-shadow').value === 'on',
+    });
+    const styleCaption = (el, settings) => {
+      const fonts = { modern: '"Be Vietnam Pro", sans-serif', hand: '"Dancing Script", cursive', serif: 'Georgia, serif' };
+      el.className = `lk-cap ${['top', 'middle', 'bottom'].includes(settings.position) ? settings.position : 'bottom'}`;
+      el.style.fontFamily = fonts[settings.font] || fonts.modern;
+      el.style.color = /^#[\da-f]{6}$/i.test(settings.color || '') ? settings.color : '#ffffff';
+      el.style.fontSize = `${Math.max(14, Math.min(38, Number(settings.size) || 22))}px`;
+      el.style.textAlign = ['left', 'center', 'right'].includes(settings.align) ? settings.align : 'center';
+      el.style.background = settings.background === 'soft' ? 'rgba(0,0,0,.36)' : 'transparent';
+      el.style.textShadow = settings.shadow === false ? 'none' : '0 2px 8px rgba(0,0,0,.9)';
+      el.style.borderRadius = settings.background === 'soft' ? '10px' : '0';
+    };
+    function updateCaptionPreview() {
+      const p = $('pv');
+      if (p.hidden) return;
+      let label = p.querySelector('.lk-cap');
+      if (!label) { label = mk('div', 'lk-cap'); p.append(label); }
+      label.textContent = $('cap').value.trim();
+      styleCaption(label, captionSettings());
+    }
+    $('cap').oninput = updateCaptionPreview;
+    ['lk-font', 'lk-color', 'lk-size', 'lk-position', 'lk-align', 'lk-bg', 'lk-shadow'].forEach((id) => {
+      $(id).oninput = updateCaptionPreview;
+      $(id).onchange = updateCaptionPreview;
+    });
     $('redo').onclick = () => {
       media = null;
       $('pv').hidden = true;
+      $('lk-caption-tools').hidden = true;
       $('cv').hidden = false;
       $('shut').hidden = false;
       $('hint').hidden = false;
@@ -4422,7 +4601,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       x.translate(640, 0);
       x.scale(-1, 1);
       x.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 640, 640);
-      preview({ kind: 'img', data: c.toDataURL('image/jpeg', 0.72) });
+      preview({ kind: 'img', data: c.toDataURL('image/jpeg', 0.72), shotAt: Date.now() });
     };
     const stopRec = () => {
       clearTimeout(tm);
@@ -4449,7 +4628,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           const r = new FileReader();
           r.onload = () => {
             if (r.result.length > 950000) return toast('Video quá nặng, hãy quay ngắn hơn.');
-            preview({ kind: 'vid', data: r.result });
+            preview({ kind: 'vid', data: r.result, shotAt: t0 });
           };
           r.readAsDataURL(new Blob(chunks, { type: rec.mimeType || 'video/webm' }));
         };
@@ -4473,6 +4652,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       $('shut').hidden = true;
       $('camOff').hidden = false;
       $('pv').hidden = true;
+      $('lk-caption-tools').hidden = true;
       $('send').hidden = true;
       $('hint').hidden = false;
       media = null;
@@ -4484,7 +4664,9 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         name: me.name,
         kind: media.kind,
         data: media.data,
+        shotAt: media.shotAt,
         cap: $('cap').value.trim().slice(0, 60),
+        captionStyle: captionSettings(),
         rx: {},
         t: F.serverTimestamp(),
       })
@@ -4500,11 +4682,22 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const RX = [['i-heart', 'Yêu thích'], ['i-laugh', 'Haha'], ['i-fire', 'Lửa'], ['i-star', 'Sao'], ['i-thumb', 'Thích']];
     const mediaEl = (p) => {
       if (!(p.data || '').startsWith('data:')) p = { ...p, data: '' };
+      const wrap = mk('div', 'lk-media-wrap');
       const e = p.kind === 'vid' ? mk('video', 'md') : mk('img', 'md');
       e.src = p.data;
       if (p.kind === 'vid') { e.muted = e.loop = e.autoplay = e.playsInline = true; e.controls = false; }
       else e.alt = `Locket của ${p.name}`;
-      return e;
+      wrap.append(e);
+      if (p.cap) {
+        const cap = mk('div', 'lk-cap', p.cap);
+        styleCaption(cap, p.captionStyle || { font: 'modern', color: '#ffffff', size: 22, position: 'bottom', align: 'center', background: 'none', shadow: true });
+        wrap.append(cap);
+      }
+      if (Number(p.shotAt) > 0) {
+        const shot = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number(p.shotAt)));
+        wrap.append(mk('div', 'lk-shot-time', shot));
+      }
+      return wrap;
     };
     const lkOpen = new Set();
     const lkDraft = {};
@@ -4800,7 +4993,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       loadFollows(id);
       dPf();
     };
-    const openPf = (id) => { pfUid = id; go('pf'); };
+    const openPf = (id) => {
+      const current = document.querySelector('main>section.on');
+      if (current && current.id !== 'v-pf') profileReturnView = current.id.slice(2);
+      pfUid = id;
+      document.body.dataset.profileOther = id === me.uid ? '0' : '1';
+      go('pf');
+    };
     window.openPf = openPf;
     window.onTab = (id, tab) => {
       if (id === 'pf') { if (tab || !pfUid) pfUid = me.uid; loadPf(); }
@@ -5246,7 +5445,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       r.onclick = () => { cl(); streakFlow.play(MY()); };
       const pf = mi('button', 'b', 'i-user', 'Hồ sơ của tôi');
       const sg = mi('button', 'b s', 'i-gear', 'Cài đặt');
-      pf.onclick = () => { cl(); go('pf', 1); };
+      pf.onclick = () => { cl(); document.body.dataset.profileOther = '0'; go('pf', 1); };
       sg.onclick = () => { cl(); go('st'); };
       md(`${me.name}${me.admin ? ' · Admin' : ''}`, mk('span', 'mut', 'Twiny · Created by Nguyen Tien Dat'), pf, sg, r, o, x);
     };
@@ -5635,6 +5834,7 @@ function initMiniGames() {
     stage.hidden = true;
     stage.replaceChildren();
     hub.hidden = false;
+    if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
     hub.replaceChildren();
 
     GAMES.forEach((g) => {
@@ -5661,6 +5861,7 @@ function initMiniGames() {
     }
     hub.hidden = true;
     stage.hidden = false;
+    if (window.twinySyncMobileNavigation) window.twinySyncMobileNavigation();
     stage.replaceChildren();
 
     const head = mk('div', 'mg-head');
@@ -6939,7 +7140,7 @@ function detectMusicSource(rawUrl) {
   // 1. YouTube
   const ytVid = (input.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1];
   const ytList = (input.match(/[?&]list=([\w-]+)/) || [])[1];
-  if (host.includes('youtube.com') || host === 'youtu.be') {
+  if ((host === 'youtube.com' || host.endsWith('.youtube.com')) || host === 'youtu.be') {
     if (!ytVid && !ytList) {
       return { kind: 'invalid', error: 'Link YouTube chưa chứa ID video hoặc danh sách phát.' };
     }
@@ -6956,7 +7157,7 @@ function detectMusicSource(rawUrl) {
 
   // 2. Spotify
   const spMatch = url.pathname.match(/^\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/);
-  if (host.includes('spotify.com')) {
+  if (host === 'spotify.com' || host.endsWith('.spotify.com')) {
     if (!spMatch) {
       return { kind: 'invalid', error: 'Link Spotify cần là đường dẫn bài hát, album hoặc playlist.' };
     }
@@ -6981,7 +7182,7 @@ function detectMusicSource(rawUrl) {
   }
 
   // 4. Direct audio link
-  if (/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)(\?.*)?$/i.test(url.pathname + url.search) || url.protocol === 'https:') {
+  if (/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i.test(url.pathname)) {
     const fileName = decodeURIComponent(url.pathname.split('/').pop() || 'Âm thanh trực tiếp').replace(/\.[^.]+$/, '');
     return {
       kind: 'audio',
@@ -7018,9 +7219,34 @@ function initDynamicIsland() {
   if (currentIndex >= queue.length) currentIndex = 0;
 
   let audio = null;
-  let ytFrame = null;
+  let ytPlayer = null;
+  let ytUserStarted = false;
   let playing = false;
   let currentSource = null;
+
+  const loadYouTubeAPI = () => {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (window.twinyYouTubeApiPromise) return window.twinyYouTubeApiPromise;
+    window.twinyYouTubeApiPromise = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const timer = setTimeout(() => reject(new Error('YouTube API timeout')), 15000);
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof previous === 'function') previous();
+        clearTimeout(timer);
+        if (window.YT && window.YT.Player) resolve(window.YT);
+        else reject(new Error('YouTube IFrame API is unavailable'));
+      };
+      if (!document.querySelector('script[data-twiny-youtube-api]')) {
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.dataset.twinyYoutubeApi = '1';
+        script.onerror = () => { clearTimeout(timer); reject(new Error('YouTube API failed to load')); };
+        document.head.append(script);
+      }
+    });
+    return window.twinyYouTubeApiPromise;
+  };
 
   const saveQueue = () => {
     try {
@@ -7071,22 +7297,18 @@ function initDynamicIsland() {
       audio.src = '';
       audio = null;
     }
+    if (ytPlayer) { try { ytPlayer.destroy(); } catch {} }
+    ytPlayer = null;
+    ytUserStarted = false;
     embedWrap.replaceChildren();
     embedWrap.hidden = true;
-    ytFrame = null;
     setPlayIcons(false);
-  };
-
-  const postYT = (func, args = []) => {
-    if (ytFrame && ytFrame.contentWindow) {
-      ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
-    }
   };
 
   const applyVolume = () => {
     const v = Number(volInput.value || 70);
     if (audio) audio.volume = v / 100;
-    postYT('setVolume', [v]);
+    if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(v);
   };
 
   const renderQueue = () => {
@@ -7143,21 +7365,38 @@ function initDynamicIsland() {
     urlInput.value = src.url || '';
 
     if (src.kind === 'youtube') {
-      const f = document.createElement('iframe');
-      const params = src.listId
-        ? `autoplay=1&playsinline=1&enablejsapi=1&list=${encodeURIComponent(src.listId)}`
-        : `autoplay=1&playsinline=1&enablejsapi=1&loop=1&playlist=${encodeURIComponent(src.videoId)}`;
-      f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(src.videoId || 'videoseries')}?${params}`;
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.title = 'YouTube Player';
-      f.style.height = '176px';
-      f.onload = () => setTimeout(applyVolume, 600);
-      embedWrap.append(f);
+      const mount = mk('div', 'di-yt-player');
+      mount.style.cssText = 'width:100%;height:176px;background:#000';
+      embedWrap.append(mount);
       embedWrap.hidden = false;
-      ytFrame = f;
       setMeta({ title: src.title, artist: src.artist, cover: src.cover, badge: 'YouTube' });
-      setPlayIcons(true);
-      setStatus('Đang phát qua trình phát YouTube chính thức.', true);
+      setPlayIcons(false);
+      setStatus('Đã mở YouTube. Nhấn Play trong trình phát để bắt đầu nghe.');
+      loadYouTubeAPI().then((YT) => {
+        if (currentSource !== src || !mount.isConnected) return;
+        const playerVars = { autoplay: 0, controls: 1, playsinline: 1, enablejsapi: 1 };
+        if (/^https?:$/.test(location.protocol)) playerVars.origin = location.origin;
+        if (src.listId) { playerVars.listType = 'playlist'; playerVars.list = src.listId; }
+        ytPlayer = new YT.Player(mount, {
+          width: '100%', height: '176', videoId: src.videoId || undefined, playerVars,
+          events: {
+            onReady: (event) => { if (currentSource === src) { ytPlayer = event.target; applyVolume(); } },
+            onStateChange: (event) => {
+              if (currentSource !== src) return;
+              if (event.data === YT.PlayerState.PLAYING) { ytUserStarted = true; setPlayIcons(true); setStatus('Đang phát qua YouTube.', true); }
+              else if (event.data === YT.PlayerState.PAUSED) { setPlayIcons(false); setStatus('YouTube đang tạm dừng.'); }
+              else if (event.data === YT.PlayerState.ENDED) { setPlayIcons(false); setStatus('Bài hát đã kết thúc.'); if (queue.length > 1) playAt(currentIndex + 1); }
+              else if (event.data === YT.PlayerState.BUFFERING) setStatus('YouTube đang tải…');
+              else if (event.data === YT.PlayerState.UNSTARTED || event.data === YT.PlayerState.CUED) { setPlayIcons(false); setStatus('Nhấn Play trong YouTube để bắt đầu.'); }
+            },
+            onError: (event) => {
+              if (currentSource !== src) return;
+              setPlayIcons(false);
+              setStatus(`YouTube không phát được video này (mã lỗi ${event.data}).`);
+            },
+          },
+        });
+      }).catch(() => { if (currentSource === src) { setPlayIcons(false); setStatus('Không tải được YouTube IFrame API. Kiểm tra kết nối rồi thử lại.'); } });
       fetchYouTubeMeta(src, idx);
       return;
     }
@@ -7238,14 +7477,10 @@ function initDynamicIsland() {
       }
       return;
     }
-    if (currentSource.kind === 'youtube' && ytFrame) {
-      if (playing) {
-        postYT('pauseVideo');
-        setPlayIcons(false);
-      } else {
-        postYT('playVideo');
-        setPlayIcons(true);
-      }
+    if (currentSource.kind === 'youtube' && ytPlayer) {
+      if (playing) ytPlayer.pauseVideo();
+      else if (ytUserStarted) ytPlayer.playVideo();
+      else setStatus('Hãy nhấn Play trong trình phát YouTube để bắt đầu.');
       return;
     }
     if (currentSource.kind === 'spotify') {
@@ -7257,8 +7492,7 @@ function initDynamicIsland() {
   const nextTrack = () => {
     if (queue.length > 1) return playAt(currentIndex + 1);
     if (currentSource && currentSource.kind === 'youtube' && currentSource.listId) {
-      postYT('nextVideo');
-      setPlayIcons(true);
+      if (ytPlayer) ytPlayer.nextVideo();
     } else {
       setStatus('Thêm nhiều bài hát để chuyển bài, hoặc dùng link Playlist YouTube.');
     }
@@ -7267,8 +7501,7 @@ function initDynamicIsland() {
   const prevTrack = () => {
     if (queue.length > 1) return playAt(currentIndex - 1);
     if (currentSource && currentSource.kind === 'youtube' && currentSource.listId) {
-      postYT('previousVideo');
-      setPlayIcons(true);
+      if (ytPlayer) ytPlayer.previousVideo();
     }
   };
 
@@ -7307,7 +7540,7 @@ return { detectMusicSource, initDynamicIsland };
 })();
 
 const Streak = (() => {
-const { $, getEffectiveStreak, vnDayDisplay, vnDayKey } = Utils;
+const { $, getEffectiveStreak, toast, vnDayDisplay, vnDayKey } = Utils;
 const ICONS = ['💖', '☀️', '🍀', '🌟', '🎁', '🧸'];
 const MSGS = [
 
@@ -7555,11 +7788,19 @@ function createStreakFlow() {
     grid.appendChild(b);
   });
 
-  gift.onclick = () => {
-    if (opened) return;
-    opened = true;
-    gift.classList.add('open');
-    if (onCommit) onCommit('open', 0, vnDayKey());
+  gift.onclick = async () => {
+    if (opened || gift.disabled) return;
+    gift.disabled = true;
+    try {
+      if (onCommit) await onCommit('open', 0, vnDayKey());
+      opened = true;
+      gift.classList.add('open');
+    } catch {
+      toast('Hộp quà chưa mở được. Có thể bạn đã mở hôm nay hoặc kết nối đang lỗi.');
+      return;
+    } finally {
+      gift.disabled = false;
+    }
     setTimeout(() => {
       $('qm').classList.add('on');
       daysInput.focus();
