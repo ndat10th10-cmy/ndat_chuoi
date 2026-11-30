@@ -139,121 +139,34 @@ h3 { margin: 16px 0 6px; font-size: 0.95rem; }
 .pill .i { width: 14px; height: 14px; }
 .sub { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 
-/* =========================================================
-   I. INTRO WEBSITE TWINY
-   ========================================================= */
-#twiny-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  background: #0d0919;
-  color: #ffffff;
-  overflow: hidden;
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#twiny-intro.ti-exit {
-  opacity: 0;
-  transform: scale(1.03);
-  pointer-events: none;
-}
-.ti-bg { position: absolute; inset: 0; pointer-events: none; }
-.ti-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.52;
-}
-.ti-orb-1 {
-  width: min(55vw, 480px);
-  height: min(55vw, 480px);
-  top: -12%;
-  left: -8%;
-  background: radial-gradient(circle, #ff5b6e, transparent 70%);
-}
-.ti-orb-2 {
-  width: min(60vw, 520px);
-  height: min(60vw, 520px);
-  bottom: -15%;
-  right: -10%;
-  background: radial-gradient(circle, #6a4dff, transparent 70%);
-}
-.ti-grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
-}
-.ti-stage {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  text-align: center;
-  width: 100%;
-}
-.ti-word {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: clamp(8px, 2.6vw, 24px);
-  min-height: clamp(64px, 14vw, 130px);
-  perspective: 900px;
-}
-.ti-letter {
-  display: inline-block;
-  font-size: clamp(3rem, 11vw, 6.4rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  background: linear-gradient(165deg, #ffffff 15%, #ffd2de 52%, #a695ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 10px 28px rgba(106, 77, 255, 0.55)) drop-shadow(0 0 18px rgba(255, 91, 110, 0.45));
-  will-change: transform, opacity;
-  opacity: 0;
-}
-.ti-letter.landed {
-  opacity: 1;
-}
-.ti-sub-wrap {
-  margin-top: clamp(14px, 3vw, 24px);
-  min-height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ti-sub {
-  margin: 0;
-  font-size: clamp(0.75rem, 2.2vw, 1.05rem);
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 0 14px rgba(155, 128, 255, 0.75), 0 0 28px rgba(255, 91, 110, 0.45);
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  white-space: nowrap;
-}
-.ti-sub.show { opacity: 1; }
-.ti-sub.typing::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 4px;
-  vertical-align: -0.12em;
-  background: #ff8aa1;
-  animation: tiCaret 0.7s steps(2) infinite;
-}
-@keyframes tiCaret { 50% { opacity: 0; } }
+/* I. INTRO TWINY: hai vầng sáng "twin" gặp nhau, chữ TWINY nổi lên */
+#twiny-intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:#0d0a22;color:#fff;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;transition:opacity .7s ease,transform .7s cubic-bezier(.7,0,.3,1),filter .7s}
+#twiny-intro[hidden]{display:none}
+#twiny-intro.ti-exit{opacity:0;transform:scale(1.06);filter:blur(6px);pointer-events:none}
+.ti-bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 115%,#2b1458 0,#0d0a22 62%)}
+.ti-aur{position:absolute;border-radius:50%;filter:blur(70px);opacity:0;animation:tiAur 3.2s ease-out forwards}
+.ti-a1{width:46vmax;height:46vmax;left:-12vmax;top:-10vmax;background:#ff5c8a}
+.ti-a2{width:42vmax;height:42vmax;right:-14vmax;bottom:-12vmax;background:#4b7bff;animation-delay:.15s}
+.ti-a3{width:26vmax;height:26vmax;left:50%;top:50%;margin:-13vmax 0 0 -13vmax;background:#ffb347;animation-delay:.9s}
+@keyframes tiAur{0%{opacity:0;transform:scale(.6)}40%{opacity:.5}100%{opacity:.32;transform:scale(1)}}
+.ti-grain{position:absolute;inset:0;opacity:.08;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 70%)}
+.ti-stage{position:relative;display:grid;justify-items:center;gap:16px;padding:0 20px}
+.ti-twins{position:relative;width:92px;height:56px;margin-bottom:8px}
+.ti-tw{position:absolute;top:0;width:56px;height:56px;border-radius:50%;mix-blend-mode:screen;animation-duration:1.1s;animation-timing-function:cubic-bezier(.2,.9,.25,1);animation-fill-mode:both}
+.ti-tw1{left:0;background:#ff5c8a;animation-name:tiTw1}
+.ti-tw2{right:0;background:#4b7bff;animation-name:tiTw2}
+@keyframes tiTw1{0%{transform:translateX(-110px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tiTw2{0%{transform:translateX(110px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.ti-word{display:flex;font-weight:800;font-size:clamp(3.4rem,17vw,7.6rem);line-height:1.05;letter-spacing:-.03em}
+.ti-l{display:inline-block;opacity:0;transform:translateY(.5em) scale(.9);filter:blur(10px);background:linear-gradient(180deg,#fff 35%,#ffd0e0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:tiLetter .8s cubic-bezier(.2,.9,.25,1.15) forwards;animation-delay:calc(.55s + var(--i,0) * .09s)}
+@keyframes tiLetter{to{opacity:1;transform:none;filter:none}}
+.ti-line{height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#ff5c8a,#ffb347,#4b7bff);box-shadow:0 0 18px rgba(255,138,161,.6);animation:tiLine .9s cubic-bezier(.6,0,.2,1) 1.2s forwards}
+@keyframes tiLine{to{width:min(60vw,320px)}}
+.ti-sub{margin:0;min-height:1.4em;font-size:clamp(.78rem,3.4vw,1rem);letter-spacing:.18em;color:rgba(255,255,255,.75);opacity:0;transition:opacity .5s}
+.ti-sub.show{opacity:1}
+.ti-sub.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.12em;background:#ff8aa1;animation:tiCaret .7s steps(2) infinite}
+@keyframes tiCaret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ti-l,.ti-tw,.ti-aur,.ti-line{animation-duration:.01s!important;animation-delay:0s!important}}
 .ti-skip {
   position: fixed;
   right: 18px;
@@ -1319,18 +1232,14 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
 
 <!-- I. INTRO WEBSITE TWINY -->
 <div id="twiny-intro" role="dialog" aria-label="Giới thiệu Twiny" hidden>
-  <div class="ti-bg">
-    <div class="ti-orb ti-orb-1"></div>
-    <div class="ti-orb ti-orb-2"></div>
-    <div class="ti-grid-bg"></div>
-  </div>
+  <div class="ti-bg"><i class="ti-aur ti-a1"></i><i class="ti-aur ti-a2"></i><i class="ti-aur ti-a3"></i><i class="ti-grain"></i></div>
   <div class="ti-stage">
+    <div class="ti-twins" aria-hidden="true"><i class="ti-tw ti-tw1"></i><i class="ti-tw ti-tw2"></i></div>
     <div class="ti-word" id="ti-word" aria-label="TWINY"></div>
-    <div class="ti-sub-wrap">
-      <p class="ti-sub" id="ti-sub" aria-label="CREATED BY NGUYEN TIEN DAT"></p>
-    </div>
+    <div class="ti-line" aria-hidden="true"></div>
+    <div class="ti-sub-wrap"><p class="ti-sub" id="ti-sub" aria-label="Created by Nguyen Tien Dat"></p></div>
   </div>
-  <button type="button" class="ti-skip" id="ti-skip">Bỏ qua Intro →</button>
+  <button type="button" class="ti-skip" id="ti-skip">Bỏ qua</button>
 </div>
 
 <!-- VI. DYNAMIC ISLAND MUSIC PLAYER -->
@@ -2963,12 +2872,21 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
     }, 30000);
 
+    const deletedIds = new Set();
+    const seedSelf = () => {
+      const d = privateUserData || {};
+      if (!U[me.uid]) U[me.uid] = { id: me.uid, name: d.name || me.name, key: d.key || me.key, pid: d.pid || '', av: '', cap: '', tt: '', priv: {} };
+      mergePrivateUserData(U[me.uid], d);
+      if (!U[me.uid].pid && d.pid) U[me.uid].pid = d.pid;
+    };
+    seedSelf();
     F.onSnapshot(C('profiles'), (s) => {
       const prevIds = new Set(Object.keys(U));
       const nextU = {};
+      deletedIds.clear();
       s.docs.forEach((d) => {
         const x = d.data({ serverTimestamps: 'estimate' });
-        if (x.deleted) return;
+        if (x.deleted) { deletedIds.add(d.id); return; }
         nextU[d.id] = {
           id: d.id,
           name: x.name,
@@ -3005,8 +2923,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
 
       U = nextU;
-      if (!U[me.uid]) U[me.uid] = { id: me.uid, name: privateUserData.name || me.name, key: privateUserData.key || me.key };
-      mergePrivateUserData(U[me.uid], privateUserData);
+      seedSelf();
       usersLoaded = true;
 
       if (cur && cur.type === 'dm' && !U[cur.peer]) {
@@ -3038,6 +2955,12 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }
 
       calc();
+    }, (e) => {
+      console.warn('Không đọc được danh sách hồ sơ', e);
+      seedSelf();
+      usersLoaded = true;
+      calc();
+      fail(e);
     });
 
     let noteFriendsReady=false,noteOutgoingReady=false,legacyNotesMigrating=false,noteMigrationStarted=false;
@@ -3058,6 +2981,12 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const taEl = $('ta');
       if (taEl && !taEl.value && document.activeElement !== taEl) taEl.value = myT();
 
+      // Bạn đã chấp nhận nhưng hồ sơ công khai chưa đồng bộ: dựng tạm từ lời mời để vẫn thấy bạn bè
+      fin.forEach((r) => {
+        if (r.status === 'accepted' && r.fromUid && !U[r.fromUid] && !deletedIds.has(r.fromUid)) {
+          U[r.fromUid] = { id: r.fromUid, name: r.fromName || 'Bạn bè', key: r.fromKey || '', days: 0, streakDay: '', introDay: '', giftDay: '', mutedChats: {}, mutedUsers: {}, bday: null, bdayPublic: false, notifEnabled: true, readAt: {}, tt: '', pid: '', av: '', cap: '', priv: {}, nicks: {}, theme: null, lit: 0, seen: 0 };
+        }
+      });
       const bk = {};
       Object.values(U).forEach((u) => { bk[u.key] = u.id; });
       fu = new Set();
@@ -3067,23 +2996,24 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (U[me.uid] && !U[me.uid].pid) ensureId();
       if (cur && cur.type === 'dm' && !fu.has(cur.peer)) closeRoom();
 
-      updateStreakHeader();
-      dFr();
-      dTT();
-      dNt();
-      lkRefresh();
-      dMem();
-      syncRoomListeners();
-      // Clear unread counts synced from another device
-      for (const [rid, lts] of roomLatestMsgTs.entries()) {
-        if (getReadTime(rid) >= lts && (roomUnread.get(rid) || 0) > 0) {
-          roomUnread.set(rid, 0);
+      // Mỗi phần hiển thị chạy độc lập: một phần lỗi không làm trống Bạn bè / Hồ sơ / Cài đặt
+      const safe = (label, fn) => { try { fn(); } catch (e) { console.error(`Lỗi hiển thị (${label})`, e); } };
+      safe('streak', () => updateStreakHeader());
+      safe('friends', () => dFr());
+      safe('tiktok', () => dTT());
+      safe('note', () => dNt());
+      safe('locket', () => lkRefresh());
+      safe('members', () => dMem());
+      safe('rooms', () => syncRoomListeners());
+      safe('unread', () => {
+        for (const [rid, lts] of roomLatestMsgTs.entries()) {
+          if (getReadTime(rid) >= lts && (roomUnread.get(rid) || 0) > 0) roomUnread.set(rid, 0);
         }
-      }
-      updateUnreadBadges();
-      dId();
-      dPf();
-      dSt();
+        updateUnreadBadges();
+      });
+      safe('id', () => dId());
+      safe('profile', () => dPf());
+      safe('settings', () => dSt());
     };
 
     /* ================= FRIENDS & UNFRIEND ================= */
@@ -3787,7 +3717,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const peerSel=$('mg-peer'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');let gameUnsub=null;const refreshGamePeers=()=>{peerSel.replaceChildren(mk('option','','Chọn bạn bè'));[...fu].forEach(uid=>{if(U[uid]){const o=mk('option','',nm(uid));o.value=uid;peerSel.append(o);}})};refreshGamePeers();peerSel.onfocus=refreshGamePeers;function openSharedGame(id){if(gameUnsub)gameUnsub();gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{if(!snap.exists())return;const g=snap.data();boardEl.replaceChildren();if(g.game==='rps'){['✊','✋','✌️'].forEach(choice=>{const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';return;}g.cells.forEach((v,i)=>{const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),snap=await tx.get(ref);if(!snap.exists())return;const fresh=snap.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc'},fail)};$('mg-invite').onclick=async()=>{const peer=peerSel.value;if(!peer)return toast('Chọn bạn bè trước.');try{const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'playing',t:F.serverTimestamp()});openSharedGame(r.id)}catch(e){fail(e)}};F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{roomList.replaceChildren();ss.docs.forEach(d=>{const g=d.data(),b=mk('button','b s sm',(g.game==='rps'?'Oẳn tù tì với ':'Caro với ')+(g.names[g.players.find(x=>x!==me.uid)]||'bạn'));b.onclick=()=>openSharedGame(d.id);roomList.append(b)});ss.docChanges().forEach(c=>{const g=c.doc.data();if(c.type==='added'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){seenGameInvites.add(c.doc.id);localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));toast('Bạn được mời chơi '+(g.game==='rps'?'Oẳn tù tì':'Caro')+'. Mở Mini game để vào ván.');}});});const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));window.twinySetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
     const hwReadFile=f=>new Promise((ok,no)=>{if(!f)return ok(null);if(f.size>500000)return no(Error('Tệp tối đa 500 KB'));const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f);});
     $('hw-send').onclick=async()=>{const text=$('hw-text').value.trim(),f=$('hw-file').files[0];if(!text&&!f)return toast('Nhập câu hỏi hoặc chọn tệp.');try{const file=await hwReadFile(f);await F.addDoc(C('homework'),{uid:me.uid,name:me.name,text,file,replies:[],t:F.serverTimestamp()});$('hw-text').value='';$('hw-file').value='';}catch(e){toast(e.message||'Không đăng được bài.');}};
-    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.append(mk('b','',x.name||'Bạn'));if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}if(x.text)card.append(mk('p','',x.text));(x.replies||[]).forEach(y=>card.append(mk('p','reply-quote',(y.name||'Bạn')+': '+y.text)));const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
+    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.append(mk('b','',x.name||'Bạn'));if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}if(x.text)card.append(mk('p','',x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': '+y.text);q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=mk('p','',y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};card.append(q);});const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
     $('cs').onclick = () => {
       const t = $('ci').value.trim();
       if (t) {
@@ -4658,7 +4588,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     F.onSnapshot(F.query(C('msaved'), F.where('uid', '==', me.uid)), (s) => { MS = new Set(s.docs.map((d) => d.data().mid)); dMe(); }, () => {});
     const chooseStickerVideo = (file) => new Promise((resolve, reject) => {
       if (!file.type.startsWith('video/')) return reject(new Error('Hãy chọn tệp video.'));
-      if (file.size > 15000000) return reject(new Error('Video gốc tối đa 15 MB.'));
+      if (file.size > 300000000) return reject(new Error('Video gốc tối đa 300 MB.'));
       const previewUrl = URL.createObjectURL(file);
       const preview = mk('video');
       preview.src = previewUrl;
@@ -4694,7 +4624,20 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         const startSeconds = Number(start.value) || 0;
         cl();
         try {
-          const data = await squeeze(file, { start: startSeconds, maxDuration: 3, size: 240, fps: 12, videoBitsPerSecond: 70000, maxBytes: 145000 });
+          toast('Đang nén video cho nhẹ hơn, đợi vài giây…');
+          // Thử từ chất lượng cao xuống thấp cho đến khi vừa giới hạn kho (< 200 KB)
+          const ladder = [
+            { size: 320, fps: 15, videoBitsPerSecond: 140000 },
+            { size: 240, fps: 12, videoBitsPerSecond: 70000 },
+            { size: 192, fps: 10, videoBitsPerSecond: 40000 },
+            { size: 144, fps: 8, videoBitsPerSecond: 24000 },
+          ];
+          let data = null, lastError = null;
+          for (const q of ladder) {
+            try { data = await squeeze(file, { start: startSeconds, maxDuration: 3, maxBytes: 190000, ...q }); break; }
+            catch (err) { lastError = err; if (!/nặng/.test((err && err.message) || '')) break; }
+          }
+          if (!data) throw lastError || new Error('Không nén được video này.');
           resolve(data);
         } catch (error) { reject(error); }
       };
@@ -5369,9 +5312,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       if (!R.classList.contains('on')) return;
       R.replaceChildren();
       const id = pfUid;
+      if (id === me.uid && !U[id]) seedSelf();
       const u = U[id];
       if (!u) {
-        R.append(mk('p', 'mut', 'Tài khoản này không còn tồn tại.'));
+        R.append(mk('p', 'mut', usersLoaded ? 'Không tìm thấy hồ sơ này (tài khoản đã xóa hoặc chưa đồng bộ).' : 'Đang tải hồ sơ…'));
         return;
       }
       const mine = id === me.uid;
@@ -7213,155 +7157,48 @@ function runTwinyIntro({ force = false } = {}) {
   const subEl = $('ti-sub');
   const skipBtn = $('ti-skip');
   if (!overlay || !wordEl || !subEl) return;
-
   try {
-    if (!force && sessionStorage.getItem(INTRO_SESSION_KEY) === '1') {
-      overlay.hidden = true;
-      return;
-    }
+    if (!force && sessionStorage.getItem(INTRO_SESSION_KEY) === '1') { overlay.hidden = true; return; }
     sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-  } catch {
-    // Ignore sessionStorage restrictions
-  }
-
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  } catch {}
+  const text = 'Created by Nguyen Tien Dat';
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   overlay.hidden = false;
   overlay.classList.remove('ti-exit');
-  wordEl.replaceChildren();
+  wordEl.replaceChildren(...LETTERS.map((ch, i) => {
+    const s = document.createElement('span');
+    s.className = 'ti-l';
+    s.style.setProperty('--i', i);
+    s.textContent = ch;
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }));
   subEl.textContent = '';
   subEl.classList.remove('show', 'typing');
-
-  let finished = false;
-  let rafId = 0;
+  overlay.querySelectorAll('.ti-tw,.ti-aur,.ti-line').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
   const timers = [];
-
+  let finished = false;
   const finish = () => {
     if (finished) return;
     finished = true;
-    cancelAnimationFrame(rafId);
-    timers.forEach((t) => clearTimeout(t));
+    timers.forEach(clearTimeout);
     overlay.classList.add('ti-exit');
-    setTimeout(() => {
-      overlay.hidden = true;
-      overlay.classList.remove('ti-exit');
-    }, reducedMotion ? 150 : 520);
+    setTimeout(() => { overlay.hidden = true; overlay.classList.remove('ti-exit'); }, 720);
   };
-
   if (skipBtn) skipBtn.onclick = finish;
-
-  const letterEls = LETTERS.map((ch) => {
-    const span = document.createElement('span');
-    span.className = 'ti-letter';
-    span.textContent = ch;
-    wordEl.append(span);
-    return span;
-  });
-
-  if (reducedMotion) {
-    letterEls.forEach((el) => {
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-    });
-    subEl.textContent = SUB_TEXT;
-    subEl.classList.add('show');
-    timers.push(setTimeout(finish, 900));
-    return;
-  }
-
-  // Physics simulation for 5 letters falling sequentially from top of viewport
-  const startY = -Math.max(220, window.innerHeight * 0.42);
-  const states = letterEls.map((el, idx) => ({
-    el,
-    delay: idx * 115, // staggered drops: 0, 115, 230, 345, 460ms
-    y: startY,
-    vy: 0,
-    bounces: 0,
-    settled: false,
-    started: false,
-    squash: 0,
-  }));
-
-  const gravity = 4600; // px/s^2
-  const restitution = 0.34;
-  const startTime = performance.now();
-  let lastTime = startTime;
-  let subStarted = false;
-
-  const startTypewriter = () => {
-    if (subStarted || finished) return;
-    subStarted = true;
+  const type = () => {
     subEl.classList.add('show', 'typing');
-    const len = SUB_TEXT.length;
-    const stepMs = Math.max(24, Math.floor(860 / len));
-    let i = 0;
-    const tickType = () => {
+    let n = 0;
+    const tick = () => {
       if (finished) return;
-      i++;
-      subEl.textContent = SUB_TEXT.slice(0, i);
-      if (i < len) {
-        timers.push(setTimeout(tickType, stepMs));
-      } else {
-        subEl.classList.remove('typing');
-        timers.push(setTimeout(finish, 520));
-      }
+      subEl.textContent = text.slice(0, ++n);
+      if (n < text.length) timers.push(setTimeout(tick, 38));
+      else { subEl.classList.remove('typing'); timers.push(setTimeout(finish, 750)); }
     };
-    tickType();
+    tick();
   };
-
-  const step = (now) => {
-    if (finished) return;
-    const elapsed = now - startTime;
-    const dt = Math.min(0.032, (now - lastTime) / 1000);
-    lastTime = now;
-
-    let allSettled = true;
-    for (const s of states) {
-      if (elapsed < s.delay) {
-        allSettled = false;
-        continue;
-      }
-      if (!s.started) {
-        s.started = true;
-        s.el.style.opacity = '1';
-      }
-      if (!s.settled) {
-        allSettled = false;
-        s.vy += gravity * dt;
-        s.y += s.vy * dt;
-
-        if (s.y >= 0) {
-          s.y = 0;
-          if (Math.abs(s.vy) > 160 && s.bounces < 2) {
-            s.vy = -s.vy * restitution;
-            s.bounces++;
-            s.squash = 0.14 / s.bounces;
-          } else {
-            s.vy = 0;
-            s.settled = true;
-            s.squash = 0;
-            s.el.classList.add('landed');
-          }
-        }
-        s.squash *= 0.82;
-        const sx = 1 + s.squash;
-        const sy = 1 - s.squash * 0.85;
-        s.el.style.transform = `translate3d(0, ${s.y.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-      } else {
-        s.el.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
-      }
-    }
-
-    if (allSettled && !subStarted) {
-      timers.push(setTimeout(startTypewriter, 120));
-    } else if (!allSettled) {
-      rafId = requestAnimationFrame(step);
-    }
-  };
-
-  rafId = requestAnimationFrame(step);
-  // Safety cap so total Intro stays strictly around ~2.6-2.9s
-  timers.push(setTimeout(finish, 3000));
+  timers.push(setTimeout(type, reduced ? 100 : 1700));
+  timers.push(setTimeout(finish, reduced ? 1300 : 4300));
 }
 
 return { runTwinyIntro };
