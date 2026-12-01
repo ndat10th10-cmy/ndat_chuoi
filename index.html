@@ -2504,12 +2504,35 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   }
 
   const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const [A, Au, F, FN] = await Promise.all([
+  const [A, Au, F0, FN] = await Promise.all([
     import(`${B}firebase-app.js`),
     import(`${B}firebase-auth.js`),
     import(`${B}firebase-firestore.js`),
     import(`${B}firebase-functions.js`),
   ]);
+
+  // Ghi lại thao tác Firestore bị từ chối để admin thấy đúng chỗ bị chặn
+  const F = (() => {
+    const o = { ...F0 };
+    const where = (x) => { try { return x.path || (x._query && x._query.path.canonicalString()) || ''; } catch { return ''; } };
+    const note = (op, a, e) => {
+      if (!e || !String(e.code || '').includes('permission')) return;
+      let k = '';
+      try { if (a[1] && typeof a[1] === 'object' && typeof a[1] !== 'function') k = ' {' + Object.keys(a[1]).join(',') + '}'; } catch {}
+      window.__twDenied = `${op} ${where(a[0])}${k}`.trim();
+    };
+    ['addDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'getDoc', 'getDocs'].forEach((n) => {
+      const f = F0[n];
+      o[n] = (...a) => { const p = f(...a); return p && p.catch ? p.catch((e) => { note(n, a, e); throw e; }) : p; };
+    });
+    const snap = F0.onSnapshot;
+    o.onSnapshot = (...a) => {
+      const fi = a.map((x, i) => (typeof x === 'function' ? i : -1)).filter((i) => i > 0);
+      if (fi.length >= 2) { const j = fi[fi.length - 1], eh = a[j]; a[j] = (e) => { note('onSnapshot', a, e); eh(e); }; }
+      return snap(...a);
+    };
+    return o;
+  })();
 
   const app = A.initializeApp(CFG);
   const auth = Au.initializeAuth(app, {
@@ -2517,15 +2540,16 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   });
   const db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
   const functions = FN.getFunctions(app, 'asia-southeast1');
-  const commitStreak = FN.httpsCallable(functions, 'commitStreak');
-  const deleteGroupServer = FN.httpsCallable(functions, 'deleteGroup');
-  const deleteLocketCommentServer = FN.httpsCallable(functions, 'deleteLocketComment');
-  const sendAnonymousCardServer = FN.httpsCallable(functions, 'sendAnonymousCard');
-  const syncOwnPublicProfileServer = FN.httpsCallable(functions, 'syncOwnPublicProfile');
-  const migratePublicProfilesServer = FN.httpsCallable(functions, 'migratePublicProfiles');
-  const getFriendBirthdayServer = FN.httpsCallable(functions, 'getFriendBirthday');
-  const createFriendNoteServer = FN.httpsCallable(functions, 'createFriendNote');
-  const migrateFriendNotesServer = FN.httpsCallable(functions, 'migrateFriendNotes');
+  const callFn = (name) => { const f = FN.httpsCallable(functions, name); return (d) => f(d).catch((e) => { window.__twFn = name; throw e; }); };
+  const commitStreak = callFn('commitStreak');
+  const deleteGroupServer = callFn('deleteGroup');
+  const deleteLocketCommentServer = callFn('deleteLocketComment');
+  const sendAnonymousCardServer = callFn('sendAnonymousCard');
+  const syncOwnPublicProfileServer = callFn('syncOwnPublicProfile');
+  const migratePublicProfilesServer = callFn('migratePublicProfiles');
+  const getFriendBirthdayServer = callFn('getFriendBirthday');
+  const createFriendNoteServer = callFn('createFriendNote');
+  const migrateFriendNotesServer = callFn('migrateFriendNotes');
   $('netmsg').textContent = 'Đã kết nối';
 
   let me = null;
@@ -2779,10 +2803,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     let rh = 0;
     const rulesHelp = () => {
-      if (rh) return toast('Firestore Rules đang chặn thao tác này.');
+      console.warn('[Twiny] bị chặn:', window.__twDenied);
+      if (rh) return toast('Firestore Rules đang chặn: ' + (window.__twDenied || 'chưa rõ thao tác') + '.');
       rh = 1;
       setTimeout(() => { rh = 0; }, 60000);
-      const p = mk('p', '', 'Firestore đang từ chối thao tác vì Rules chưa cập nhật (ghim/sao, xóa dữ liệu tài khoản, tin nhắn thoại). Vào Firebase Console > Firestore Database > Rules, dán nội dung dưới đây rồi Publish:');
+      const p = mk('p', '', 'Bị chặn: ' + (window.__twDenied || 'chưa rõ thao tác') + '. Firestore đang từ chối thao tác vì Rules chưa cập nhật (ghim/sao, xóa dữ liệu tài khoản, tin nhắn thoại). Vào Firebase Console > Firestore Database > Rules, dán nội dung dưới đây rồi Publish:');
       const pre = mk('pre', '', RULES);
       pre.style.cssText = 'max-height:220px;overflow:auto;font-size:.72rem;background:var(--bg);padding:10px;border-radius:12px;white-space:pre-wrap;margin:0';
       const b = mi('button', 'b', 'i-copy', ' Sao chép Rules');
@@ -2794,7 +2819,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const c = (e && e.code) || '';
       const ad = typeof me !== 'undefined' && me && me.admin;
       console.warn('[Twiny]', c, e && e.message);
-      if (c.startsWith('functions/')) toast(ad ? `Cloud Function báo lỗi (${c}): ${String((e && e.message) || '').slice(0, 90)}. Xem Firebase Console > Functions > Logs. Đây không phải lỗi Rules.` : 'Chưa thực hiện được lúc này. Thử lại sau nhé.');
+      if (c.startsWith('functions/')) toast(ad ? `Cloud Function ${window.__twFn || ''} báo lỗi (${c}): ${String((e && e.message) || '').slice(0, 90)}. Xem Firebase Console > Functions > Logs. Đây không phải lỗi Rules.` : 'Chưa thực hiện được lúc này. Thử lại sau nhé.');
       else if (c.includes('permission')) { if (ad) rulesHelp(); else toast('Chưa thực hiện được lúc này. Thử lại sau nhé.'); }
       else toast(ad ? `Chưa thực hiện được (${c || 'lỗi mạng'}). Thử lại nhé.` : 'Chưa thực hiện được. Thử lại nhé.');
     };
