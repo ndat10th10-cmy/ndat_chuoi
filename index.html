@@ -680,6 +680,9 @@ main {
 .pcv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .phd { display: flex; gap: 14px; align-items: flex-end; padding: 0 14px; margin-top: -46px; }
 .av.big { width: 92px; height: 92px; font-size: 2rem; border: 4px solid var(--sf); }
+.pcv { z-index: 0; }
+.phd { position: relative; z-index: 6; }
+.phd .av.big { position: relative; z-index: 7; }
 .pbox { background: color-mix(in srgb, var(--sf) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--bd); border-radius: 20px; padding: 14px; margin: 0 14px; }
 
 /* =========================================================
@@ -1030,17 +1033,21 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 .mc{border-radius:18px;transition:transform .25s,background .2s;box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}.mc:hover{transform:translateY(-2px) scale(1.04)}
 .mg-stage{animation:viewIn .4s ease}
 @media (prefers-reduced-motion:reduce){.view.on,.rk,.mm,.sg,.tt-ov,.mg-stage{animation:none}.card:hover{transform:none}}
-/* ---- Liquid Glass ---- */
+/* ---- Liquid Glass: bẻ cong nền phía sau, bo tròn mọi thứ, không vệt trắng ---- */
 html[data-glass="1"] body{background-color:#dfe9ff;background-image:radial-gradient(60vmax 60vmax at 10% 6%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%),radial-gradient(55vmax 55vmax at 94% 12%,color-mix(in srgb,var(--ac2) 50%,transparent),transparent 60%),radial-gradient(60vmax 60vmax at 72% 102%,rgba(94,231,223,.5),transparent 60%),radial-gradient(50vmax 50vmax at 0% 96%,rgba(255,209,102,.5),transparent 60%);background-attachment:fixed}
 html[data-glass="1"][data-dark="1"] body{background-color:#0b1020}
-html[data-glass="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h){position:relative;background:linear-gradient(135deg,rgba(255,255,255,.36),rgba(255,255,255,.12))!important;-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid rgba(255,255,255,.5)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(255,255,255,.2),inset 1px 0 0 rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.14),0 12px 38px -12px rgba(20,30,90,.38)!important}
-html[data-glass="1"][data-dark="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h){background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border-color:rgba(255,255,255,.2)!important}
-html[data-glass="1"] :is(.card,.mg-card,.tabs)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 30%),radial-gradient(120% 60% at 0 0,rgba(255,255,255,.35),transparent 55%);mix-blend-mode:soft-light;opacity:.75}
-html[data-glass="1"] :is(.tabs,.di-island){-webkit-backdrop-filter:url(#lgf) blur(14px) saturate(190%);backdrop-filter:url(#lgf) blur(14px) saturate(190%)}
-html[data-glass="1"] :is(input,textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.34)!important;border:1px solid rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-html[data-glass="1"][data-dark="1"] :is(input,textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
-html[data-glass="1"] .chip.on,html[data-glass="1"] .b:not(.s){box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 18px -8px var(--ac)}
-html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+html[data-glass="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h,.pfw){position:relative;background:rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,.26)!important;border-radius:28px!important;box-shadow:0 12px 32px -16px rgba(20,30,90,.4)!important}
+html[data-glass="1"][data-dark="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h,.pfw){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.16)!important}
+html[data-glass="1"] .di-island{background:rgba(18,14,36,.5)!important;border-radius:30px!important}
+html[data-glass="1"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:none;-webkit-backdrop-filter:blur(4px) saturate(140%);backdrop-filter:blur(4px) saturate(140%)}
+html[data-glass="1"][data-dark="1"] :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.chip,.b.s,.sgp,.mm,.mg-hud>span){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.18)!important}
+html[data-glass="1"] :is(.b,.chip,.tab,.sgp,.mm,.ib,.sw2,select,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file])){border-radius:999px!important}
+html[data-glass="1"] textarea{border-radius:22px!important}
+html[data-glass="1"] :is(.m,.m.me,.reply-quote,.rm,.pill,.pbox,.nt,.lk .md,.mem .md){border-radius:22px!important}
+html[data-glass="1"] .chip.on,html[data-glass="1"] .tab.on{background:color-mix(in srgb,var(--ac) 24%,transparent)!important;border-color:color-mix(in srgb,var(--ac) 55%,transparent)!important;box-shadow:none}
+html[data-glass="1"] .b:not(.s){box-shadow:0 8px 18px -10px var(--ac)}
+html[data-glass="1"][data-glass-refract="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h,.pfw){-webkit-backdrop-filter:url(#twlg-l) blur(3px) saturate(150%);backdrop-filter:url(#twlg-l) blur(3px) saturate(150%)}
+html[data-glass="1"][data-glass-refract="1"] :is(.b.s,.chip,.tab,.sgp,.mm,.ib,select,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea){-webkit-backdrop-filter:url(#twlg-s) blur(2px) saturate(140%);backdrop-filter:url(#twlg-s) blur(2px) saturate(140%)}
 
 /* ---- Locket: bình luận + TikTok player ---- */
 .lkc{display:flex;flex-direction:column;gap:6px;margin-top:2px}
@@ -1561,7 +1568,7 @@ html[data-glass="1"] .tab.on{background:rgba(255,255,255,.4);box-shadow:inset 0 
       <div class="card" id="st-ad" hidden style="margin-top:14px">
         <h2>Quản trị</h2>
         <p class="mut" style="margin-top:0">Admin có thể xóa tài khoản và dữ liệu liên quan khỏi toàn bộ hệ thống.</p>
-        <div id="st-al"></div><div class="row" style="margin:10px 0"><button id="profileMigration" class="b s" type="button">Đồng bộ hồ sơ công khai</button><small>Chạy sau khi cập nhật Functions, trước khi bật Rules giới hạn.</small></div><h3>Thông báo toàn hệ thống</h3><textarea id="announcementText" maxlength="500" placeholder="Nội dung thông báo"></textarea><button id="announcementSend" class="b" type="button">Gửi thông báo</button><div id="announcementList"></div>
+        <div id="st-al"></div><div class="row" style="margin:10px 0"><button id="profileMigration" class="b s" type="button">Đồng bộ hồ sơ công khai</button><button id="copyRulesBtn" class="b s" type="button">Sao chép Firestore Rules</button><small>Chạy sau khi cập nhật Functions, trước khi bật Rules giới hạn.</small></div><h3>Thông báo toàn hệ thống</h3><textarea id="announcementText" maxlength="500" placeholder="Nội dung thông báo"></textarea><button id="announcementSend" class="b" type="button">Gửi thông báo</button><div id="announcementList"></div>
       </div>
     </section>
 
@@ -2170,7 +2177,14 @@ service cloud.firestore {
       match /sentcards/{s} { allow read: if signed() && request.auth.uid == u; allow create, update: if false; allow delete: if signed() && request.auth.uid == u; }
       match /privateData/{d} { allow read, write: if false; }
     }
-    match /profiles/{u} { allow read: if signed(); allow write: if false; }
+    match /profiles/{u} {
+      function mine() { return signed() && request.auth.uid == u; }
+      function keyOk() { return !('key' in request.resource.data) || request.resource.data.key == get(/databases/$(db)/documents/users/$(u)).data.key; }
+      allow read: if signed();
+      allow create: if mine() && keyOk() && request.resource.data.keys().hasOnly(['name','key','pid','av','cap','tt','priv','lastSeen']);
+      allow update: if mine() && keyOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','key','pid','av','cap','tt','priv','lastSeen']);
+      allow delete: if false;
+    }
     match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != 'U3H2FTL2' && (resource.data.uid == request.auth.uid || admin()); }
     match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
     match /follows/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
@@ -2211,7 +2225,7 @@ service cloud.firestore {
     }
     match /gameRooms/{g} { allow read: if signed() && request.auth.uid in resource.data.players; allow create: if signed() && request.resource.data.host == request.auth.uid && request.auth.uid in request.resource.data.players; allow update: if signed() && request.auth.uid in resource.data.players && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cells','turn','status','updatedAt','picks']); allow delete: if signed() && request.auth.uid in resource.data.players; }
     match /announcements/{a} { allow read: if signed(); allow create: if admin() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 500; allow update, delete: if admin(); }
-    match /homework/{h} { function oldReplies() { return resource.data.replies is list ? resource.data.replies : []; } allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 1000; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == oldReplies().size() + 1 && request.resource.data.replies.size() <= 60 && request.resource.data.replies.hasAll(oldReplies()) && request.resource.data.replies[oldReplies().size()].keys().hasOnly(['id','uid','name','text']) && request.resource.data.replies[oldReplies().size()].uid == request.auth.uid && request.resource.data.replies[oldReplies().size()].name is string && request.resource.data.replies[oldReplies().size()].name.size() <= 60 && request.resource.data.replies[oldReplies().size()].text is string && request.resource.data.replies[oldReplies().size()].text.size() <= 500; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
+    match /homework/{h} { function oldReplies() { return resource.data.replies is list ? resource.data.replies : []; } allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 1000; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == oldReplies().size() + 1 && request.resource.data.replies.size() <= 60 && request.resource.data.replies.hasAll(oldReplies()) && request.resource.data.replies[oldReplies().size()].keys().hasOnly(['id','uid','name','text']) && request.resource.data.replies[oldReplies().size()].uid == request.auth.uid && request.resource.data.replies[oldReplies().size()].name is string && request.resource.data.replies[oldReplies().size()].name.size() <= 60 && request.resource.data.replies[oldReplies().size()].text is string && request.resource.data.replies[oldReplies().size()].text.size() <= 500; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == oldReplies().size() - 1 && oldReplies().hasAll(request.resource.data.replies) && (admin() || resource.data.uid == request.auth.uid || oldReplies().removeAll(request.resource.data.replies)[0].uid == request.auth.uid); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /memes/{m} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.data is string && request.resource.data.data.size() < 200000; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
     match /msaved/{s} { allow read: if signed() && resource.data.uid == request.auth.uid; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && resource.data.uid == request.auth.uid; }
   }
@@ -2636,6 +2650,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         initialUserData = d;
         if (d.name) me.name = d.name;
         if (U[me.uid]) mergePrivateUserData(U[me.uid], d);
+        try { syncPublicSelf(); } catch {}
         if (d.lastSeen && typeof d.lastSeen.toMillis === 'function') {
           setServerClockOffset(d.lastSeen.toMillis());
         }
@@ -2954,6 +2969,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         }
       }
 
+      try { syncPublicSelf(); } catch {}
       calc();
     }, (e) => {
       console.warn('Không đọc được danh sách hồ sơ', e);
@@ -2962,6 +2978,31 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       calc();
       fail(e);
     });
+
+    // Dựng hồ sơ tạm từ dữ liệu có sẵn khi hồ sơ công khai chưa có
+    const stubUser = (id, d) => ({ id, name: d.name || 'Người dùng', key: d.key || '', days: d.days || 0, streakDay: d.streakDay || '', introDay: d.introDay || '', giftDay: d.giftDay || '', mutedChats: {}, mutedUsers: {}, bday: d.bday || null, bdayPublic: !!d.bdayPublic, notifEnabled: d.notifEnabled !== false, readAt: {}, tt: d.tt || '', pid: d.pid || '', av: typeof d.av === 'string' && d.av.startsWith('data:image/') ? d.av : '', cap: d.cap || '', priv: d.priv || {}, nicks: {}, theme: null, lit: d.litAt && d.litAt.toMillis ? d.litAt.toMillis() : 0, seen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0 });
+    // Admin được Rules cho phép đọc toàn bộ users: luôn thấy tên tài khoản của mọi người
+    let AU = {};
+    if (me.admin) {
+      F.onSnapshot(C('users'), (s) => {
+        AU = {};
+        s.docs.forEach((d) => { AU[d.id] = stubUser(d.id, d.data({ serverTimestamps: 'estimate' })); });
+        if (Object.keys(AU).some((id) => !U[id] && !deletedIds.has(id))) calc();
+      }, () => {});
+    }
+    // Tự đồng bộ hồ sơ công khai của chính mình, không phụ thuộc Cloud Functions
+    let lastPub = '', pubFail = 0;
+    const syncPublicSelf = () => {
+      const d = privateUserData || {};
+      const data = { name: d.name || me.name, key: d.key || me.key };
+      ['pid', 'cap', 'tt'].forEach((k) => { if (typeof d[k] === 'string') data[k] = d[k]; });
+      if (typeof d.av === 'string' && d.av.startsWith('data:image/')) data.av = d.av;
+      if (d.priv && typeof d.priv === 'object') data.priv = d.priv;
+      const sig = JSON.stringify(data);
+      if (sig === lastPub) return;
+      lastPub = sig;
+      F.setDoc(F.doc(db, 'profiles', me.uid), { ...data, lastSeen: F.serverTimestamp() }, { merge: true }).catch(() => { if (++pubFail < 3) lastPub = ''; });
+    };
 
     let noteFriendsReady=false,noteOutgoingReady=false,legacyNotesMigrating=false,noteMigrationStarted=false;
     async function migrateLegacyNotes(){if(noteMigrationStarted)return;noteMigrationStarted=true;try{await migrateFriendNotesServer();}catch(e){noteMigrationStarted=false;console.warn('Không thể cập nhật quyền xem note cũ',e);}}
@@ -2984,9 +3025,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       // Bạn đã chấp nhận nhưng hồ sơ công khai chưa đồng bộ: dựng tạm từ lời mời để vẫn thấy bạn bè
       fin.forEach((r) => {
         if (r.status === 'accepted' && r.fromUid && !U[r.fromUid] && !deletedIds.has(r.fromUid)) {
-          U[r.fromUid] = { id: r.fromUid, name: r.fromName || 'Bạn bè', key: r.fromKey || '', days: 0, streakDay: '', introDay: '', giftDay: '', mutedChats: {}, mutedUsers: {}, bday: null, bdayPublic: false, notifEnabled: true, readAt: {}, tt: '', pid: '', av: '', cap: '', priv: {}, nicks: {}, theme: null, lit: 0, seen: 0 };
+          U[r.fromUid] = stubUser(r.fromUid, { name: r.fromName || 'Bạn bè', key: r.fromKey || '' });
         }
       });
+      if (me.admin) Object.keys(AU).forEach((id) => { if (!U[id] && !deletedIds.has(id)) U[id] = AU[id]; });
       const bk = {};
       Object.values(U).forEach((u) => { bk[u.key] = u.id; });
       fu = new Set();
@@ -3712,12 +3754,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
 
     const profileMigrationButton=$('profileMigration');if(profileMigrationButton&&me.admin)profileMigrationButton.onclick=async()=>{profileMigrationButton.disabled=true;try{const result=await migratePublicProfilesServer();toast(`Đã đồng bộ ${result.data.migrated||0} hồ sơ.`);}catch(e){fail(e)}finally{profileMigrationButton.disabled=false}};
+    const copyRulesBtn=$('copyRulesBtn');if(copyRulesBtn&&me.admin)copyRulesBtn.onclick=()=>navigator.clipboard.writeText(RULES).then(()=>toast('Đã sao chép Rules. Dán vào Firebase Console > Firestore > Rules rồi Publish.')).catch(()=>{rh=0;rulesHelp();});
     const announceSend=$('announcementSend');if(announceSend)announceSend.onclick=async()=>{const text=$('announcementText').value.trim();if(!me.admin)return toast('Chỉ admin mới được gửi thông báo.');if(!text)return toast('Nhập nội dung thông báo.');try{await F.addDoc(C('announcements'),{uid:me.uid,name:me.name,text,t:F.serverTimestamp()});$('announcementText').value='';}catch(e){fail(e)}};
-    F.onSnapshot(F.query(C('announcements'),F.orderBy('t','desc')),ss=>{const items=ss.docs.map(d=>({id:d.id,...d.data()}));for(const id of ['announcementList','publicAnnouncementList']){const box=$(id);if(box){box.replaceChildren();items.forEach(x=>{const a=mk('article','card');a.append(mk('b','',x.name||'Thông báo'),mk('p','',x.text));box.append(a);});}}const pub=$('publicAnnouncementCard');if(pub)pub.hidden=!items.length;if(ss.docChanges().some(c=>c.type==='added'&&!c.doc.metadata.hasPendingWrites)){const x=ss.docChanges().find(c=>c.type==='added').doc.data();if(x.uid!==me.uid)toast('Thông báo: '+x.text);}},()=>{});
+    const hiddenAnn=()=>{try{return JSON.parse(localStorage.twHideAnn||'[]')}catch{return[]}};F.onSnapshot(F.query(C('announcements'),F.orderBy('t','desc')),ss=>{const items=ss.docs.map(d=>({id:d.id,...d.data()}));for(const id of ['announcementList','publicAnnouncementList']){const box=$(id);if(box){box.replaceChildren();items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).forEach(x=>{const a=mk('article','card');a.append(mk('b','',x.name||'Thông báo'),mk('p','',x.text));const bt=mi('button','b s sm',me.admin?'i-trash':'i-minus',me.admin?' Xóa thông báo':' Ẩn');bt.onclick=async()=>{if(me.admin){if(await confirmModal('Xóa thông báo?','Thông báo sẽ bị xóa với tất cả mọi người.','Xóa',true))F.deleteDoc(F.doc(db,'announcements',x.id)).catch(fail);}else{try{localStorage.twHideAnn=JSON.stringify([...hiddenAnn(),x.id]);}catch{}a.remove();}};a.append(bt);box.append(a);});}}const pub=$('publicAnnouncementCard');if(pub)pub.hidden=!items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).length;if(ss.docChanges().some(c=>c.type==='added'&&!c.doc.metadata.hasPendingWrites)){const x=ss.docChanges().find(c=>c.type==='added').doc.data();if(x.uid!==me.uid)toast('Thông báo: '+x.text);}},()=>{});
     const peerSel=$('mg-peer'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');let gameUnsub=null;const refreshGamePeers=()=>{peerSel.replaceChildren(mk('option','','Chọn bạn bè'));[...fu].forEach(uid=>{if(U[uid]){const o=mk('option','',nm(uid));o.value=uid;peerSel.append(o);}})};refreshGamePeers();peerSel.onfocus=refreshGamePeers;function openSharedGame(id){if(gameUnsub)gameUnsub();gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{if(!snap.exists())return;const g=snap.data();boardEl.replaceChildren();if(g.game==='rps'){['✊','✋','✌️'].forEach(choice=>{const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';return;}g.cells.forEach((v,i)=>{const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),snap=await tx.get(ref);if(!snap.exists())return;const fresh=snap.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc'},fail)};$('mg-invite').onclick=async()=>{const peer=peerSel.value;if(!peer)return toast('Chọn bạn bè trước.');try{const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'playing',t:F.serverTimestamp()});openSharedGame(r.id)}catch(e){fail(e)}};F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{roomList.replaceChildren();ss.docs.forEach(d=>{const g=d.data(),b=mk('button','b s sm',(g.game==='rps'?'Oẳn tù tì với ':'Caro với ')+(g.names[g.players.find(x=>x!==me.uid)]||'bạn'));b.onclick=()=>openSharedGame(d.id);roomList.append(b)});ss.docChanges().forEach(c=>{const g=c.doc.data();if(c.type==='added'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){seenGameInvites.add(c.doc.id);localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));toast('Bạn được mời chơi '+(g.game==='rps'?'Oẳn tù tì':'Caro')+'. Mở Mini game để vào ván.');}});});const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));window.twinySetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
     const hwReadFile=f=>new Promise((ok,no)=>{if(!f)return ok(null);if(f.size>500000)return no(Error('Tệp tối đa 500 KB'));const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f);});
     $('hw-send').onclick=async()=>{const text=$('hw-text').value.trim(),f=$('hw-file').files[0];if(!text&&!f)return toast('Nhập câu hỏi hoặc chọn tệp.');try{const file=await hwReadFile(f);await F.addDoc(C('homework'),{uid:me.uid,name:me.name,text,file,replies:[],t:F.serverTimestamp()});$('hw-text').value='';$('hw-file').value='';}catch(e){toast(e.message||'Không đăng được bài.');}};
-    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.append(mk('b','',x.name||'Bạn'));if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}if(x.text)card.append(mk('p','',x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': '+y.text);q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=mk('p','',y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};card.append(q);});const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
+    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.append(mk('b','',x.name||'Bạn'));if(x.uid===me.uid||me.admin){const del=mi('button','b s sm','i-trash',' Xóa câu hỏi');del.style.float='right';del.onclick=async()=>{if(await confirmModal('Xóa câu hỏi?','Câu hỏi cùng các câu trả lời bên dưới sẽ bị xóa.','Xóa',true))F.deleteDoc(F.doc(db,'homework',x.id)).catch(fail);};card.append(del);}if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}if(x.text)card.append(mk('p','',x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': '+y.text);q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=mk('p','',y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};if(y.uid===me.uid||me.admin||x.uid===me.uid){const rm=mk('button','b s sm','Xóa');rm.title='Xóa câu trả lời';rm.onclick=async(ev)=>{ev.stopPropagation();if(await confirmModal('Xóa câu trả lời?','Câu trả lời này sẽ bị xóa.','Xóa',true))F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayRemove(y)}).catch(fail);};const wrap=mk('div','row');wrap.style.alignItems='flex-start';q.style.flex='1';q.style.margin='0';wrap.append(q,rm);card.append(wrap);}else card.append(q);});const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
     $('cs').onclick = () => {
       const t = $('ci').value.trim();
       if (t) {
@@ -8056,6 +8099,31 @@ applyTheme();
 try {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => applyTheme());
 } catch {}
+
+// Liquid Glass: tạo bản đồ khúc xạ, bẻ cong nền phía sau kính (Chrome/Edge)
+(function initGlassRefraction() {
+  try {
+    const N = 192, cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N), bez = 0.3;
+    const edge = (t) => { const k = Math.max(0, 1 - t / bez); return k * k * (3 - 2 * k); };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = (x + 0.5) / N, v = (y + 0.5) / N, i = (y * N + x) * 4;
+      const sx = (u < 0.5 ? 1 : -1) * edge(Math.min(u, 1 - u)), sy = (v < 0.5 ? 1 : -1) * edge(Math.min(v, 1 - v));
+      img.data[i] = Math.round(128 + 127 * sx); img.data[i + 1] = Math.round(128 + 127 * sy); img.data[i + 2] = 128; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const href = cv.toDataURL('image/png');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+    [['twlg-l', 36], ['twlg-s', 16]].forEach(([id, scale]) => {
+      svg.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="rgb(128,128,128)" result="n"/><feImage href="${href}" preserveAspectRatio="none" result="i"/><feMerge result="m"><feMergeNode in="n"/><feMergeNode in="i"/></feMerge><feDisplacementMap in="SourceGraphic" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+    });
+    document.body.append(svg);
+    const ua = navigator.userAgent;
+    if (/Chrome|Edg|OPR/.test(ua) && !/iPhone|iPad|iPod|CriOS|FxiOS/.test(ua) && window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#twlg-l) blur(1px)')) document.documentElement.dataset.glassRefract = '1';
+  } catch {}
+})();
 
 // 2. Run TWINY falling-letters Intro immediately (non-blocking)
 runTwinyIntro();
