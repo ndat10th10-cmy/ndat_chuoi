@@ -1051,9 +1051,9 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 .mg-stage{animation:viewIn .4s ease}
 @media (prefers-reduced-motion:reduce){.view.on,.rk,.mm,.sg,.tt-ov,.mg-stage{animation:none}.card:hover{transform:none}}
 /* ---- Liquid Glass: bẻ cong nền phía sau, bo tròn mọi thứ, không vệt trắng ---- */
-html[data-glass="1"] body{background-color:#dfe9ff;background-image:none}
-html[data-glass="1"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(60vmax 60vmax at 10% 6%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%),radial-gradient(55vmax 55vmax at 94% 12%,color-mix(in srgb,var(--ac2) 50%,transparent),transparent 60%),radial-gradient(60vmax 60vmax at 72% 102%,rgba(94,231,223,.5),transparent 60%),radial-gradient(50vmax 50vmax at 0% 96%,rgba(255,209,102,.5),transparent 60%)}
-html[data-glass="1"][data-dark="1"] body{background-color:#0b1020}
+html[data-glass="1"] body{background:transparent!important}
+html[data-glass="1"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#dfe9ff;background-image:radial-gradient(60vmax 60vmax at 10% 6%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%),radial-gradient(55vmax 55vmax at 94% 12%,color-mix(in srgb,var(--ac2) 50%,transparent),transparent 60%),radial-gradient(60vmax 60vmax at 72% 102%,rgba(94,231,223,.5),transparent 60%),radial-gradient(50vmax 50vmax at 0% 96%,rgba(255,209,102,.5),transparent 60%)}
+html[data-glass="1"][data-dark="1"] body::before{background-color:#0b1020}
 html[data-glass="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h,.pfw){background:rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);border:1px solid rgba(255,255,255,.26)!important;border-radius:28px!important;box-shadow:0 14px 34px -16px rgba(20,30,90,.45),inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -8px 16px -10px rgba(255,255,255,.35),inset 3px 0 7px -4px rgba(255,110,200,.4),inset -3px 0 7px -4px rgba(70,200,255,.45)!important}
 html[data-glass="1"][data-dark="1"] :is(.card,.mg-card,.tabs,.di-island,#md>*,.tt-h,.pfw){background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 12px 32px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.04)!important}
 html[data-glass="1"] .di-island{background:rgba(18,14,36,.5)!important;border-radius:30px!important}
@@ -1249,6 +1249,7 @@ html[data-glass="1"] .lk-auto{background:rgba(255,255,255,.12);border:1px solid 
 .ti-l{animation:tiMorph .8s cubic-bezier(.2,.9,.25,1.15) both!important;animation-delay:calc(2.15s + var(--i)*.07s)!important}
 .ti-sub{opacity:0;letter-spacing:.12em;animation:tiMorph .8s ease 2.15s both!important}
 @media(prefers-reduced-motion:reduce){.ti-dots{display:none}.ti-l,.ti-sub{animation-delay:0s!important}}
+html[data-glass="1"] main,html[data-glass="1"] #app{background:transparent!important}
 </style>
 </head>
 <body>
@@ -2792,7 +2793,9 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     const fail = (e) => {
       const c = (e && e.code) || '';
       const ad = typeof me !== 'undefined' && me && me.admin;
-      if (c.includes('permission')) { if (ad) rulesHelp(); else toast('Chưa thực hiện được lúc này. Thử lại sau nhé.'); }
+      console.warn('[Twiny]', c, e && e.message);
+      if (c.startsWith('functions/')) toast(ad ? `Cloud Function báo lỗi (${c}): ${String((e && e.message) || '').slice(0, 90)}. Xem Firebase Console > Functions > Logs. Đây không phải lỗi Rules.` : 'Chưa thực hiện được lúc này. Thử lại sau nhé.');
+      else if (c.includes('permission')) { if (ad) rulesHelp(); else toast('Chưa thực hiện được lúc này. Thử lại sau nhé.'); }
       else toast(ad ? `Chưa thực hiện được (${c || 'lỗi mạng'}). Thử lại nhé.` : 'Chưa thực hiện được. Thử lại nhé.');
     };
 
@@ -4793,7 +4796,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     $('memeBtn').onclick = () => {
       const sv = MM.filter((m) => MS.has(m.id));
-      if (!sv.length) return toast('Chưa có meme đã lưu. Vào tab Kho meme để lưu nhé.');
+      if (!sv.length) { const t = $('toast'), b = mk('button', 'b sm', 'Mở Kho meme'); b.style.marginLeft = '8px'; b.onclick = () => { t.classList.remove('on'); go('me'); }; t.replaceChildren(mk('span', '', 'Bạn chưa lưu meme nào. '), b); t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 5000); return; }
       const g = mk('div', 'mgrid');
       sv.forEach((m) => {
         const b=mk('button','mpick'),i=m.kind==='video'?mk('video'):mk('img');
@@ -8228,7 +8231,7 @@ startFirebaseApp({
   introReplay: () => runTwinyIntro({ force: true }),
 }).catch((e) => {
   const net = $('netmsg');
-  if (net) net.textContent = 'Không kết nối được Firebase. Kiểm tra mạng hoặc tắt chặn quảng cáo rồi tải lại.';
+  if (net) net.textContent = 'Không kết nối được máy chủ. Kiểm tra mạng hoặc tắt chặn quảng cáo rồi tải lại.';
   console.warn(e);
 });
 
