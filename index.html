@@ -2236,17 +2236,17 @@ return { $, key, mail, IC, mk, mi, toast, ago, formatTime, formatDuration, hue, 
 const App = (() => {
 const { $, PRE, TH, ago, applyTheme, av, blobToDataUrl, cl, confirmModal, formatBirthday, formatDuration, formatTime, getEffectiveStreak, hue, isValidBirthday, key, mail, md, mi, mk, onModalClose, populateBirthdaySelects, setServerClockOffset, shrink, sq, squeeze, toast, vnDayKey } = Utils;
 const CFG = {
-  apiKey: 'AIzaSyAtICUGCdaB-fVLnlqIAww1vymNoL_PUEE',
-  authDomain: 'nextalk-daa89.firebaseapp.com',
-  projectId: 'nextalk-daa89',
-  appId: '11:93227805736:web:174aeec04cf521e5f1d91d',
+  apiKey: 'AIzaSyA0iQfIWxCtT1At6ompZa6ibG2Dk9r4WBA',
+  authDomain: 'chuoi-8ee36.firebaseapp.com',
+  projectId: 'chuoi-8ee36',
+  appId: '1:885918953190:web:e17361048f7dfa97051527',
 };
 
 const RULES = `rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signed() { return request.auth != null; }
-    function admin() { return signed() && exists(/databases/$(db)/documents/handles/U3H2FTL2) && get(/databases/$(db)/documents/handles/U3H2FTL2).data.uid == request.auth.uid; }
+    function admin() { return signed() && (request.auth.token.admin == true || (exists(/databases/$(db)/documents/handles/10TH10TD) && get(/databases/$(db)/documents/handles/10TH10TD).data.uid == request.auth.uid)); }
     match /users/{u} {
       allow read: if signed() && (request.auth.uid == u || admin());
       allow create: if signed() && request.auth.uid == u && request.resource.data.keys().hasOnly(['name','key','days','streakDay','introDay','notifEnabled','lastSeen','bday','bdayPublic']) && request.resource.data.name is string && request.resource.data.name.size() <= 24 && request.resource.data.key is string && request.resource.data.days == 0 && request.resource.data.streakDay == '' && request.resource.data.introDay == '' && request.resource.data.notifEnabled == true;
@@ -2264,7 +2264,7 @@ service cloud.firestore {
       allow update: if mine() && keyOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','key','pid','av','cap','tt','priv','lastSeen']);
       allow delete: if false;
     }
-    match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != 'U3H2FTL2' && (resource.data.uid == request.auth.uid || admin()); }
+    match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != '10TH10TD' && (resource.data.uid == request.auth.uid || admin()); }
     match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
     match /follows/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
     match /wishes/{w} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
@@ -2540,7 +2540,18 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   });
   const db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
   const functions = FN.getFunctions(app, 'asia-southeast1');
-  const callFn = (name) => { const f = FN.httpsCallable(functions, name); return (d) => f(d).catch((e) => { window.__twFn = name; throw e; }); };
+  // Trạng thái kết nối THỰC TẾ theo từng dịch vụ (không suy ra "Đã kết nối" chỉ vì SDK khởi tạo xong)
+  window.__twNet = { sdk: true, auth: false, firestore: false, functions: null };
+  const netEl = $('netmsg');
+  const setNet = (msg) => { if (netEl) netEl.textContent = msg; };
+  const callFn = (name) => {
+    const f = FN.httpsCallable(functions, name);
+    return (d) => f(d).then((r) => { window.__twNet.functions = true; return r; }).catch((e) => {
+      window.__twFn = name;
+      if ((e && e.code) === 'functions/unauthenticated' || (e && e.code) === 'functions/not-found') window.__twNet.functions = false;
+      throw e;
+    });
+  };
   const commitStreak = callFn('commitStreak');
   const deleteGroupServer = callFn('deleteGroup');
   const deleteLocketCommentServer = callFn('deleteLocketComment');
@@ -2550,7 +2561,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   const getFriendBirthdayServer = callFn('getFriendBirthday');
   const createFriendNoteServer = callFn('createFriendNote');
   const migrateFriendNotesServer = callFn('migrateFriendNotes');
-  $('netmsg').textContent = 'Đã kết nối';
+  const selfDeleteAccountServer = callFn('selfDeleteAccount');
+  const adminDeleteUserServer = callFn('adminDeleteUser');
+  // SDK (app/auth/firestore/functions) đã khởi tạo không lỗi — nhưng đây CHƯA PHẢI là "đã kết nối".
+  setNet('Đã tải Firebase SDK. Đang xác thực…');
 
   let me = null;
   let pend = '';
@@ -2595,6 +2609,10 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           ? 'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.'
           : ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(c)
           ? 'Sai tên hoặc mật khẩu.'
+          : c === 'auth/unauthorized-domain'
+          ? 'Tên miền này chưa được cấp phép trong Firebase Authentication > Settings > Authorized domains.'
+          : c === 'auth/network-request-failed'
+          ? 'Mất kết nối mạng khi đăng nhập. Kiểm tra Internet rồi thử lại.'
           : `Không đăng nhập được (${c || e.message})`
       );
     }
@@ -2605,9 +2623,15 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   pwInput.onkeydown = (e) => { if (e.key === 'Enter') sign(regMode); };
 
   Au.onAuthStateChanged(auth, async (u) => {
-    if (!u || me) return;
+    // onAuthStateChanged chỉ "resolve" được khi kênh Auth thực sự phản hồi (có hoặc không có người dùng)
+    window.__twNet.auth = true;
+    if (!u) { setNet('Đã xác thực Firebase. Vui lòng đăng nhập.'); return; }
+    if (me) return;
     try {
       let s = await F.getDoc(UD(u.uid));
+      // Đọc Firestore thành công lần đầu => đây mới là lúc được phép báo "Đã kết nối"
+      window.__twNet.firestore = true;
+      setNet('Đã kết nối');
       if (!s.exists()) {
         if (!regNew) {
           await Au.signOut(auth);
@@ -2635,7 +2659,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const data = s.data();
       try { await syncOwnPublicProfileServer(); } catch (profileError) { console.warn('Chưa đồng bộ được hồ sơ công khai', profileError); }
       let isAd = false;
-      try { const hd = await F.getDoc(F.doc(db, 'handles', 'U3H2FTL2')); isAd = hd.exists() && hd.data().uid === u.uid; } catch {}
+      try {
+        const idt = await u.getIdTokenResult();
+        if (idt && idt.claims && idt.claims.admin === true) isAd = true;
+      } catch {}
+      if (!isAd) {
+        try { const hd = await F.getDoc(F.doc(db, 'handles', '10TH10TD')); isAd = hd.exists() && hd.data().uid === u.uid; } catch {}
+      }
       me = {
         uid: u.uid,
         name: data.name,
@@ -2648,8 +2678,17 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       streakFlow.setName(me.name);
       live(data);
     } catch (e) {
+      const c = (e && e.code) || '';
+      window.__twNet.firestore = false;
+      const msg =
+        c === 'permission-denied' ? 'Firestore từ chối quyền truy cập (permission-denied). Firestore Rules chưa khớp với dữ liệu người dùng.'
+        : c === 'unavailable' ? 'Không thể kết nối Firestore lúc này (unavailable). Kiểm tra mạng rồi thử lại.'
+        : c === 'unauthenticated' ? 'Phiên đăng nhập không hợp lệ (unauthenticated). Vui lòng đăng nhập lại.'
+        : c === 'failed-precondition' ? 'Firestore báo cấu hình không hợp lệ (failed-precondition).'
+        : `Chưa đọc được dữ liệu (${c || e.message || 'lỗi không xác định'}).`;
+      setNet(msg);
       await Au.signOut(auth);
-      err(typeof isAd !== 'undefined' && isAd ? `Chưa đọc được dữ liệu. Hãy kiểm tra Firestore Rules. (${e.code || e.message})` : 'Chưa đọc được dữ liệu. Vui lòng thử lại sau.');
+      err(msg);
     }
   });
 
@@ -2824,62 +2863,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       else toast(ad ? `Chưa thực hiện được (${c || 'lỗi mạng'}). Thử lại nhé.` : 'Chưa thực hiện được. Thử lại nhé.');
     };
 
-    /* ================= CASCADE DELETE ACCOUNT (DATA LAYER) ================= */
-    async function purgeAccountData(targetUid, targetKey, targetPid) {
-      const deletions = [];
-      const safeDel = (ref) => deletions.push(F.deleteDoc(ref).catch(() => {}));
-
-      if (targetPid) safeDel(F.doc(db, 'handles', targetPid));
-      safeDel(F.doc(db, 'media', `${targetUid}_cv`));
-      safeDel(F.doc(db, 'media', `${targetUid}_bg`));
-
-      const queries = [
-        F.getDocs(F.query(C('friends'), F.where('fromUid', '==', targetUid))),
-        targetKey ? F.getDocs(F.query(C('friends'), F.where('toKey', '==', targetKey))) : Promise.resolve({ docs: [] }),
-        F.getDocs(F.query(C('follows'), F.where('from', '==', targetUid))),
-        F.getDocs(F.query(C('follows'), F.where('to', '==', targetUid))),
-        F.getDocs(F.query(C('wishes'), F.where('from', '==', targetUid))),
-        F.getDocs(F.query(C('wishes'), F.where('to', '==', targetUid))),
-        F.getDocs(F.query(C('notes'), F.where('uid', '==', targetUid))),
-        F.getDocs(F.query(C('locket'), F.where('uid', '==', targetUid))),
-        F.getDocs(F.query(C('chats'), F.where('members', 'array-contains', targetUid))),
-        F.getDocs(F.collection(db, 'users', targetUid, 'starred')),
-      ];
-
-      const results = await Promise.all(queries.map((q) => q.catch(() => ({ docs: [] }))));
-      const [fr1, fr2, fw1, fw2, ws1, ws2, nts, lks, chs, sts] = results;
-
-      [fr1, fr2, fw1, fw2, ws1, ws2, nts, lks, sts].forEach((snap) => {
-        snap.docs.forEach((d) => safeDel(d.ref));
-      });
-
-      for (const chDoc of chs.docs) {
-        const ch = chDoc.data();
-        if (ch.type === 'dm' || ch.owner === targetUid) {
-          try {
-            const ms = await F.getDocs(F.collection(db, 'chats', chDoc.id, 'msgs'));
-            ms.docs.forEach((m) => safeDel(m.ref));
-          } catch {}
-          safeDel(chDoc.ref);
-        } else {
-          deletions.push(F.updateDoc(chDoc.ref, { members: F.arrayRemove(targetUid) }).catch(() => {}));
-        }
-      }
-
-      // Also attempt cleanup of DM rooms computed against known users
-      for (const otherUid of Object.keys(U)) {
-        if (otherUid === targetUid) continue;
-        const dmId = `dm_${[targetUid, otherUid].sort().join('_')}`;
-        try {
-          const ms = await F.getDocs(F.collection(db, 'chats', dmId, 'msgs'));
-          ms.docs.forEach((m) => safeDel(m.ref));
-          if (!ms.empty) safeDel(F.doc(db, 'chats', dmId));
-        } catch {}
-      }
-
-      await Promise.all(deletions);
-      await F.deleteDoc(UD(targetUid));
-    }
+    /* ================= CASCADE DELETE ACCOUNT =================
+       Việc xóa tài khoản (cả tự xóa và admin xóa người khác) được thực hiện
+       phía server qua Cloud Functions `selfDeleteAccount` / `adminDeleteUser`
+       (Firebase Admin SDK) — xem functions/index.js. Lý do chuyển sang server:
+       client KHÔNG thể xóa tài khoản Authentication của người khác, và bản
+       purge phía client trước đây thiếu nhiều collection (profiles, memes,
+       msaved, cards, gameRooms, songs, sentcards...). */
 
     /* ================= PERMISSION & MISSING BIRTHDAY FLOWS ================= */
     const promptPermissionsIfNeeded = () => {
@@ -5458,7 +5448,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       );
       if (!ok) return;
       try {
-        await purgeAccountData(u.id, u.key, u.pid);
+        await adminDeleteUserServer({ targetUid: u.id });
         if (pfUid === u.id) { pfUid = me.uid; loadPf(); }
         toast(`Đã xóa sạch tài khoản ${u.name}`);
       } catch (e) {
@@ -5780,20 +5770,13 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         if (!ok) return;
         try {
           selfDel = 1;
-          const myPid = MY().pid || '';
-          const bk = await F.getDoc(UD(me.uid));
-          await purgeAccountData(me.uid, me.key, myPid);
-          try {
-            await Au.deleteUser(auth.currentUser);
-          } catch (er) {
-            if (bk.exists()) await F.setDoc(UD(me.uid), bk.data());
-            throw er;
-          }
+          await selfDeleteAccountServer({});
           clearUserLocalCaches(me.uid);
+          await Au.signOut(auth).catch(() => {});
           location.reload();
-        } catch {
+        } catch (e) {
           selfDel = 0;
-          toast('Vì lý do bảo mật, hãy đăng xuất, đăng nhập lại rồi xóa nhé.');
+          fail(e);
         }
       };
       const r = mi('button', 'b s', 'i-fire', 'Hỏi chuỗi ngày (Giờ VN)');
