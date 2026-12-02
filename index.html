@@ -1408,7 +1408,7 @@ html[data-glass="1"] main,html[data-glass="1"] #app{background:transparent!impor
       <button type="button" class="b auth-submit" id="li">Đăng nhập</button>
       <button type="button" class="b auth-submit" id="su" hidden>Tạo tài khoản</button>
     </div>
-    <small class="mut" id="netmsg">Đang kết nối…</small>
+    <small class="mut" id="netmsg">Đang khởi động…</small>
   </div>
 </section>
 
@@ -1630,7 +1630,7 @@ html[data-glass="1"] main,html[data-glass="1"] #app{background:transparent!impor
       <div class="card" id="st-ad" hidden style="margin-top:14px">
         <h2>Quản trị</h2>
         <p class="mut" style="margin-top:0">Admin có thể xóa tài khoản và dữ liệu liên quan khỏi toàn bộ hệ thống.</p>
-        <div id="st-al"></div><div class="row" style="margin:10px 0"><button id="profileMigration" class="b s" type="button">Đồng bộ hồ sơ công khai</button><button id="copyRulesBtn" class="b s" type="button">Sao chép Firestore Rules</button><small>Chạy sau khi cập nhật Functions, trước khi bật Rules giới hạn.</small></div><h3>Thông báo toàn hệ thống</h3><textarea id="announcementText" maxlength="500" placeholder="Nội dung thông báo"></textarea><button id="announcementSend" class="b" type="button">Gửi thông báo</button><div id="announcementList"></div>
+        <div id="st-al"></div><div class="row" style="margin:10px 0"></div><h3>Thông báo toàn hệ thống</h3><textarea id="announcementText" maxlength="500" placeholder="Nội dung thông báo"></textarea><button id="announcementSend" class="b" type="button">Gửi thông báo</button><div id="announcementList"></div>
       </div>
     </section>
 
@@ -2235,81 +2235,634 @@ return { $, key, mail, IC, mk, mi, toast, ago, formatTime, formatDuration, hue, 
 
 const App = (() => {
 const { $, PRE, TH, ago, applyTheme, av, blobToDataUrl, cl, confirmModal, formatBirthday, formatDuration, formatTime, getEffectiveStreak, hue, isValidBirthday, key, mail, md, mi, mk, onModalClose, populateBirthdaySelects, setServerClockOffset, shrink, sq, squeeze, toast, vnDayKey } = Utils;
-const CFG = {
-  apiKey: 'AIzaSyAtICUGCdaB-fVLnlqIAww1vymNoL_PUEE',
-  authDomain: 'nextalk-daa89.firebaseapp.com',
-  projectId: 'nextalk-daa89',
-  appId: '1:93227805736:web:174aeec04cf521e5f1d91d',
-};
+/* ================= LOCAL ENGINE (chạy hoàn toàn trên trình duyệt, chưa kết nối máy chủ) =================
+   Toàn bộ dữ liệu (tài khoản, tin nhắn, note, Locket, chuỗi...) được lưu trong IndexedDB của trình duyệt này.
+   Các tab cùng trình duyệt tự đồng bộ với nhau. Không có bất kỳ yêu cầu mạng nào tới máy chủ ngoài. */
+const LocalEngine = (() => {
+  const DB_NAME = 'twiny-local';
+  const STORE = 'docs';
+  const SESSION_KEY = 'twiny_uid';
+  const ADMIN_ID = '10TH10TD';
 
-const RULES = `rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    function signed() { return request.auth != null; }
-    function admin() { return signed() && (request.auth.token.admin == true || (exists(/databases/$(db)/documents/handles/10TH10TD) && get(/databases/$(db)/documents/handles/10TH10TD).data.uid == request.auth.uid)); }
-    match /users/{u} {
-      allow read: if signed() && (request.auth.uid == u || admin());
-      allow create: if signed() && request.auth.uid == u && request.resource.data.keys().hasOnly(['name','key','days','streakDay','introDay','notifEnabled','lastSeen','bday','bdayPublic']) && request.resource.data.name is string && request.resource.data.name.size() <= 24 && request.resource.data.key is string && request.resource.data.days == 0 && request.resource.data.streakDay == '' && request.resource.data.introDay == '' && request.resource.data.notifEnabled == true;
-      allow update: if signed() && request.auth.uid == u && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['days','streakDay','introDay','giftDay','litAt']);
-      allow delete: if signed() && (request.auth.uid == u || admin());
-      match /starred/{s} { allow read, write, delete: if signed() && (request.auth.uid == u || admin()); }
-      match /sentcards/{s} { allow read: if signed() && request.auth.uid == u; allow create, update: if false; allow delete: if signed() && request.auth.uid == u; }
-      match /privateData/{d} { allow read, write: if false; }
-    }
-    match /profiles/{u} {
-      function mine() { return signed() && request.auth.uid == u; }
-      function keyOk() { return !('key' in request.resource.data) || request.resource.data.key == get(/databases/$(db)/documents/users/$(u)).data.key; }
-      allow read: if signed();
-      allow create: if mine() && keyOk() && request.resource.data.keys().hasOnly(['name','key','pid','av','cap','tt','priv','lastSeen']);
-      allow update: if mine() && keyOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','key','pid','av','cap','tt','priv','lastSeen']);
-      allow delete: if false;
-    }
-    match /handles/{h} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && h != '10TH10TD' && (resource.data.uid == request.auth.uid || admin()); }
-    match /media/{m} { allow read: if signed(); allow create, update: if signed() && m.matches(request.auth.uid + '_.*'); allow delete: if signed() && (m.matches(request.auth.uid + '_.*') || admin()); }
-    match /follows/{f} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
-    match /wishes/{w} { allow read: if signed(); allow create: if signed() && request.resource.data.from == request.auth.uid; allow delete: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid || admin()); }
-    match /friends/{f} { function toMe() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && resource.data.toKey == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.key; } allow read: if signed() && (resource.data.fromUid == request.auth.uid || toMe()); allow create: if signed() && request.resource.data.fromUid == request.auth.uid && request.resource.data.status == 'pending' && request.resource.data.toKey is string && request.resource.data.toKey != request.resource.data.fromKey; allow update: if toMe() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'accepted'; allow delete: if signed() && (resource.data.fromUid == request.auth.uid || toMe()); }
-    match /chats/{c} {
-      allow get: if signed() && (!exists(/databases/$(db)/documents/chats/$(c)) || (resource.data.members is list && request.auth.uid in resource.data.members));
-      allow list: if signed() && resource.data.members is list && request.auth.uid in resource.data.members;
-      allow create: if signed() && request.resource.data.owner == request.auth.uid && request.resource.data.members is list && request.auth.uid in request.resource.data.members && ((request.resource.data.type == 'group' && request.resource.data.members.size() >= 2 && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30 && request.resource.data.name.matches('.*[^ ].*')) || (request.resource.data.type == 'dm' && request.resource.data.members.size() == 2));
-      allow update: if signed() && (admin() || (resource.data.members is list && request.auth.uid in resource.data.members && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned'])) || (resource.data.type == 'group' && resource.data.owner == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) && request.resource.data.members is list && request.auth.uid in request.resource.data.members) || (resource.data.type == 'group' && resource.data.owner != request.auth.uid && resource.data.members is list && request.auth.uid in resource.data.members && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) && request.resource.data.members is list && request.resource.data.members.size() == resource.data.members.size() - 1 && request.resource.data.members.hasAll(resource.data.members.removeAll([request.auth.uid])) && !(request.auth.uid in request.resource.data.members)));
-      allow delete: if signed() && resource.data.type == 'dm' && resource.data.members is list && request.auth.uid in resource.data.members;
-      match /msgs/{m} {
-        function chatExists() { return exists(/databases/$(db)/documents/chats/$(c)); }
-        function chatMember() { return chatExists() && request.auth.uid in get(/databases/$(db)/documents/chats/$(c)).data.members; }
-        allow read: if signed() && chatMember();
-        allow create: if signed() && chatMember() && !get(/databases/$(db)/documents/chats/$(c)).data.deleting && request.resource.data.uid == request.auth.uid;
-        allow update: if signed() && chatMember() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['del','text','img','vid','tt','voice','dur']) && request.resource.data.del == true && request.resource.data.text == '' && request.resource.data.img == '' && request.resource.data.vid == '' && request.resource.data.tt == '' && request.resource.data.voice == '' && request.resource.data.dur == 0 && (resource.data.uid == request.auth.uid || admin() || (get(/databases/$(db)/documents/chats/$(c)).data.type == 'group' && get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid));
-        allow delete: if signed() && (admin() || (chatMember() && (resource.data.uid == request.auth.uid || (get(/databases/$(db)/documents/chats/$(c)).data.type == 'group' && get(/databases/$(db)/documents/chats/$(c)).data.owner == request.auth.uid))));
-      }
-    }
-    match /notes/{n} { allow read: if signed() && (resource.data.uid == request.auth.uid || admin() || (resource.data.audience is list && request.auth.uid in resource.data.audience)); allow create: if false; allow update: if signed() && ((resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && resource.data.audience is list && request.resource.data.audience is list && request.resource.data.audience.size() <= resource.data.audience.size() && resource.data.audience.hasAll(request.resource.data.audience)) || (resource.data.audience is list && request.auth.uid in resource.data.audience && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && request.resource.data.audience is list && resource.data.audience.size() == request.resource.data.audience.size() + 1 && resource.data.audience.hasAll(request.resource.data.audience) && !(request.auth.uid in request.resource.data.audience))); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
-    match /locket/{l} {
-    function canInteract() { return signed() && (resource.data.uid == request.auth.uid || admin() || (resource.data.audience is list && request.auth.uid in resource.data.audience)); }
-    function removeSelfFromAudience() { return resource.data.audience is list && request.resource.data.audience is list && request.auth.uid in resource.data.audience && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && resource.data.audience.size() == request.resource.data.audience.size() + 1 && resource.data.audience.hasAll(request.resource.data.audience) && !(request.auth.uid in request.resource.data.audience); }
-    function validReactionChange() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx']) && request.resource.data.rx is map && resource.data.rx is map && request.resource.data.rx.diff(resource.data.rx).affectedKeys().hasOnly([request.auth.uid]) && (!(request.auth.uid in request.resource.data.rx) || request.resource.data.rx[request.auth.uid] in ['i-heart','i-laugh','i-fire','i-star','i-thumb']); }
-    function validCommentAppend() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cm']) && resource.data.cm is list && request.resource.data.cm is list && resource.data.cm.size() < 60 && request.resource.data.cm.size() == resource.data.cm.size() + 1 && request.resource.data.cm.hasAll(resource.data.cm) && request.resource.data.cm[resource.data.cm.size()].keys().hasOnly(['id','uid','name','text','t']) && request.resource.data.cm[resource.data.cm.size()].uid == request.auth.uid && request.resource.data.cm[resource.data.cm.size()].id is string && request.resource.data.cm[resource.data.cm.size()].id.size() > 0 && request.resource.data.cm[resource.data.cm.size()].id.size() <= 96 && request.resource.data.cm[resource.data.cm.size()].name is string && request.resource.data.cm[resource.data.cm.size()].name.size() <= 24 && request.resource.data.cm[resource.data.cm.size()].text is string && request.resource.data.cm[resource.data.cm.size()].text.size() > 0 && request.resource.data.cm[resource.data.cm.size()].text.size() <= 200 && request.resource.data.cm[resource.data.cm.size()].t is int; }
-    allow read: if signed() && (resource.data.uid == request.auth.uid || admin() || (resource.data.audience is list && request.auth.uid in resource.data.audience));
-    allow create: if signed() && request.resource.data.uid == request.auth.uid;
-    allow update: if signed() && ((resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['audience']) && request.resource.data.audience is list) || removeSelfFromAudience() || (canInteract() && (validReactionChange() || validCommentAppend())));
-    allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
-    }
-    match /songs/{s} { allow read: if signed(); allow write: if admin(); }
-    match /cards/{c} {
-      allow read: if signed() && resource.data.to == request.auth.uid;
-      allow create: if false;
-      allow update: if signed() && resource.data.to == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']);
-      allow delete: if signed() && (resource.data.to == request.auth.uid || admin());
-    }
-    match /gameRooms/{g} { allow read: if signed() && request.auth.uid in resource.data.players; allow create: if signed() && request.resource.data.host == request.auth.uid && request.auth.uid in request.resource.data.players; allow update: if signed() && request.auth.uid in resource.data.players && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cells','turn','status','updatedAt','picks']); allow delete: if signed() && request.auth.uid in resource.data.players; }
-    match /announcements/{a} { allow read: if signed(); allow create: if admin() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 500; allow update, delete: if admin(); }
-    match /homework/{h} { function oldReplies() { return resource.data.replies is list ? resource.data.replies : []; } allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() <= 1000; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == oldReplies().size() + 1 && request.resource.data.replies.size() <= 60 && request.resource.data.replies.hasAll(oldReplies()) && request.resource.data.replies[oldReplies().size()].keys().hasOnly(['id','uid','name','text']) && request.resource.data.replies[oldReplies().size()].uid == request.auth.uid && request.resource.data.replies[oldReplies().size()].name is string && request.resource.data.replies[oldReplies().size()].name.size() <= 60 && request.resource.data.replies[oldReplies().size()].text is string && request.resource.data.replies[oldReplies().size()].text.size() <= 500; allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies']) && request.resource.data.replies is list && request.resource.data.replies.size() == oldReplies().size() - 1 && oldReplies().hasAll(request.resource.data.replies) && (admin() || resource.data.uid == request.auth.uid || oldReplies().removeAll(request.resource.data.replies)[0].uid == request.auth.uid); allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
-    match /memes/{m} { allow read: if signed(); allow create: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.data is string && request.resource.data.data.size() < 650000; allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()); }
-    match /msaved/{s} { allow read: if signed() && resource.data.uid == request.auth.uid; allow create: if signed() && request.resource.data.uid == request.auth.uid; allow delete: if signed() && resource.data.uid == request.auth.uid; }
+  /* ---------- kiểu dữ liệu ---------- */
+  class TS {
+    constructor(ms) { this.ms = ms; }
+    toMillis() { return this.ms; }
+    toDate() { return new Date(this.ms); }
+    get seconds() { return Math.floor(this.ms / 1000); }
+    toJSON() { return { __ts: this.ms }; }
   }
-}
-`;
+  const SV = { op: 'server-time' };
+  const DEL = { op: 'delete-field' };
+  class ArrOp { constructor(kind, items) { this.kind = kind; this.items = items; } }
+
+  let lastTs = 0;
+  const nowTs = () => { lastTs = Math.max(Date.now(), lastTs + 1); return new TS(lastTs); };
+
+  const clone = (x) => {
+    if (x === null || typeof x !== 'object') return x;
+    if (x instanceof TS) return x;
+    if (Array.isArray(x)) return x.map(clone);
+    const o = {};
+    for (const k in x) if (x[k] !== undefined) o[k] = clone(x[k]);
+    return o;
+  };
+  const plain = (x) => {
+    if (x === null || typeof x !== 'object') return x;
+    if (x instanceof TS) return { __ts: x.ms };
+    if (Array.isArray(x)) return x.map(plain);
+    const o = {};
+    for (const k in x) o[k] = plain(x[k]);
+    return o;
+  };
+  const revive = (x) => {
+    if (x === null || typeof x !== 'object') return x;
+    if (Array.isArray(x)) return x.map(revive);
+    const ks = Object.keys(x);
+    if (ks.length === 1 && ks[0] === '__ts' && typeof x.__ts === 'number') return new TS(x.__ts);
+    const o = {};
+    for (const k of ks) o[k] = revive(x[k]);
+    return o;
+  };
+  const same = (a, b) => JSON.stringify(plain(a)) === JSON.stringify(plain(b));
+  const mkErr = (code, message) => { const e = new Error(message || code); e.code = code; return e; };
+
+  const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  const setPath = (obj, path, val) => {
+    const ks = path.split('.');
+    let o = obj;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (!o[ks[i]] || typeof o[ks[i]] !== 'object' || Array.isArray(o[ks[i]])) o[ks[i]] = {};
+      o = o[ks[i]];
+    }
+    const k = ks[ks.length - 1];
+    if (val === DEL) delete o[k]; else o[k] = val;
+  };
+
+  const resolveVal = (v, old) => {
+    if (v === SV) return nowTs();
+    if (v === DEL) return DEL;
+    if (v instanceof ArrOp) {
+      const a = Array.isArray(old) ? old.slice() : [];
+      if (v.kind === 'union') {
+        v.items.forEach((e) => { if (!a.some((z) => same(z, e))) a.push(clone(e)); });
+        return a;
+      }
+      return a.filter((z) => !v.items.some((e) => same(z, e)));
+    }
+    if (v === null || typeof v !== 'object' || v instanceof TS) return v;
+    if (Array.isArray(v)) return v.map((x) => resolveVal(x, undefined));
+    const o = {};
+    for (const k in v) {
+      if (v[k] === undefined) continue;
+      const r = resolveVal(v[k], old && typeof old === 'object' ? old[k] : undefined);
+      if (r !== DEL) o[k] = r;
+    }
+    return o;
+  };
+  const deepMerge = (base, add) => {
+    const o = clone(base || {});
+    for (const k in add) {
+      const v = add[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof TS) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) && !(o[k] instanceof TS)) o[k] = deepMerge(o[k], v);
+      else o[k] = v;
+    }
+    return o;
+  };
+
+  /* ---------- kho dữ liệu trong bộ nhớ ---------- */
+  const docs = new Map();          // path -> { d, v, s }
+  const colIndex = new Map();      // collectionPath -> Set(id)
+  let seq = 0;
+  const splitPath = (p) => { const i = p.lastIndexOf('/'); return [p.slice(0, i), p.slice(i + 1)]; };
+  const idxAdd = (p) => { const [c, id] = splitPath(p); if (!colIndex.has(c)) colIndex.set(c, new Set()); colIndex.get(c).add(id); };
+  const idxDel = (p) => { const [c, id] = splitPath(p); const s = colIndex.get(c); if (s) { s.delete(id); if (!s.size) colIndex.delete(c); } };
+
+  /* ---------- lưu trữ bền vững + đồng bộ giữa các tab ---------- */
+  let idb = null;
+  let chan = null;
+  const writeQ = new Map();
+  let writeT = 0;
+  const flush = () => {
+    clearTimeout(writeT);
+    if (!idb || !writeQ.size) return;
+    const batch = [...writeQ];
+    writeQ.clear();
+    try {
+      const tx = idb.transaction(STORE, 'readwrite');
+      const st = tx.objectStore(STORE);
+      batch.forEach(([p, v]) => { if (v === null) st.delete(p); else st.put(v, p); });
+      tx.onerror = () => console.warn('[Twiny] Không lưu được dữ liệu vào trình duyệt.');
+    } catch (e) { console.warn('[Twiny] Không lưu được dữ liệu vào trình duyệt.', e); }
+  };
+  const persist = (path, data) => {
+    if (!idb) return;
+    writeQ.set(path, data === null ? null : plain(data));
+    clearTimeout(writeT);
+    writeT = setTimeout(flush, 120);
+  };
+  const broadcast = (path, data) => {
+    if (!chan) return;
+    try { chan.postMessage({ path, data: data === null ? null : plain(data) }); } catch {}
+  };
+
+  /* ---------- thông báo cho người nghe ---------- */
+  const listeners = new Set();
+  const dirty = new Map();   // path -> true nếu do tab này ghi
+  let flushing = false;
+  const scheduleNotify = () => {
+    if (flushing) return;
+    flushing = true;
+    Promise.resolve().then(() => {
+      flushing = false;
+      const d = new Map(dirty);
+      dirty.clear();
+      const cols = new Set();
+      d.forEach((_, p) => cols.add(splitPath(p)[0]));
+      [...listeners].forEach((l) => { if (listeners.has(l)) l.run(d, cols); });
+    });
+  };
+  const commit = (path, data, local = true) => {
+    const prev = docs.get(path);
+    if (data === null) {
+      if (!prev) return;
+      docs.delete(path);
+      idxDel(path);
+    } else {
+      docs.set(path, { d: data, v: prev ? prev.v + 1 : 1, s: prev ? prev.s : ++seq });
+      if (!prev) idxAdd(path);
+    }
+    if (local) { persist(path, data); broadcast(path, data); afterWrite(path); }
+    dirty.set(path, local);
+    scheduleNotify();
+  };
+
+  /* ---------- tham chiếu & truy vấn ---------- */
+  const joinPath = (segs) => segs.map(String).join('/').replace(/\/+/g, '/');
+  const docRef = (path) => ({ type: 'doc', path, id: splitPath(path)[1], parent: splitPath(path)[0] });
+  const colRef = (path) => ({ type: 'col', path, id: path.split('/').pop() });
+  const doc = (_db, ...segs) => docRef(joinPath(segs));
+  const collection = (_db, ...segs) => colRef(joinPath(segs));
+  const where = (field, op, value) => ({ k: 'where', field, op, value });
+  const orderBy = (field, dir = 'asc') => ({ k: 'order', field, dir });
+  const limit = (n) => ({ k: 'limit', n });
+  const startAfter = (cursor) => ({ k: 'after', cursor });
+  const query = (col, ...cons) => ({ type: 'query', col: col.path, cons });
+
+  const cmpVal = (a, b) => {
+    if (a instanceof TS) a = a.ms;
+    if (b instanceof TS) b = b.ms;
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+  const matches = (data, c) => {
+    const v = getPath(data, c.field);
+    switch (c.op) {
+      case '==': return v instanceof TS || c.value instanceof TS ? v !== undefined && cmpVal(v, c.value) === 0 : same(v, c.value);
+      case '!=': return v !== undefined && !same(v, c.value);
+      case '<': return v !== undefined && cmpVal(v, c.value) < 0;
+      case '<=': return v !== undefined && cmpVal(v, c.value) <= 0;
+      case '>': return v !== undefined && cmpVal(v, c.value) > 0;
+      case '>=': return v !== undefined && cmpVal(v, c.value) >= 0;
+      case 'in': return Array.isArray(c.value) && c.value.some((x) => same(v, x));
+      case 'array-contains': return Array.isArray(v) && v.some((x) => same(x, c.value));
+      case 'array-contains-any': return Array.isArray(v) && Array.isArray(c.value) && v.some((x) => c.value.some((y) => same(x, y)));
+      default: return false;
+    }
+  };
+
+  const evalQuery = (q) => {
+    const ids = colIndex.get(q.col);
+    let list = [];
+    if (ids) ids.forEach((id) => { const p = `${q.col}/${id}`; const e = docs.get(p); if (e) list.push({ id, path: p, e }); });
+    const wh = q.cons.filter((c) => c.k === 'where');
+    const ob = q.cons.filter((c) => c.k === 'order');
+    list = list.filter((x) => wh.every((c) => matches(x.e.d, c)));
+    if (ob.length) {
+      list = list.filter((x) => ob.every((o) => getPath(x.e.d, o.field) !== undefined));
+      list.sort((a, b) => {
+        for (const o of ob) {
+          const r = cmpVal(getPath(a.e.d, o.field), getPath(b.e.d, o.field));
+          if (r) return o.dir === 'desc' ? -r : r;
+        }
+        const r = a.e.s - b.e.s;
+        return ob[0].dir === 'desc' ? -r : r;
+      });
+    } else if (q.cons.some((c) => c.k === 'limit')) {
+      list.sort((a, b) => b.e.s - a.e.s);
+    } else {
+      list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    }
+    const af = q.cons.find((c) => c.k === 'after');
+    if (af && af.cursor) {
+      const i = list.findIndex((x) => x.id === af.cursor.id);
+      if (i >= 0) list = list.slice(i + 1);
+    }
+    const lm = q.cons.find((c) => c.k === 'limit');
+    if (lm) list = list.slice(0, lm.n);
+    return list;
+  };
+
+  const mkDocSnap = (path, e, pending) => ({
+    id: splitPath(path)[1],
+    ref: docRef(path),
+    exists: () => !!e,
+    data: () => (e ? clone(e.d) : undefined),
+    metadata: { fromCache: false, hasPendingWrites: !!pending },
+  });
+  const mkQuerySnap = (list, changes, localPaths) => {
+    const ds = list.map((x) => mkDocSnap(x.path, x.e, localPaths && localPaths.get(x.path)));
+    return {
+      docs: ds,
+      size: ds.length,
+      empty: !ds.length,
+      forEach: (fn) => ds.forEach(fn),
+      docChanges: () => (changes || []).map((c) => ({
+        type: c.type,
+        doc: mkDocSnap(c.path, c.e, localPaths && localPaths.get(c.path)),
+        oldIndex: -1,
+        newIndex: -1,
+      })),
+    };
+  };
+
+  const getDoc = async (ref) => mkDocSnap(ref.path, docs.get(ref.path), false);
+  const getDocs = async (target) => {
+    const q = target.type === 'query' ? target : { col: target.path, cons: [] };
+    const list = evalQuery(q);
+    return mkQuerySnap(list, list.map((x) => ({ type: 'added', path: x.path, e: x.e })), null);
+  };
+
+  const onSnapshot = (target, next, err) => {
+    let first = true;
+    let sig = '';
+    let prevMap = new Map();
+    const l = {};
+    if (target.type === 'doc') {
+      l.run = (d) => {
+        const e = docs.get(target.path);
+        if (!first && !d.has(target.path)) return;
+        const s = e ? `1:${e.v}` : '0';
+        if (!first && s === sig) return;
+        first = false;
+        sig = s;
+        try { next(mkDocSnap(target.path, e, false)); } catch (ex) { console.warn(ex); }
+      };
+    } else {
+      const q = target.type === 'query' ? target : { col: target.path, cons: [] };
+      l.run = (d, cols) => {
+        if (!first && !cols.has(q.col)) return;
+        const list = evalQuery(q);
+        const nowMap = new Map(list.map((x) => [x.path, x.e.v]));
+        const changes = [];
+        list.forEach((x) => {
+          if (!prevMap.has(x.path)) changes.push({ type: 'added', path: x.path, e: x.e });
+          else if (prevMap.get(x.path) !== x.e.v) changes.push({ type: 'modified', path: x.path, e: x.e });
+        });
+        prevMap.forEach((_, p) => { if (!nowMap.has(p)) changes.push({ type: 'removed', path: p, e: null }); });
+        const order = list.map((x) => x.path).join('|');
+        if (!first && !changes.length && order === sig) return;
+        first = false;
+        sig = order;
+        prevMap = nowMap;
+        try { next(mkQuerySnap(list, changes, d)); } catch (ex) { console.warn(ex); }
+      };
+    }
+    listeners.add(l);
+    Promise.resolve().then(() => { if (listeners.has(l)) l.run(new Map(), new Set()); });
+    return () => listeners.delete(l);
+  };
+
+  /* ---------- ghi dữ liệu ---------- */
+  const genId = () => {
+    const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let s = '';
+    for (let i = 0; i < 20; i++) s += a[(Math.random() * a.length) | 0];
+    return s;
+  };
+  const writeSet = (path, data, opts) => {
+    const prev = docs.get(path);
+    const resolved = resolveVal(data, undefined);
+    if (opts && opts.merge && prev) commit(path, deepMerge(prev.d, resolved));
+    else commit(path, resolved);
+  };
+  const writeUpdate = (path, data) => {
+    const prev = docs.get(path);
+    if (!prev) throw mkErr('not-found', 'Không tìm thấy dữ liệu để cập nhật.');
+    const next = clone(prev.d);
+    for (const k in data) {
+      if (data[k] === undefined) continue;
+      const r = resolveVal(data[k], getPath(next, k));
+      setPath(next, k, r);
+    }
+    commit(path, next);
+  };
+  const setDoc = async (ref, data, opts) => { writeSet(ref.path, data, opts); };
+  const updateDoc = async (ref, data) => { writeUpdate(ref.path, data); };
+  const addDoc = async (col, data) => { const id = genId(); writeSet(`${col.path}/${id}`, data); return docRef(`${col.path}/${id}`); };
+  const deleteDoc = async (ref) => { commit(ref.path, null); };
+  const runTransaction = async (_db, fn) => {
+    const ops = [];
+    const tr = {
+      get: async (ref) => getDoc(ref),
+      set: (ref, data, opts) => { ops.push(() => writeSet(ref.path, data, opts)); return tr; },
+      update: (ref, data) => { ops.push(() => writeUpdate(ref.path, data)); return tr; },
+      delete: (ref) => { ops.push(() => commit(ref.path, null)); return tr; },
+    };
+    const r = await fn(tr);
+    ops.forEach((o) => o());
+    return r;
+  };
+
+  /* ---------- nhận thay đổi từ tab khác ---------- */
+  const applyRemote = (path, data) => {
+    commit(path, data === null ? null : revive(data), false);
+    afterRemote(path);
+  };
+
+  /* ---------- hồ sơ công khai tự đồng bộ từ hồ sơ riêng ---------- */
+  const PUB_KEYS = ['name', 'key', 'days', 'streakDay', 'introDay', 'giftDay', 'notifEnabled', 'tt', 'pid', 'av', 'cap', 'priv', 'theme', 'litAt', 'lastSeen'];
+  let mirroring = false;
+  const mirrorProfile = (uid) => {
+    const u = docs.get(`users/${uid}`);
+    if (!u) return;
+    const pub = {};
+    PUB_KEYS.forEach((k) => { if (u.d[k] !== undefined) pub[k] = clone(u.d[k]); });
+    if (u.d.bdayPublic && u.d.bday) { pub.bday = clone(u.d.bday); pub.bdayPublic = true; }
+    const old = docs.get(`profiles/${uid}`);
+    if (old) {
+      const keep = deepMerge(old.d, {});
+      const a = { ...keep }, b = { ...pub };
+      const la = a.lastSeen && a.lastSeen.ms, lb = b.lastSeen && b.lastSeen.ms;
+      delete a.lastSeen; delete b.lastSeen;
+      const stale = !la || !lb || lb - la > 40000;
+      const noBday = !pub.bday;
+      if (noBday) { delete a.bday; delete a.bdayPublic; }
+      if (same(a, b) && !stale) return;
+      const merged = { ...clone(old.d), ...pub };
+      if (noBday) { delete merged.bday; delete merged.bdayPublic; }
+      commit(`profiles/${uid}`, merged, false);
+      persist(`profiles/${uid}`, merged);
+      broadcast(`profiles/${uid}`, merged);
+      return;
+    }
+    commit(`profiles/${uid}`, pub, false);
+    persist(`profiles/${uid}`, pub);
+    broadcast(`profiles/${uid}`, pub);
+  };
+  const afterWrite = (path) => {
+    if (mirroring) return;
+    const m = /^users\/([^/]+)$/.exec(path);
+    if (!m) return;
+    mirroring = true;
+    try { mirrorProfile(m[1]); } finally { mirroring = false; }
+  };
+  const afterRemote = () => {};
+
+  /* ---------- đăng nhập cục bộ ---------- */
+  const hashPw = async (s) => {
+    const raw = `twiny|${s}`;
+    try {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    } catch {
+      let h = 5381;
+      for (const c of raw) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+      return `x${h}`;
+    }
+  };
+  const authPath = (email) => `__auth/${encodeURIComponent(String(email).toLowerCase())}`;
+  const getSession = () => { try { return sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY) || ''; } catch { return ''; } };
+  const setSession = (uid) => {
+    try {
+      if (uid) { sessionStorage.setItem(SESSION_KEY, uid); localStorage.setItem(SESSION_KEY, uid); }
+      else { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); }
+    } catch {}
+  };
+  let curUser = null;
+  const authCbs = new Set();
+  const emitAuth = () => { [...authCbs].forEach((cb) => Promise.resolve().then(() => cb(curUser))); };
+  const findAuthByUid = (uid) => {
+    for (const [p, e] of docs) if (p.startsWith('__auth/') && e.d.uid === uid) return [p, e];
+    return null;
+  };
+  const auth = { get currentUser() { return curUser; } };
+  const Au = {
+    onAuthStateChanged: (_a, cb) => {
+      authCbs.add(cb);
+      Promise.resolve().then(() => { if (authCbs.has(cb)) cb(curUser); });
+      return () => authCbs.delete(cb);
+    },
+    createUserWithEmailAndPassword: async (_a, email, pw) => {
+      const p = authPath(email);
+      if (docs.has(p)) throw mkErr('auth/email-already-in-use');
+      const uid = genId();
+      commit(p, { uid, email, pw: await hashPw(pw) });
+      curUser = { uid, email };
+      setSession(uid);
+      emitAuth();
+      return { user: curUser };
+    },
+    signInWithEmailAndPassword: async (_a, email, pw) => {
+      const e = docs.get(authPath(email));
+      if (!e || e.d.pw !== (await hashPw(pw))) throw mkErr('auth/invalid-credential');
+      curUser = { uid: e.d.uid, email };
+      setSession(e.d.uid);
+      emitAuth();
+      return { user: curUser };
+    },
+    signOut: async () => { curUser = null; setSession(''); emitAuth(); },
+    deleteUser: async (u) => {
+      const r = findAuthByUid(u && u.uid);
+      if (r) commit(r[0], null);
+      curUser = null;
+      setSession('');
+      emitAuth();
+    },
+  };
+
+  /* ---------- các thao tác nghiệp vụ chạy cục bộ ---------- */
+  const listCol = (col) => [...(colIndex.get(col) || [])].map((id) => ({ id, path: `${col}/${id}`, d: docs.get(`${col}/${id}`).d }));
+  const isAdminUid = (uid) => { const h = docs.get(`handles/${ADMIN_ID}`); return !!h && h.d.uid === uid; };
+  const userByKey = (k) => listCol('users').find((u) => u.d.key === k);
+  const friendUids = (uid) => {
+    const me = docs.get(`users/${uid}`);
+    const out = new Set();
+    listCol('friends').forEach(({ d }) => {
+      if (d.status !== 'accepted') return;
+      if (d.fromUid === uid) { const o = userByKey(d.toKey); if (o) out.add(o.id); }
+      else if (me && d.toKey === me.d.key) out.add(d.fromUid);
+    });
+    return [...out];
+  };
+  const mustUser = (uid) => { const u = docs.get(`users/${uid}`); if (!u) throw mkErr('not-found', 'Không tìm thấy tài khoản.'); return u.d; };
+  const delChatTree = (chatId) => {
+    listCol(`chats/${chatId}/msgs`).forEach((m) => commit(m.path, null));
+    commit(`chats/${chatId}`, null);
+  };
+  const purgeUser = (uid) => {
+    const u = docs.get(`users/${uid}`);
+    const ukey = u && u.d.key;
+    ['starred', 'sentcards'].forEach((s) => listCol(`users/${uid}/${s}`).forEach((x) => commit(x.path, null)));
+    commit(`users/${uid}`, null);
+    commit(`profiles/${uid}`, null);
+    listCol('handles').forEach((h) => { if (h.d.uid === uid) commit(h.path, null); });
+    listCol('media').forEach((m) => { if (m.id.startsWith(`${uid}_`)) commit(m.path, null); });
+    listCol('follows').forEach((f) => { if (f.d.from === uid || f.d.to === uid) commit(f.path, null); });
+    listCol('wishes').forEach((w) => { if (w.d.from === uid || w.d.to === uid) commit(w.path, null); });
+    listCol('friends').forEach((f) => { if (f.d.fromUid === uid || (ukey && (f.d.toKey === ukey || f.d.fromKey === ukey))) commit(f.path, null); });
+    listCol('chats').forEach((c) => {
+      if (!Array.isArray(c.d.members) || !c.d.members.includes(uid)) return;
+      if (c.d.type === 'dm' || c.d.owner === uid) delChatTree(c.id);
+      else commit(c.path, { ...clone(c.d), members: c.d.members.filter((m) => m !== uid) });
+    });
+    listCol('notes').forEach((n) => {
+      if (n.d.uid === uid) commit(n.path, null);
+      else if (Array.isArray(n.d.audience) && n.d.audience.includes(uid)) commit(n.path, { ...clone(n.d), audience: n.d.audience.filter((a) => a !== uid) });
+    });
+    listCol('locket').forEach((l) => {
+      if (l.d.uid === uid) { commit(l.path, null); return; }
+      const next = clone(l.d);
+      let ch = false;
+      if (Array.isArray(next.audience) && next.audience.includes(uid)) { next.audience = next.audience.filter((a) => a !== uid); ch = true; }
+      if (next.rx && next.rx[uid] !== undefined) { delete next.rx[uid]; ch = true; }
+      if (Array.isArray(next.cm) && next.cm.some((c) => c && c.uid === uid)) { next.cm = next.cm.filter((c) => !c || c.uid !== uid); ch = true; }
+      if (ch) commit(l.path, next);
+    });
+    listCol('cards').forEach((c) => { if (c.d.to === uid) commit(c.path, null); });
+    listCol('memes').forEach((m) => { if (m.d.uid === uid) commit(m.path, null); });
+    listCol('msaved').forEach((m) => { if (m.d.uid === uid) commit(m.path, null); });
+    listCol('gameRooms').forEach((g) => { if (Array.isArray(g.d.players) && g.d.players.includes(uid)) commit(g.path, null); });
+    const a = findAuthByUid(uid);
+    if (a) commit(a[0], null);
+  };
+
+  const HANDLERS = {
+    commitStreak: ({ type, days }, uid) => {
+      const u = mustUser(uid);
+      const t = vnDayKey();
+      if (type === 'open') {
+        if (u.giftDay === t) throw mkErr('failed-precondition', 'Hôm nay bạn đã mở hộp quà rồi.');
+        writeUpdate(`users/${uid}`, { giftDay: t });
+        return { today: t };
+      }
+      const n = Math.max(0, Math.min(9999, parseInt(days, 10) || 0));
+      if (type === 'lit') writeUpdate(`users/${uid}`, { days: n, streakDay: t, introDay: t, litAt: SV });
+      else if (type === 'intro') writeUpdate(`users/${uid}`, { days: n, streakDay: t, introDay: t });
+      else throw mkErr('invalid-argument', 'Loại chuỗi không hợp lệ.');
+      return { today: t, days: n };
+    },
+    deleteGroup: ({ chatId }, uid) => {
+      const c = docs.get(`chats/${chatId}`);
+      if (!c) return { ok: true };
+      if (c.d.type !== 'group') throw mkErr('failed-precondition', 'Đây không phải nhóm.');
+      if (c.d.owner !== uid && !isAdminUid(uid)) throw mkErr('permission-denied', 'Chỉ chủ nhóm mới xóa được nhóm.');
+      delChatTree(chatId);
+      return { ok: true };
+    },
+    deleteLocketComment: ({ postId, commentId }, uid) => {
+      const p = docs.get(`locket/${postId}`);
+      if (!p) throw mkErr('not-found', 'Locket này đã bị xóa.');
+      const cm = Array.isArray(p.d.cm) ? p.d.cm : [];
+      const c = cm.find((x) => x && x.id === commentId);
+      if (!c) return { ok: true };
+      if (c.uid !== uid && p.d.uid !== uid && !isAdminUid(uid)) throw mkErr('permission-denied', 'Bạn không có quyền xóa bình luận này.');
+      commit(`locket/${postId}`, { ...clone(p.d), cm: cm.filter((x) => x !== c && !(x && x.id === commentId)) });
+      return { ok: true };
+    },
+    sendAnonymousCard: ({ to, msg, theme, stk }, uid) => {
+      mustUser(uid);
+      if (!docs.has(`users/${to}`)) throw mkErr('not-found', 'Không tìm thấy người nhận.');
+      const text = String(msg || '').trim().slice(0, 280);
+      if (!text) throw mkErr('invalid-argument', 'Thiệp chưa có lời nhắn.');
+      const id = genId();
+      writeSet(`cards/${id}`, { to, msg: text, theme: theme === undefined ? null : theme, stk: stk === undefined ? null : stk, seen: false, t: SV });
+      writeSet(`users/${uid}/sentcards/${id}`, { t: SV });
+      return { ok: true };
+    },
+    syncOwnPublicProfile: (_d, uid) => { mirroring = true; try { mirrorProfile(uid); } finally { mirroring = false; } return { ok: true }; },
+    getFriendBirthday: ({ targetUid }, uid) => {
+      const t = docs.get(`users/${targetUid}`);
+      if (!t || !friendUids(uid).includes(targetUid)) return { birthday: null };
+      return { birthday: t.d.bday || null };
+    },
+    createFriendNote: ({ text, style, durationMs }, uid) => {
+      const u = mustUser(uid);
+      const tx = String(text || '').trim().slice(0, 200);
+      if (!tx) throw mkErr('invalid-argument', 'Note đang trống.');
+      const dur = Math.max(36e5, Math.min(7 * 864e5, Number(durationMs) || 864e5));
+      writeSet(`notes/${genId()}`, { uid, name: u.name, text: tx, style: parseInt(style, 10) || 0, exp: Date.now() + dur, audience: friendUids(uid), t: SV });
+      return { ok: true };
+    },
+    selfDeleteAccount: (_d, uid) => { purgeUser(uid); return { ok: true }; },
+    adminDeleteUser: ({ targetUid }, uid) => {
+      if (!isAdminUid(uid)) throw mkErr('permission-denied', 'Chỉ admin mới xóa được tài khoản người khác.');
+      if (targetUid === uid) throw mkErr('failed-precondition', 'Hãy dùng "Xóa tài khoản" để tự xóa.');
+      purgeUser(targetUid);
+      return { ok: true };
+    },
+  };
+  const callFn = (name) => async (data) => {
+    if (!curUser) throw mkErr('unauthenticated', 'Bạn cần đăng nhập.');
+    const h = HANDLERS[name];
+    if (!h) throw mkErr('not-found', 'Chức năng không tồn tại.');
+    return { data: h(data || {}, curUser.uid) };
+  };
+
+  /* ---------- khởi động ---------- */
+  const openIDB = () => new Promise((resolve) => {
+    let done = false;
+    const fin = (v) => { if (!done) { done = true; resolve(v); } };
+    setTimeout(() => fin(null), 4000);
+    try {
+      const rq = indexedDB.open(DB_NAME, 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore(STORE); };
+      rq.onsuccess = () => fin(rq.result);
+      rq.onerror = () => fin(null);
+      rq.onblocked = () => fin(null);
+    } catch { fin(null); }
+  });
+  const loadAll = (db) => new Promise((resolve) => {
+    try {
+      const st = db.transaction(STORE, 'readonly').objectStore(STORE);
+      const keys = st.getAllKeys();
+      const vals = st.getAll();
+      vals.onsuccess = () => {
+        const ks = keys.result || [];
+        (vals.result || []).forEach((v, i) => {
+          const p = ks[i];
+          docs.set(p, { d: revive(v), v: 1, s: ++seq });
+          idxAdd(p);
+        });
+        resolve();
+      };
+      vals.onerror = () => resolve();
+    } catch { resolve(); }
+  });
+
+  let started = false;
+  const init = async () => {
+    if (!started) {
+      started = true;
+      idb = await openIDB();
+      if (idb) await loadAll(idb);
+      try {
+        chan = new BroadcastChannel('twiny-local-sync');
+        chan.onmessage = (ev) => { if (ev.data && typeof ev.data.path === 'string') applyRemote(ev.data.path, ev.data.data); };
+      } catch { chan = null; }
+      addEventListener('pagehide', flush);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+      const sid = getSession();
+      const rec = sid && findAuthByUid(sid);
+      if (rec) curUser = { uid: sid, email: rec[1].d.email };
+      else if (sid) setSession('');
+    }
+    const F = { doc, collection, query, where, orderBy, limit, startAfter, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, onSnapshot, runTransaction, serverTimestamp: () => SV, deleteField: () => DEL, arrayUnion: (...a) => new ArrOp('union', a), arrayRemove: (...a) => new ArrOp('remove', a) };
+    return { F, Au, auth, db: {}, callFn, adminId: ADMIN_ID, exists: (p) => docs.has(p), claimAdminIfFirst: (uid) => { if (docs.has(`handles/${ADMIN_ID}`)) return false; commit(`handles/${ADMIN_ID}`, { uid }); return true; } };
+  };
+
+  return { init };
+})();
+
 
 let navKey = 'home';
 let profileReturnView = 'fr';
@@ -2470,8 +3023,8 @@ function syncMobileNavigation() {
   if (toggle) toggle.hidden = !document.body.classList.contains('mobile-nav-collapsed') || !!focused;
 }
 
-async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
-  // Setup Auth mode toggle + Birthday selects (before Firebase connects so UI is immediately interactive)
+async function startApp({ streakFlow, dynamicIsland, introReplay }) {
+  // Setup Auth mode toggle + Birthday selects
   let regMode = false;
   const tabLogin = $('tab-login');
   const tabReg = $('tab-reg');
@@ -2498,73 +3051,19 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   tabLogin.onclick = () => setAuthMode(false);
   tabReg.onclick = () => setAuthMode(true);
 
-  if (location.protocol === 'file:') {
-    $('netmsg').textContent = 'Hãy chạy qua máy chủ web (http/https) để dùng tính năng online.';
-    return;
-  }
-
-  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const [A, Au, F0, FN] = await Promise.all([
-    import(`${B}firebase-app.js`),
-    import(`${B}firebase-auth.js`),
-    import(`${B}firebase-firestore.js`),
-    import(`${B}firebase-functions.js`),
-  ]);
-
-  // Ghi lại thao tác Firestore bị từ chối để admin thấy đúng chỗ bị chặn
-  const F = (() => {
-    const o = { ...F0 };
-    const where = (x) => { try { return x.path || (x._query && x._query.path.canonicalString()) || ''; } catch { return ''; } };
-    const note = (op, a, e) => {
-      if (!e || !String(e.code || '').includes('permission')) return;
-      let k = '';
-      try { if (a[1] && typeof a[1] === 'object' && typeof a[1] !== 'function') k = ' {' + Object.keys(a[1]).join(',') + '}'; } catch {}
-      window.__twDenied = `${op} ${where(a[0])}${k}`.trim();
-    };
-    ['addDoc', 'setDoc', 'updateDoc', 'deleteDoc', 'getDoc', 'getDocs'].forEach((n) => {
-      const f = F0[n];
-      o[n] = (...a) => { const p = f(...a); return p && p.catch ? p.catch((e) => { note(n, a, e); throw e; }) : p; };
-    });
-    const snap = F0.onSnapshot;
-    o.onSnapshot = (...a) => {
-      const fi = a.map((x, i) => (typeof x === 'function' ? i : -1)).filter((i) => i > 0);
-      if (fi.length >= 2) { const j = fi[fi.length - 1], eh = a[j]; a[j] = (e) => { note('onSnapshot', a, e); eh(e); }; }
-      return snap(...a);
-    };
-    return o;
-  })();
-
-  const app = A.initializeApp(CFG);
-  const auth = Au.initializeAuth(app, {
-    persistence: [Au.indexedDBLocalPersistence, Au.browserLocalPersistence, Au.inMemoryPersistence],
-  });
-  const db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-  const functions = FN.getFunctions(app, 'asia-southeast1');
-  // Trạng thái kết nối THỰC TẾ theo từng dịch vụ (không suy ra "Đã kết nối" chỉ vì SDK khởi tạo xong)
-  window.__twNet = { sdk: true, auth: false, firestore: false, functions: null };
+  const { F, Au, auth, db, callFn, claimAdminIfFirst } = await LocalEngine.init();
   const netEl = $('netmsg');
   const setNet = (msg) => { if (netEl) netEl.textContent = msg; };
-  const callFn = (name) => {
-    const f = FN.httpsCallable(functions, name);
-    return (d) => f(d).then((r) => { window.__twNet.functions = true; return r; }).catch((e) => {
-      window.__twFn = name;
-      if ((e && e.code) === 'functions/unauthenticated' || (e && e.code) === 'functions/not-found') window.__twNet.functions = false;
-      throw e;
-    });
-  };
   const commitStreak = callFn('commitStreak');
   const deleteGroupServer = callFn('deleteGroup');
   const deleteLocketCommentServer = callFn('deleteLocketComment');
   const sendAnonymousCardServer = callFn('sendAnonymousCard');
   const syncOwnPublicProfileServer = callFn('syncOwnPublicProfile');
-  const migratePublicProfilesServer = callFn('migratePublicProfiles');
   const getFriendBirthdayServer = callFn('getFriendBirthday');
   const createFriendNoteServer = callFn('createFriendNote');
-  const migrateFriendNotesServer = callFn('migrateFriendNotes');
   const selfDeleteAccountServer = callFn('selfDeleteAccount');
   const adminDeleteUserServer = callFn('adminDeleteUser');
-  // SDK (app/auth/firestore/functions) đã khởi tạo không lỗi — nhưng đây CHƯA PHẢI là "đã kết nối".
-  setNet('Đã tải Firebase SDK. Đang xác thực…');
+  setNet('Chế độ ngoại tuyến · dữ liệu được lưu ngay trong trình duyệt này.');
 
   let me = null;
   let pend = '';
@@ -2609,10 +3108,6 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           ? 'Tên này đã có người dùng. Hãy đăng nhập hoặc chọn tên khác.'
           : ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(c)
           ? 'Sai tên hoặc mật khẩu.'
-          : c === 'auth/unauthorized-domain'
-          ? 'Tên miền này chưa được cấp phép trong Firebase Authentication > Settings > Authorized domains.'
-          : c === 'auth/network-request-failed'
-          ? 'Mất kết nối mạng khi đăng nhập. Kiểm tra Internet rồi thử lại.'
           : `Không đăng nhập được (${c || e.message})`
       );
     }
@@ -2623,15 +3118,11 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   pwInput.onkeydown = (e) => { if (e.key === 'Enter') sign(regMode); };
 
   Au.onAuthStateChanged(auth, async (u) => {
-    // onAuthStateChanged chỉ "resolve" được khi kênh Auth thực sự phản hồi (có hoặc không có người dùng)
-    window.__twNet.auth = true;
-    if (!u) { setNet('Đã xác thực Firebase. Vui lòng đăng nhập.'); return; }
+    if (!u) { setNet('Chế độ ngoại tuyến · vui lòng đăng nhập hoặc tạo tài khoản.'); return; }
     if (me) return;
     try {
       let s = await F.getDoc(UD(u.uid));
-      // Đọc Firestore thành công lần đầu => đây mới là lúc được phép báo "Đã kết nối"
-      window.__twNet.firestore = true;
-      setNet('Đã kết nối');
+      setNet('Chế độ ngoại tuyến · dữ liệu lưu trong trình duyệt này.');
       if (!s.exists()) {
         if (!regNew) {
           await Au.signOut(auth);
@@ -2648,6 +3139,8 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
           lastSeen: F.serverTimestamp(),
           ...(pendBday || {}),
         };
+        // Tài khoản đầu tiên tạo trên thiết bị này giữ ID quản trị
+        if (claimAdminIfFirst(u.uid)) payload.pid = '10TH10TD';
         try {
           await F.setDoc(UD(u.uid), payload);
         } catch (e) {
@@ -2659,11 +3152,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       const data = s.data();
       try { await syncOwnPublicProfileServer(); } catch (profileError) { console.warn('Chưa đồng bộ được hồ sơ công khai', profileError); }
       let isAd = false;
-      try {
-        const idt = await u.getIdTokenResult();
-        if (idt && idt.claims && idt.claims.admin === true) isAd = true;
-      } catch {}
-      if (!isAd) {
+      {
         try { const hd = await F.getDoc(F.doc(db, 'handles', '10TH10TD')); isAd = hd.exists() && hd.data().uid === u.uid; } catch {}
       }
       me = {
@@ -2679,13 +3168,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       live(data);
     } catch (e) {
       const c = (e && e.code) || '';
-      window.__twNet.firestore = false;
-      const msg =
-        c === 'permission-denied' ? 'Firestore từ chối quyền truy cập (permission-denied). Firestore Rules chưa khớp với dữ liệu người dùng.'
-        : c === 'unavailable' ? 'Không thể kết nối Firestore lúc này (unavailable). Kiểm tra mạng rồi thử lại.'
-        : c === 'unauthenticated' ? 'Phiên đăng nhập không hợp lệ (unauthenticated). Vui lòng đăng nhập lại.'
-        : c === 'failed-precondition' ? 'Firestore báo cấu hình không hợp lệ (failed-precondition).'
-        : `Chưa đọc được dữ liệu (${c || e.message || 'lỗi không xác định'}).`;
+      const msg = `Chưa đọc được dữ liệu (${c || (e && e.message) || 'lỗi không xác định'}).`;
       setNet(msg);
       await Au.signOut(auth);
       err(msg);
@@ -2840,36 +3323,14 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       streakFlow.play(MY());
     };
 
-    let rh = 0;
-    const rulesHelp = () => {
-      console.warn('[Twiny] bị chặn:', window.__twDenied);
-      if (rh) return toast('Firestore Rules đang chặn: ' + (window.__twDenied || 'chưa rõ thao tác') + '.');
-      rh = 1;
-      setTimeout(() => { rh = 0; }, 60000);
-      const p = mk('p', '', 'Bị chặn: ' + (window.__twDenied || 'chưa rõ thao tác') + '. Firestore đang từ chối thao tác vì Rules chưa cập nhật (ghim/sao, xóa dữ liệu tài khoản, tin nhắn thoại). Vào Firebase Console > Firestore Database > Rules, dán nội dung dưới đây rồi Publish:');
-      const pre = mk('pre', '', RULES);
-      pre.style.cssText = 'max-height:220px;overflow:auto;font-size:.72rem;background:var(--bg);padding:10px;border-radius:12px;white-space:pre-wrap;margin:0';
-      const b = mi('button', 'b', 'i-copy', ' Sao chép Rules');
-      b.onclick = () => navigator.clipboard.writeText(RULES).then(() => toast('Đã sao chép Rules')).catch(() => toast('Hãy bôi đen rồi sao chép thủ công.'));
-      md('Cần cập nhật Firestore Rules', p, pre, b);
-    };
-
     const fail = (e) => {
       const c = (e && e.code) || '';
       const ad = typeof me !== 'undefined' && me && me.admin;
       console.warn('[Twiny]', c, e && e.message);
-      if (c.startsWith('functions/')) toast(ad ? `Cloud Function ${window.__twFn || ''} báo lỗi (${c}): ${String((e && e.message) || '').slice(0, 90)}. Xem Firebase Console > Functions > Logs. Đây không phải lỗi Rules.` : 'Chưa thực hiện được lúc này. Thử lại sau nhé.');
-      else if (c.includes('permission')) { if (ad) rulesHelp(); else toast('Chưa thực hiện được lúc này. Thử lại sau nhé.'); }
-      else toast(ad ? `Chưa thực hiện được (${c || 'lỗi mạng'}). Thử lại nhé.` : 'Chưa thực hiện được. Thử lại nhé.');
+      toast(ad ? `Chưa thực hiện được (${c || 'lỗi'}). Thử lại nhé.` : 'Chưa thực hiện được. Thử lại nhé.');
     };
 
-    /* ================= CASCADE DELETE ACCOUNT =================
-       Việc xóa tài khoản (cả tự xóa và admin xóa người khác) được thực hiện
-       phía server qua Cloud Functions `selfDeleteAccount` / `adminDeleteUser`
-       (Firebase Admin SDK) — xem functions/index.js. Lý do chuyển sang server:
-       client KHÔNG thể xóa tài khoản Authentication của người khác, và bản
-       purge phía client trước đây thiếu nhiều collection (profiles, memes,
-       msaved, cards, gameRooms, songs, sentcards...). */
+    /* ================= CASCADE DELETE ACCOUNT (chạy cục bộ) ================= */
 
     /* ================= PERMISSION & MISSING BIRTHDAY FLOWS ================= */
     const promptPermissionsIfNeeded = () => {
@@ -3079,7 +3540,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
 
     // Dựng hồ sơ tạm từ dữ liệu có sẵn khi hồ sơ công khai chưa có
     const stubUser = (id, d) => ({ id, name: d.name || 'Người dùng', key: d.key || '', days: d.days || 0, streakDay: d.streakDay || '', introDay: d.introDay || '', giftDay: d.giftDay || '', mutedChats: {}, mutedUsers: {}, bday: d.bday || null, bdayPublic: !!d.bdayPublic, notifEnabled: d.notifEnabled !== false, readAt: {}, tt: d.tt || '', pid: d.pid || '', av: typeof d.av === 'string' && d.av.startsWith('data:image/') ? d.av : '', cap: d.cap || '', priv: d.priv || {}, nicks: {}, theme: null, lit: d.litAt && d.litAt.toMillis ? d.litAt.toMillis() : 0, seen: d.lastSeen && d.lastSeen.toMillis ? d.lastSeen.toMillis() : 0 });
-    // Admin được Rules cho phép đọc toàn bộ users: luôn thấy tên tài khoản của mọi người
+    // Admin luôn thấy tên tài khoản của mọi người
     let AU = {};
     if (me.admin) {
       F.onSnapshot(C('users'), (s) => {
@@ -3088,7 +3549,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         if (Object.keys(AU).some((id) => !U[id] && !deletedIds.has(id))) calc();
       }, () => {});
     }
-    // Tự đồng bộ hồ sơ công khai của chính mình, không phụ thuộc Cloud Functions
+    // Tự đồng bộ hồ sơ công khai của chính mình
     let lastPub = '', pubFail = 0;
     const syncPublicSelf = () => {
       const d = privateUserData || {};
@@ -3103,7 +3564,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
     };
 
     let noteFriendsReady=false,noteOutgoingReady=false,legacyNotesMigrating=false,noteMigrationStarted=false;
-    async function migrateLegacyNotes(){if(noteMigrationStarted)return;noteMigrationStarted=true;try{await migrateFriendNotesServer();}catch(e){noteMigrationStarted=false;console.warn('Không thể cập nhật quyền xem note cũ',e);}}
+    async function migrateLegacyNotes(){}
     F.onSnapshot(F.query(C('friends'), F.where('toKey', '==', me.key)), (s) => { fin=rdoc(s);noteFriendsReady=true;calc();migrateLegacyNotes();migrateLegacyLocket(); });
     F.onSnapshot(F.query(C('friends'), F.where('fromUid', '==', me.uid)), (s) => { fout=rdoc(s);noteOutgoingReady=true;calc();migrateLegacyNotes();migrateLegacyLocket(); });
 
@@ -3852,8 +4313,6 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
       }).catch(fail);
     };
 
-    const profileMigrationButton=$('profileMigration');if(profileMigrationButton&&me.admin)profileMigrationButton.onclick=async()=>{profileMigrationButton.disabled=true;try{const result=await migratePublicProfilesServer();toast(`Đã đồng bộ ${result.data.migrated||0} hồ sơ.`);}catch(e){fail(e)}finally{profileMigrationButton.disabled=false}};
-    const copyRulesBtn=$('copyRulesBtn');if(copyRulesBtn&&me.admin)copyRulesBtn.onclick=()=>navigator.clipboard.writeText(RULES).then(()=>toast('Đã sao chép Rules. Dán vào Firebase Console > Firestore > Rules rồi Publish.')).catch(()=>{rh=0;rulesHelp();});
     const announceSend=$('announcementSend');if(announceSend)announceSend.onclick=async()=>{const text=$('announcementText').value.trim();if(!me.admin)return toast('Chỉ admin mới được gửi thông báo.');if(!text)return toast('Nhập nội dung thông báo.');try{await F.addDoc(C('announcements'),{uid:me.uid,name:me.name,text,t:F.serverTimestamp()});$('announcementText').value='';}catch(e){fail(e)}};
     const hiddenAnn=()=>{try{return JSON.parse(localStorage.twHideAnn||'[]')}catch{return[]}};F.onSnapshot(F.query(C('announcements'),F.orderBy('t','desc')),ss=>{const items=ss.docs.map(d=>({id:d.id,...d.data()}));for(const id of ['announcementList','publicAnnouncementList']){const box=$(id);if(box){box.replaceChildren();items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).forEach(x=>{const a=mk('article','card');a.append(mk('b','',x.name||'Thông báo'),mk('p','',x.text));const bt=mi('button','b s sm',me.admin?'i-trash':'i-minus',me.admin?' Xóa thông báo':' Ẩn');bt.onclick=async()=>{if(me.admin){if(await confirmModal('Xóa thông báo?','Thông báo sẽ bị xóa với tất cả mọi người.','Xóa',true))F.deleteDoc(F.doc(db,'announcements',x.id)).catch(fail);}else{try{localStorage.twHideAnn=JSON.stringify([...hiddenAnn(),x.id]);}catch{}a.remove();}};a.append(bt);box.append(a);});}}const pub=$('publicAnnouncementCard');if(pub)pub.hidden=!items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).length;if(ss.docChanges().some(c=>c.type==='added'&&!c.doc.metadata.hasPendingWrites)){const x=ss.docChanges().find(c=>c.type==='added').doc.data();if(x.uid!==me.uid)showAnnouncementPopup(x.name,x.text);}},()=>{});
     const peerSel=$('mg-peer'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');let gameUnsub=null;const refreshGamePeers=()=>{peerSel.replaceChildren(mk('option','','Chọn bạn bè'));[...fu].forEach(uid=>{if(U[uid]){const o=mk('option','',nm(uid));o.value=uid;peerSel.append(o);}})};refreshGamePeers();peerSel.onfocus=refreshGamePeers;function openSharedGame(id){if(gameUnsub)gameUnsub();gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{if(!snap.exists())return;const g=snap.data();boardEl.replaceChildren();if(g.game==='rps'){['✊','✋','✌️'].forEach(choice=>{const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';return;}g.cells.forEach((v,i)=>{const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),snap=await tx.get(ref);if(!snap.exists())return;const fresh=snap.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc'},fail)};$('mg-invite').onclick=async()=>{const peer=peerSel.value;if(!peer)return toast('Chọn bạn bè trước.');try{const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'playing',t:F.serverTimestamp()});openSharedGame(r.id)}catch(e){fail(e)}};F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{roomList.replaceChildren();ss.docs.forEach(d=>{const g=d.data(),b=mk('button','b s sm',(g.game==='rps'?'Oẳn tù tì với ':'Caro với ')+(g.names[g.players.find(x=>x!==me.uid)]||'bạn'));b.onclick=()=>openSharedGame(d.id);roomList.append(b)});ss.docChanges().forEach(c=>{const g=c.doc.data();if(c.type==='added'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){seenGameInvites.add(c.doc.id);localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));toast('Bạn được mời chơi '+(g.game==='rps'?'Oẳn tù tì':'Caro')+'. Mở Mini game để vào ván.');}});});const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));window.twinySetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
@@ -4780,7 +5239,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
         cl();
         try {
           toast('Đang nén video cho nhẹ hơn, đợi vài giây…');
-          // Thử từ chất lượng cao xuống thấp cho đến khi vừa giới hạn kho (< 650 KB, theo Firestore Rules)
+          // Thử từ chất lượng cao xuống thấp cho đến khi vừa giới hạn kho (< 650 KB)
           const ladder = [
             { size: 360, fps: 18, videoBitsPerSecond: 420000 },
             { size: 320, fps: 15, videoBitsPerSecond: 260000 },
@@ -5790,7 +6249,7 @@ async function startFirebaseApp({ streakFlow, dynamicIsland, introReplay }) {
   }
 }
 
-return { initNavigation, go, startFirebaseApp };
+return { initNavigation, go, startApp };
 })();
 
 const Drawing = (() => {
@@ -7292,7 +7751,7 @@ const SUB_TEXT = 'CREATED BY NGUYEN TIEN DAT';
 
 /**
  * Plays the TWINY falling-letters + bounce + typewriter Intro (~2.6s).
- * Non-blocking: website/Firebase data loading proceeds in parallel underneath.
+ * Non-blocking: app data loading proceeds in parallel underneath.
  */
 function runTwinyIntro({ force = false } = {}) {
   const overlay = $('twiny-intro');
@@ -8189,7 +8648,7 @@ const { createStreakFlow } = Streak;
 const { initDynamicIsland } = Music;
 const { initMiniGames } = Games;
 const { initDrawingStudio } = Drawing;
-const { initNavigation, startFirebaseApp } = App;
+const { initNavigation, startApp } = App;
 
 // 1. Apply theme before paint
 applyTheme();
@@ -8232,14 +8691,14 @@ const dynamicIsland = initDynamicIsland();
 initDrawingStudio();
 initMiniGames();
 
-// 4. Start Firebase in parallel so loading is never delayed by Intro
-startFirebaseApp({
+// 4. Start the app in parallel so loading is never delayed by Intro
+startApp({
   streakFlow,
   dynamicIsland,
   introReplay: () => runTwinyIntro({ force: true }),
 }).catch((e) => {
   const net = $('netmsg');
-  if (net) net.textContent = 'Không kết nối được máy chủ. Kiểm tra mạng hoặc tắt chặn quảng cáo rồi tải lại.';
+  if (net) net.textContent = 'Không khởi động được bộ lưu trữ trong trình duyệt. Hãy tải lại trang.';
   console.warn(e);
 });
 
