@@ -836,12 +836,13 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 /* Desktop: dàn 2 cột cho các danh sách dài để đỡ phải lướt nhiều */
 @media (min-width: 980px) {
   .view { max-width: 1320px; }
-  #announcementList, #publicAnnouncementList, #hw-list {
+  #announcementList, #publicAnnouncementList {
     column-count: 2; column-gap: 16px;
   }
-  #announcementList > *, #publicAnnouncementList > *, #hw-list > * {
+  #announcementList > *, #publicAnnouncementList > * {
     break-inside: avoid; -webkit-column-break-inside: avoid; margin-bottom: 16px;
   }
+  #hw-list { display: flex; flex-direction: column; gap: 14px; }
 }
 /* Mobile navigation rail: preserve every existing screen while reclaiming the header width. */
 @media (max-width: 720px) {
@@ -1368,6 +1369,9 @@ body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
 #streak-overlay .lighter {
   width: clamp(64px, 9vw, 88px) !important;
   padding: 4px !important;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   filter: drop-shadow(0 8px 14px rgba(0,0,0,.35));
 }
 #streak-overlay .lighter .lighter-flame {
@@ -1873,18 +1877,6 @@ body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
 
     <!-- HỎI BÀI -->
     <section class="view" id="v-hw"><div class="card"><h2>Hỏi bài</h2><p class="mut">Đăng câu hỏi, đính kèm ảnh hoặc tệp nhỏ và trao đổi câu trả lời.</p><div class="sub" id="hw-cats"><button type="button" class="chip on" data-c="Toán">Toán</button><button type="button" class="chip" data-c="Văn">Văn</button><button type="button" class="chip" data-c="Anh">Anh</button><button type="button" class="chip" data-c="Môn khác">Môn khác</button></div><textarea id="hw-text" maxlength="1000" placeholder="Bạn cần hỏi gì?"></textarea><div class="math-tools" id="math-tools" hidden></div><div class="row"><input id="hw-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx"><button class="b" id="hw-send" type="button">Đăng câu hỏi</button></div><div id="hw-list"></div></div></section>
-    <!-- TIKTOK -->
-    <section class="view" id="v-tt">
-      <div class="card tt-card">
-        <h2 style="margin:0">TikTok</h2>
-        <p class="mut" style="margin:6px 0 14px">Xem và lướt video TikTok ngay trong Duet, không phải chuyển sang trang khác.</p>
-        <button type="button" class="b tt-big" id="tton"><svg class="i"><use href="#i-play"/></svg>Bật TikTok</button>
-        <h3>Tài khoản TikTok của bạn</h3>
-        <p class="mut" style="margin:0 0 8px">Lưu để bạn bè xem được video của bạn trong Duet.</p>
-        <div class="row"><input id="ta" placeholder="@tên hoặc link TikTok của bạn" style="flex:1;min-width:200px"><button type="button" class="b" id="tsv">Lưu</button></div>
-      </div>
-    </section>
-
     <!-- FRIENDS -->
     <section class="view" id="v-fr">
       <div class="card">
@@ -1934,7 +1926,7 @@ body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
       <div class="card" style="margin-top:14px">
         <h2>Chức năng phụ</h2>
         <div class="swr"><div><b>❄️ Hiệu ứng tuyết rơi</b><small>Tuyết nhẹ rơi trên toàn trang</small></div><button type="button" class="sw2" id="st-snow" role="switch" aria-checked="false" aria-label="Bật hoặc tắt tuyết rơi"></button></div>
-        <div class="swr"><div><b>💧 Hiệu ứng kính đầy đủ</b><small>Tắt để giảm mờ nền và khúc xạ trên máy yếu</small></div><button type="button" class="sw2" id="st-fx" role="switch" aria-checked="true" aria-label="Hiệu ứng kính đầy đủ"></button></div>
+        <div class="swr"><div><b>💧 Hiệu ứng kính đầy đủ</b><small>Tắt để giảm mờ nền và khúc xạ trên máy yếu</small></div><button type="button" class="sw2" id="st-fx" role="switch" aria-checked="false" aria-label="Hiệu ứng kính đầy đủ"></button></div>
         
       </div>
 
@@ -3072,11 +3064,14 @@ const FirebaseEngine = (() => {
   // Để trống ('') = KHÔNG ai là admin và KHÔNG ai có quyền admin.
   // Dán UID Firebase của bạn vào đây (và dán cùng UID vào adminUid() trong firestore.rules).
   // =========================================================================
-  const ADMIN_UID = '';
+  const ADMIN_UID = 'EZQCAKMC';
   const getAdminUid = () => String(ADMIN_UID || '').trim();
-  const isAdminUid = (uid) => {
+  const isAdminUid = (uid, docData = null) => {
     const a = getAdminUid();
-    return Boolean(a && uid && uid === a);
+    if (!a) return false;
+    if (uid && uid === a) return true;
+    const pid = docData && docData.pid ? String(docData.pid).trim() : '';
+    return Boolean(pid && pid.toUpperCase() === a.toUpperCase());
   };
   const base = `https://www.gstatic.com/firebasejs/${SDK}/`;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -3170,7 +3165,6 @@ function initNavigation() {
     ['pf', 'i-user', 'Hồ sơ'],
     ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
     ['nt', 'i-note', 'Note', '', 'nt-v', 'note'],
-    ['tt', 'i-tt', 'TikTok', 'Xem TikTok của bạn bè ngay trong Duet.'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
     ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
     ['st', 'i-gear', 'Cài đặt'],
@@ -3185,7 +3179,6 @@ function initNavigation() {
     ['pf', 'i-user', 'Hồ sơ', 'Trang cá nhân'],
     ['fr', 'i-users', 'Bạn bè', 'Tìm và quản lý bạn bè'],
     ['nt', 'i-note', 'Note', 'Ghi và xem note'],
-    ['tt', 'i-tt', 'TikTok', 'Mở video toàn màn hình'],
     ['mg', 'i-game', 'Mini game', 'Chơi cùng bạn bè'],
     ['me', 'i-meme', 'Kho meme', 'Xem và lưu meme'],
     ['st', 'i-gear', 'Cài đặt', 'Tùy chỉnh Duet'],
@@ -3758,7 +3751,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       }
       data = s.data();
     }
-    const isAd = isAdminUid(u.uid);
+    const isAd = isAdminUid(u.uid, data);
     me = {
       uid: u.uid,
       name: data.name,
@@ -3767,28 +3760,24 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       admin: isAd,
     };
     await Intro.waitIntro();
-    const eff = getEffectiveStreak(data);
-    const needsStreak = !eff.checkedInToday && data.introDay !== eff.today;
-    if (needsStreak) {
-      document.body.classList.add('streak-gate');
-    } else {
-      document.body.classList.remove('streak-gate');
-      document.body.classList.add('in');
-      if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('mobile-nav-collapsed');
-      if (window.DuetSyncMobileNavigation) window.DuetSyncMobileNavigation();
-      dynamicIsland.show();
-    }
     streakFlow.setName(me.name);
     live(data);
     initPasswordChange();
   }
 
   Au.onAuthStateChanged(auth, async (u) => {
-    if (!u) { setNet('Vui lòng đăng nhập hoặc đăng ký.'); return; }
+    if (!u) {
+      me = null;
+      document.body.classList.remove('in', 'streak-gate');
+      setNet('Vui lòng đăng nhập hoặc đăng ký.');
+      return;
+    }
     if (me || isRegistering) return;
     try {
       await enterSession(u);
     } catch (e) {
+      me = null;
+      document.body.classList.remove('in', 'streak-gate');
       const c = (e && e.code) || '';
       const msg = c === 'permission-denied'
         ? 'Không có quyền truy cập dữ liệu (kiểm tra Firestore Rules).'
@@ -3899,6 +3888,12 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         privateUserData = d;
         initialUserData = d;
         if (d.name) me.name = d.name;
+        const nextAdmin = isAdminUid(me.uid, d);
+        if (nextAdmin !== me.admin) {
+          me.admin = nextAdmin;
+          if ($('di-sug-add')) $('di-sug-add').hidden = !me.admin;
+          try { dAd(); dSug(); dNt(); lkRefresh(); dMe(); } catch {}
+        }
         if (U[me.uid]) mergePrivateUserData(U[me.uid], d);
         try { syncPublicSelf(); } catch {}
         if (d.lastSeen && typeof d.lastSeen.toMillis === 'function') {
@@ -4097,14 +4092,20 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       streakPromptedThisSession = true;
       const eff = getEffectiveStreak(uDoc);
       if (!eff.checkedInToday && uDoc.introDay !== eff.today) {
-        document.body.classList.add('streak-gate');
-        streakFlow.play(uDoc);
-      } else {
-        revealMainApp();
-        promptMissingBirthdayIfNeeded(uDoc);
-        if (uDoc.bday && isValidBirthday(uDoc.bday.day, uDoc.bday.month)) {
-          promptPermissionsIfNeeded();
+        try {
+          streakFlow.play(uDoc);
+          if (!$('streak-overlay').hidden) {
+            document.body.classList.add('streak-gate');
+            return;
+          }
+        } catch (e) {
+          console.warn('streakFlow.play error', e);
         }
+      }
+      revealMainApp();
+      promptMissingBirthdayIfNeeded(uDoc);
+      if (uDoc.bday && isValidBirthday(uDoc.bday.day, uDoc.bday.month)) {
+        promptPermissionsIfNeeded();
       }
     };
     checkStreakOnEnter(U[me.uid]);
@@ -4243,7 +4244,6 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const safe = (label, fn) => { try { fn(); } catch (e) { console.error(`Lỗi hiển thị (${label})`, e); } };
       safe('streak', () => updateStreakHeader());
       safe('friends', () => dFr());
-      safe('tiktok', () => dTT());
       safe('note', () => dNt());
       safe('locket', () => lkRefresh());
       safe('members', () => dMem());
@@ -4931,11 +4931,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
               vWrap.append(au, mk('span', 'voice-dur', formatDuration(m.dur || 0)));
               d.append(vWrap);
             }
-            if (/^\d{8,}$/.test(m.tt || '')) {
-              const b = mi('button', 'b s sm', 'i-tt', 'Xem video TikTok');
-              b.onclick = () => openTT(m.tt);
-              d.append(b);
-            }
+            
 
             const acts = mk('div', 'm-acts');
             const replyBtn=mi('button','ib','i-chat');replyBtn.title='Trả lời';replyBtn.onclick=()=>{replyingTo=m;$('replyPreview').hidden=false;{const rp=$('replyPreview'),x=mk('button','ib','✕');x.type='button';x.setAttribute('aria-label','Hủy trả lời');x.onclick=()=>{replyingTo=null;rp.hidden=true;};rp.replaceChildren(mk('span','',`Trả lời ${nm(m.uid)}: ${(m.text||(m.img?'Ảnh':'Nội dung')).slice(0,80)}`),x);}$('ci').focus();};
@@ -5176,7 +5172,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     const mathUI=MathKit.init({field:$('hw-text'),host:$('math-tools'),toast});
     {const hc=$('hw-cats'),hl=$('hw-list');hl.dataset.cat='Toán';mathUI.setVisible(true);hc.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;hc.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));hl.dataset.cat=c.dataset.c;mathUI.setVisible(c.dataset.c==='Toán');};}
     $('hw-send').onclick=async()=>{const text=$('hw-text').value.trim(),f=$('hw-file').files[0];if(!text&&!f)return toast('Nhập câu hỏi hoặc chọn tệp.');try{const file=await hwReadFile(f);await F.addDoc(C('homework'),{uid:me.uid,name:me.name,text,file,replies:[],cat:$('hw-list').dataset.cat||'Toán',t:F.serverTimestamp()});$('hw-text').value='';$('hw-file').value='';mathUI.refresh();}catch(e){toast(e.message||'Không đăng được bài.');}};
-    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.dataset.cat=x.cat||'Môn khác';card.append(mk('b','',x.name||'Bạn'));if(x.uid===me.uid||me.admin){const del=mi('button','b s sm','i-trash',' Xóa câu hỏi');del.style.float='right';del.onclick=async()=>{if(await confirmModal('Xóa câu hỏi?','Câu hỏi cùng các câu trả lời bên dưới sẽ bị xóa.','Xóa',true))F.deleteDoc(F.doc(db,'homework',x.id)).catch(fail);};card.append(del);}if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}const say=(el,t)=>{if(card.dataset.cat==='Toán')MathKit.render(el,t);else el.textContent=t;return el;};if(x.text)card.append(say(mk('p'),x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': ');q.append(say(mk('span'),y.text));q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=say(mk('p'),y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};if(y.uid===me.uid||me.admin||x.uid===me.uid){const rm=mk('button','b s sm','Xóa');rm.title='Xóa câu trả lời';rm.onclick=async(ev)=>{ev.stopPropagation();if(await confirmModal('Xóa câu trả lời?','Câu trả lời này sẽ bị xóa.','Xóa',true))F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayRemove(y)}).catch(fail);};const wrap=mk('div','row');wrap.style.alignItems='flex-start';q.style.flex='1';q.style.margin='0';wrap.append(q,rm);card.append(wrap);}else card.append(q);});const replyWrap=mk('div','hw-reply-box'),row=mk('div','row'),inp=mk('textarea'),btn=mk('button','b sm','Trả lời'),replyMathHost=mk('div','math-tools');inp.rows=2;inp.maxLength=500;inp.placeholder='Trả lời bài hỏi này…';inp.style.flex='1';btn.type='button';const sendReply=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';rMathUI.refresh();}catch(e){fail(e)}finally{btn.disabled=false}};btn.onclick=sendReply;row.append(inp,btn);replyWrap.append(row,replyMathHost);card.append(replyWrap);const rMathUI=MathKit.init({field:inp,host:replyMathHost,toast});rMathUI.setVisible(card.dataset.cat==='Toán');box.append(card);});},()=>{});
+    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();const TWO_DAYS=2*86400000,nowMs=Date.now();const items=ss.docs.map(doc=>{const d=doc.data({serverTimestamps:'estimate'});const tMs=d.t&&typeof d.t.toMillis==='function'?d.t.toMillis():nowMs;return{id:doc.id,...d,tMs};}).sort((a,b)=>b.tMs-a.tMs);items.forEach(x=>{if(nowMs-x.tMs>TWO_DAYS){if(x.uid===me.uid||me.admin)F.deleteDoc(F.doc(db,'homework',x.id)).catch(()=>{});return;}const card=mk('article','card');card.dataset.cat=x.cat||'Môn khác';const hwDate=new Date(x.tMs).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});const hwHead=mk('div','row');hwHead.style.cssText='justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px';const hwMeta=mk('div','');hwMeta.append(mk('b','',x.name||'Bạn'),mk('small','mut',' · 📅 '+hwDate));hwHead.append(hwMeta);card.append(hwHead);if(x.uid===me.uid||me.admin){const del=mi('button','b s sm','i-trash',' Xóa câu hỏi');del.onclick=async()=>{if(await confirmModal('Xóa câu hỏi?','Câu hỏi cùng các câu trả lời bên dưới sẽ bị xóa.','Xóa',true))F.deleteDoc(F.doc(db,'homework',x.id)).catch(fail);};hwHead.append(del);}if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}const say=(el,t)=>{if(card.dataset.cat==='Toán')MathKit.render(el,t);else el.textContent=t;return el;};if(x.text)card.append(say(mk('p'),x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': ');q.append(say(mk('span'),y.text));q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=say(mk('p'),y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};if(y.uid===me.uid||me.admin||x.uid===me.uid){const rm=mk('button','b s sm','Xóa');rm.title='Xóa câu trả lời';rm.onclick=async(ev)=>{ev.stopPropagation();if(await confirmModal('Xóa câu trả lời?','Câu trả lời này sẽ bị xóa.','Xóa',true))F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayRemove(y)}).catch(fail);};const wrap=mk('div','row');wrap.style.alignItems='flex-start';q.style.flex='1';q.style.margin='0';wrap.append(q,rm);card.append(wrap);}else card.append(q);});const replyWrap=mk('div','hw-reply-box'),row=mk('div','row'),inp=mk('textarea'),btn=mk('button','b sm','Trả lời'),replyMathHost=mk('div','math-tools');inp.rows=2;inp.maxLength=500;inp.placeholder='Trả lời bài hỏi này…';inp.style.flex='1';btn.type='button';const sendReply=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';rMathUI.refresh();}catch(e){fail(e)}finally{btn.disabled=false}};btn.onclick=sendReply;row.append(inp,btn);replyWrap.append(row,replyMathHost);card.append(replyWrap);const rMathUI=MathKit.init({field:inp,host:replyMathHost,toast});rMathUI.setVisible(card.dataset.cat==='Toán');box.append(card);});},()=>{});
     $('cs').onclick = () => {
       const t = $('ci').value.trim();
       if (t) {
@@ -5741,204 +5737,6 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     $('acBtn').onclick = () => openAC(CD.some((c) => !c.seen) ? 'box' : 'send');
 
-    /* ================= TIKTOK ================= */
-    const tid = (u) => (u.match(/\/(?:video|embed\/v2|player\/v1)\/(\d{8,})/) || [])[1];
-    const loadTT = () => {
-      document.getElementById('ttjs')?.remove();
-      const s = document.createElement('script');
-      s.id = 'ttjs';
-      s.async = true;
-      s.src = 'https://www.tiktok.com/embed.js';
-      document.body.append(s);
-    };
-    const shareTT = (id) => {
-      const r = rooms();
-      if (!r.length) return toast('Chưa có cuộc trò chuyện nào.');
-      const L = mk('div');
-      r.forEach((c) => {
-        const b = mk('button', 'rm', c.name);
-        b.onclick = () => {
-          closeTT();
-          go('ch');
-          openRoom(c);
-          cl();
-          sendMsg({ tt: id }).then(() => toast('Đã chia sẻ video'));
-        };
-        L.append(b);
-      });
-      md('Chọn nơi chia sẻ', L);
-    };
-    const TTQ = 'twTTq';
-    const ttQ = () => {
-      try {
-        const a = JSON.parse(localStorage.getItem(TTQ) || '[]');
-        return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 40) : [];
-      } catch { return []; }
-    };
-    const ttQSave = (a) => { try { localStorage.setItem(TTQ, JSON.stringify(a.slice(0, 40))); } catch {} };
-    let ttFull = null;
-    const closeTT = () => {
-      if (!ttFull) return;
-      ttFull.io.disconnect();
-      document.removeEventListener('keydown', ttFull.key);
-      document.body.style.overflow = ttFull.ov;
-      ttFull.root.remove();
-      ttFull = null;
-      if (window.DuetSyncMobileNavigation) window.DuetSyncMobileNavigation();
-    };
-    const openTT = (focus) => {
-      closeTT();
-      const root = mk('div', 'tt-full');
-      root.setAttribute('role', 'dialog');
-      root.setAttribute('aria-label', 'TikTok');
-      const bar = mk('div', 'tt-fbar');
-      const back = mi('button', '', 'i-back', ' Quay về trang chính');
-      back.type = 'button';
-      back.onclick = closeTT;
-      const cnt = mk('span', 'tt-fcnt', '');
-      bar.append(back, cnt);
-      const stage = mk('div', 'tt-fstage');
-      const feed = mk('div', 'tt-ffeed');
-      const side = mk('div', 'tt-fside');
-      const mkB = (ic, title, fn) => { const b = mi('button', '', ic); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; return b; };
-      const up = mkB('i-back', 'Video trước', () => go2(-1));
-      up.firstChild.style.transform = 'rotate(90deg)';
-      const dn = mkB('i-back', 'Video tiếp', () => go2(1));
-      dn.firstChild.style.transform = 'rotate(-90deg)';
-      const addB = mkB('i-plus', 'Thêm video hoặc tài khoản', () => { panel.hidden = !panel.hidden; if (!panel.hidden) inp.focus(); });
-      const shB = mkB('i-send', 'Chia sẻ vào chat', () => { const k = curK(); if (k && k.startsWith('v:')) shareTT(k.slice(2)); });
-      const delB = mkB('i-trash', 'Xóa khỏi danh sách', () => {
-        const k = curK();
-        if (!k) return;
-        ttQSave(ttQ().filter((x) => x !== k));
-        build(true);
-      });
-      side.append(up, dn, addB, shB, delB);
-      const panel = mk('div', 'tt-fadd');
-      panel.hidden = true;
-      const inp = mk('input');
-      inp.placeholder = '@tên hoặc dán link video TikTok';
-      const addGo = mk('button', 'b sm', 'Thêm');
-      addGo.type = 'button';
-      const addIt = () => {
-        const v = inp.value.trim();
-        if (/^(https?:\/\/)?(vm|vt)\.tiktok\.com/i.test(v)) return toast('Link rút gọn chưa dùng được. Hãy dán link đầy đủ dạng tiktok.com/@tên/video/…');
-        const id = tid(v);
-        let k = '';
-        if (id) k = `v:${id}`;
-        else {
-          const n = ttName(norm(v) || v) || v.replace(/^@/, '');
-          if (/^[A-Za-z0-9._]{2,}$/.test(n)) k = `c:${n}`;
-        }
-        if (!k) return toast('Nhập @tên TikTok hoặc link video hợp lệ.');
-        ttQSave([k, ...ttQ().filter((x) => x !== k)]);
-        inp.value = '';
-        panel.hidden = true;
-        build(true);
-      };
-      addGo.onclick = addIt;
-      inp.onkeydown = (e) => { if (e.key === 'Enter') addIt(); e.stopPropagation(); };
-      panel.append(inp, addGo);
-      stage.append(feed, side, panel);
-      root.append(bar, stage);
-      document.body.append(root);
-      if (window.DuetSyncMobileNavigation) window.DuetSyncMobileNavigation();
-
-      const items = () => {
-        const acc = [me.uid, ...fu].filter((i) => U[i] && ttName(U[i].tt)).map((i) => `c:${ttName(U[i].tt)}`);
-        return [...new Set([...(focus ? [`v:${focus}`] : []), ...ttQ(), ...acc])];
-      };
-      let pages = [];
-      let idx = 0;
-      const curK = () => (pages[idx] ? pages[idx].dataset.k : '');
-      const load = (p) => {
-        if (p.dataset.on === '1') return;
-        p.dataset.on = '1';
-        const k = p.dataset.k;
-        p.replaceChildren();
-        if (k.startsWith('v:')) {
-          const f = mk('iframe');
-          f.src = `https://www.tiktok.com/embed/v2/${k.slice(2)}`;
-          f.allow = 'autoplay;fullscreen;encrypted-media';
-          f.allowFullscreen = true;
-          f.title = 'TikTok';
-          p.append(f);
-        } else {
-          const n = k.slice(2);
-          const w = mk('div', 'cr');
-          w.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${n}" data-unique-id="${n}" data-embed-type="creator" style="max-width:780px;min-width:288px"><section><a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@${n}?refer=creator_embed">@${n}</a></section></blockquote>`;
-          p.append(w);
-          loadTT();
-        }
-      };
-      const unload = (p) => {
-        if (p.dataset.on !== '1') return;
-        p.dataset.on = '0';
-        p.replaceChildren(mk('div', 'tt-ph', 'Đang tải…'));
-      };
-      const io = new IntersectionObserver((es) => {
-        es.forEach((e) => {
-          if (e.isIntersecting && e.intersectionRatio > 0.55) {
-            idx = pages.indexOf(e.target);
-            load(e.target);
-            pages.forEach((p, i) => { if (Math.abs(i - idx) > 1) unload(p); });
-            upd();
-          }
-        });
-      }, { root: feed, threshold: [0.55, 0.9] });
-      const upd = () => {
-        cnt.textContent = pages.length ? `${idx + 1} / ${pages.length}` : '';
-        const k = curK();
-        shB.hidden = !(k && k.startsWith('v:'));
-        delB.hidden = !(k && ttQ().includes(k));
-        up.disabled = idx <= 0;
-        dn.disabled = idx >= pages.length - 1;
-      };
-      const go2 = (d) => {
-        const p = pages[Math.max(0, Math.min(pages.length - 1, idx + d))];
-        if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-      const build = (top) => {
-        pages.forEach((p) => io.unobserve(p));
-        feed.replaceChildren();
-        const list = items();
-        pages = list.map((k) => {
-          const p = mk('div', 'ttp');
-          p.dataset.k = k;
-          p.append(mk('div', 'tt-ph', 'Đang tải…'));
-          feed.append(p);
-          io.observe(p);
-          return p;
-        });
-        if (!pages.length) {
-          const p = mk('div', 'ttp');
-          p.append(mk('p', 'tt-ph', 'Chưa có gì để xem. Bấm ＋ để dán link video hoặc @tên TikTok.'));
-          feed.append(p);
-          panel.hidden = false;
-        }
-        idx = 0;
-        feed.scrollTop = 0;
-        upd();
-        if (top && pages[0]) load(pages[0]);
-      };
-      const key = (e) => {
-        if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-        if (e.key === 'Escape') closeTT();
-        else if (e.key === 'ArrowDown') { e.preventDefault(); go2(1); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); go2(-1); }
-      };
-      document.addEventListener('keydown', key);
-      ttFull = { root, io, key, ov: document.body.style.overflow, refresh: () => {} };
-      document.body.style.overflow = 'hidden';
-      build(true);
-    };
-    const dTT = () => {};
-    $('tsv').onclick = () => {
-      const x = saveTT($('ta').value);
-      if (!x) return toast('Nhập @tên hoặc link TikTok hợp lệ.');
-      toast('Đã lưu tài khoản TikTok');
-    };
-    $('tton').onclick = () => openTT();
     /* ===== Nhạc gợi ý (admin quản lý), Kho meme, tìm bạn, giao diện kính, tuyết ===== */
     const yid = (u) => ((u || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
     const yurl = (id) => `https://www.youtube.com/watch?v=${id}`;
@@ -8284,7 +8082,7 @@ const GlassFX = (() => {
   let el = null, x = 0, y = 0, pressed = false, frame = 0, releaseTimer = 0, fingerMoved = false;
 
   const preference = () => { try { return localStorage.getItem('twFx'); } catch { return null; } };
-  const isLite = () => { const p = preference(); return p ? p === 'lite' : solid.matches || weak; };
+  const isLite = () => { const p = preference(); return p ? p === 'lite' : true; };
 
   const release = () => {
     clearTimeout(releaseTimer);
@@ -8718,42 +8516,46 @@ const MathKit = (() => {
       refresh();
     };
 
-    const tabs = mk('div', 'math-bar');
+    const COMPACT_ITEMS = [
+      ...SETS['Công thức'].slice(0, 9),
+      SETS['Công thức'][13],
+      ...SETS['Cơ bản'].slice(0, 10),
+      SETS['Cơ bản'][20],
+    ];
     const keys = mk('div', 'math-keys');
+    keys.style.cssText = 'grid-template-columns:repeat(auto-fill,minmax(40px,1fr));max-height:112px;gap:4px';
     keys.setAttribute('role', 'group');
-    keys.setAttribute('aria-label', 'Bảng ký hiệu toán học');
-    const show = (name) => {
-      tabs.querySelectorAll('.chip').forEach((c) => { c.classList.toggle('on', c.dataset.set === name); c.setAttribute('aria-pressed', String(c.dataset.set === name)); });
-      keys.replaceChildren(...SETS[name].map((item) => {
-        const k = btn(`math-key${item.wide ? ' wide' : ''}`, item.label);
-        k.title = item.name;
-        k.setAttribute('aria-label', `Chèn ${item.name}`);
-        k.onclick = () => {
-          const tplDef = TEMPLATE_MAP[item.label];
-          if (tplDef) {
-            blocks.push({ kind: tplDef.kind, vals: [...tplDef.vals] });
-            renderBlocks();
-            return;
-          }
-          if (blocks.length > 0 && item.plain) {
-            blocks.push({ kind: 'op', label: item.plain, tex: item.tex || item.plain });
-            renderBlocks();
-            return;
-          }
-          if (!insert(field, item)) toast('Nội dung đã đạt giới hạn ký tự.');
-        };
-        return k;
-      }));
-    };
-    Object.keys(SETS).forEach((name) => { const c = btn('chip', name); c.dataset.set = name; c.onclick = () => show(name); tabs.append(c); });
-    const help = mk('p', 'mut math-help', 'Chọn công thức ở mục "Công thức" để hiện các ô nhập trực quan (không cần gõ mã).');
-    panel.append(tabs, keys, builder, help);
+    keys.setAttribute('aria-label', 'Công thức & ký hiệu toán');
+    keys.replaceChildren(...COMPACT_ITEMS.map((item) => {
+      const k = btn(`math-key${item.wide ? ' wide' : ''}`, item.label);
+      k.style.cssText = 'min-height:34px;font-size:.92rem;border-radius:10px';
+      k.title = item.name;
+      k.setAttribute('aria-label', `Chèn ${item.name}`);
+      k.onclick = () => {
+        const tplDef = TEMPLATE_MAP[item.label];
+        if (tplDef) {
+          blocks.push({ kind: tplDef.kind, vals: [...tplDef.vals] });
+          renderBlocks();
+          return;
+        }
+        if (blocks.length > 0 && item.plain) {
+          blocks.push({ kind: 'op', label: item.plain, tex: item.tex || item.plain });
+          renderBlocks();
+          return;
+        }
+        if (!insert(field, { plain: item.plain || item.label, tex: item.plain || item.label, name: item.name })) {
+          toast('Nội dung đã đạt giới hạn ký tự.');
+        }
+      };
+      return k;
+    }));
+    vPreview.hidden = true;
+    panel.append(keys, builder);
     const preview = mk('div', 'math-preview');
     preview.hidden = true;
     const out = mk('div');
-    preview.append(mk('small', '', 'Xem trước bài viết'), out);
+    preview.append(mk('small', '', 'Xem trước'), out);
     host.append(bar, panel, preview);
-    show('Công thức');
 
     const keep = (e) => { if (e.target.closest('.math-key') && document.activeElement === field) e.preventDefault(); };
     panel.addEventListener('mousedown', keep);
@@ -9396,6 +9198,7 @@ function createStreakFlow() {
   let sparkT = null;
   let cntT = null;
   let snowT = null;
+  let snowClearT = null;
   let currentStatus = null;
   let onCommit = null;
   let onClose = null;
@@ -9456,18 +9259,20 @@ function createStreakFlow() {
 
   function snowOn() {
     clearInterval(snowT);
+    clearTimeout(snowClearT);
     const b = $('snow');
     b.style.opacity = 1;
     $('frost').classList.add('on');
-    for (let i = 0; i < 26; i++) flake(b, true);
-    snowT = setInterval(() => { flake(b); flake(b); }, 230);
+    for (let i = 0; i < 14; i++) flake(b, true);
+    snowT = setInterval(() => { flake(b); }, 420);
   }
 
   function snowOff() {
     clearInterval(snowT);
+    clearTimeout(snowClearT);
     $('frost').classList.remove('on');
     $('snow').style.opacity = 0;
-    setTimeout(() => { $('snow').innerHTML = ''; }, 1300);
+    snowClearT = setTimeout(() => { $('snow').innerHTML = ''; }, 1300);
   }
 
   function bounds() {
@@ -9536,8 +9341,8 @@ function createStreakFlow() {
     $('t4s').textContent = 'Ấm áp trở lại rồi — đây là lời chúc dành cho bạn ✨';
     $('mt').textContent = MSGS[Math.floor(Math.random() * MSGS.length)].replace(/\{n\}/g, () => name);
     $('msg').classList.add('show');
-    sparks(52);
-    sparkT = setInterval(() => sparks(6), 220);
+    sparks(18);
+    sparkT = setInterval(() => sparks(3), 420);
     if (days >= 3) {
       let c = 0;
       const sp = Math.max(1, Math.ceil(days / 50));
@@ -9685,7 +9490,7 @@ function createStreakFlow() {
 
   lighter.onpointerdown = (e) => {
     e.preventDefault();
-    lighter.setPointerCapture(e.pointerId);
+    try { lighter.setPointerCapture(e.pointerId); } catch {}
     sparkLighter();
     drag = { sx: e.clientX - dx, sy: e.clientY - dy };
     lighter.classList.add('drag');
