@@ -382,7 +382,7 @@ main {
   min-height: calc(100vh - 100px);
   padding: 22px 16px calc(32px + env(safe-area-inset-bottom, 0px));
 }
-.view { display: none; max-width: 1020px; margin: auto; animation: fadeIn 0.2s ease; }
+.view { display: none; width: 100%; max-width: 100%; margin: 0; animation: fadeIn 0.2s ease; }
 .view.on { display: block; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 920px; }
 .home-tile { min-height: 106px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; border: 1px solid var(--bd); border-radius: 18px; color: var(--ink); background: var(--sf); box-shadow: var(--sh); cursor: pointer; transition: transform .18s,border-color .18s; }
@@ -835,7 +835,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 }
 /* Desktop: dàn 2 cột cho các danh sách dài để đỡ phải lướt nhiều */
 @media (min-width: 980px) {
-  .view { max-width: 1320px; }
+  .view { max-width: 100%; }
   #announcementList, #publicAnnouncementList {
     column-count: 2; column-gap: 16px;
   }
@@ -863,7 +863,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
   body.in .tab span, body.in .tab.on span { display: none; }
   body.in .tab.on { color: var(--ac); background: color-mix(in srgb, var(--ac) 13%, var(--sf)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 28%, transparent); }
   body.in main { padding-left: 78px; padding-right: 12px; min-height: calc(var(--tw-vvh, 100dvh) - 48px); }
-  body.in main>section { max-width: 1020px; }
+  body.in main>section { max-width: 100%; }
   body.in.mobile-nav-collapsed #tabs { transform: translateX(calc(-100% - 12px)); opacity: 0; visibility: hidden; pointer-events: none; }
   body.in.mobile-nav-collapsed main { padding-left: 12px; }
   body.in.mobile-nav-collapsed .top { padding-left: 12px; }
@@ -1569,6 +1569,15 @@ body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
   .st-close { top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; }
 }
 
+
+input, textarea, .m, .m span, #ci, #msgs { direction: ltr; unicode-bidi: plaintext; }
+.m { word-break: normal; overflow-wrap: break-word; }
+.chat { height: calc(100dvh - 136px); }
+@media (max-width: 720px) {
+  .chat { height: calc(var(--tw-vvh, 100dvh) - 132px); }
+  .cmp { flex-wrap: wrap; }
+  .cmp input#ci { flex: 1 1 160px; min-width: 140px; }
+}
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -3818,7 +3827,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       localReadAt = {};
     }
 
-    const ts = (x) => (x && x.t ? x.t.toMillis() : Date.now());
+    const toMs = (t, fb = 0) => (t && typeof t.toMillis === 'function' ? t.toMillis() : typeof t === 'number' ? t : fb);
+    const ts = (x) => (x && x.t ? toMs(x.t, Date.now()) : Date.now());
     const rdoc = (s) => s.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })).sort((a, b) => ts(b) - ts(a));
     const ping = (fn) => {
       let first = 1;
@@ -3850,8 +3860,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       readAt: data.readAt || {},
       nicks: data.nicks || {},
       theme: data.theme || null,
-      lit: data.litAt ? data.litAt.toMillis() : profile.lit || 0,
-      seen: data.lastSeen ? data.lastSeen.toMillis() : profile.seen || 0,
+      lit: toMs(data.litAt, profile.lit || 0),
+      seen: toMs(data.lastSeen, profile.seen || 0),
     });
 
     const beat = () => F.updateDoc(UD(me.uid), { lastSeen: F.serverTimestamp(), key: me.key }).catch(() => {});
@@ -4137,8 +4147,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
           priv: x.priv || {},
           nicks: x.nicks || {},
           theme: x.theme || null,
-          lit: x.litAt ? x.litAt.toMillis() : 0,
-          seen: x.lastSeen ? x.lastSeen.toMillis() : 0,
+          lit: toMs(x.litAt, 0),
+          seen: toMs(x.lastSeen, 0),
         };
       });
 
@@ -9263,8 +9273,8 @@ function createStreakFlow() {
     const b = $('snow');
     b.style.opacity = 1;
     $('frost').classList.add('on');
-    for (let i = 0; i < 14; i++) flake(b, true);
-    snowT = setInterval(() => { flake(b); }, 420);
+    for (let i = 0; i < 7; i++) flake(b, true);
+    snowT = setInterval(() => { flake(b); }, 750);
   }
 
   function snowOff() {
@@ -9341,8 +9351,8 @@ function createStreakFlow() {
     $('t4s').textContent = 'Ấm áp trở lại rồi — đây là lời chúc dành cho bạn ✨';
     $('mt').textContent = MSGS[Math.floor(Math.random() * MSGS.length)].replace(/\{n\}/g, () => name);
     $('msg').classList.add('show');
-    sparks(18);
-    sparkT = setInterval(() => sparks(3), 420);
+    sparks(8);
+    sparkT = setInterval(() => sparks(1), 700);
     if (days >= 3) {
       let c = 0;
       const sp = Math.max(1, Math.ceil(days / 50));
