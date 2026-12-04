@@ -290,7 +290,7 @@ h3 { margin: 16px 0 6px; font-size: 0.95rem; }
 .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--mut); cursor: pointer; }
 .check-row input { width: auto; padding: 0; accent-color: var(--ac2); }
 #err { color: #e11d48; min-height: 1.2em; font-weight: 600; font-size: 0.88rem; margin: 0; }
-body.in #auth { display: none; }
+body.in #auth, body.streak-gate #auth { display: none; }
 #app { display: none; }
 body.in #app { display: block; }
 
@@ -731,7 +731,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 #streak-overlay{--a:#ffd3e6;--b:#e2d3ff;--c:#fff1cf;--ink:#4b2a66;--sf:rgba(255,255,255,.82);--bd:#e9b4d6;--sh:rgba(120,60,140,.25);position:fixed;inset:0;z-index:140;overflow:auto;color:var(--ink);font:16px/normal ui-rounded,"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:linear-gradient(160deg,var(--a),var(--b) 50%,var(--c))}
 @media(prefers-color-scheme:dark){#streak-overlay{--a:#3d1f46;--b:#2b2459;--c:#4a3b2c;--ink:#fff0f7;--sf:rgba(50,30,70,.85);--bd:#8a5aa8;--sh:rgba(0,0,0,.5)}}
 
-#streak-overlay:not(.g4) #fx,#streak-overlay:not(.g4) #snow,#streak-overlay:not(.g4) #frost{display:none}
+
 #streak-overlay .screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:56px 24px 24px;text-align:center}
 #streak-overlay .screen.on{display:flex;animation:stIn .5s ease}
 @keyframes stIn{from{opacity:0}to{opacity:1}}#streak-overlay h1{font-size:clamp(1.4rem,3.2vw,2.2rem);margin:0;line-height:1.3;max-width:900px}
@@ -763,7 +763,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 #streak-overlay .gift.open .lid{transform:translateY(-70px) rotateX(-65deg);opacity:0}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
 #fx span{position:absolute;bottom:-40px;animation:rise linear forwards;filter:drop-shadow(0 0 6px #ffb300)}
-@keyframes rise{to{transform:translate(var(--dx),-115vh) rotate(var(--r));opacity:0}}#streak-overlay .stage{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,60px);width:100%;max-width:900px;margin:10px 0;padding:clamp(18px,3vw,40px);min-height:clamp(260px,42vh,400px);border:2px dashed var(--bd);border-radius:28px;background:rgba(255,255,255,.18)}
+@keyframes rise{0%{transform:translate(0,0) scale(.7);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-115vh) rotate(var(--r)) scale(1.2);opacity:0}}#streak-overlay .stage{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,60px);width:100%;max-width:900px;margin:10px 0;padding:clamp(18px,3vw,40px);min-height:clamp(260px,42vh,400px);border:2px dashed var(--bd);border-radius:28px;background:rgba(255,255,255,.18)}
 #streak-overlay .hero{display:block;height:auto;width:clamp(120px,30vw,300px);filter:drop-shadow(0 10px 14px var(--sh));transform-origin:50% 100%;animation:sway 2.6s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}#streak-overlay .lighter{background:none;border:0;padding:6px;cursor:grab;width:clamp(48px,7vw,70px);transition:filter .3s;border-radius:12px;touch-action:none;position:relative;z-index:5;transform:translate(var(--x,0px),var(--y,0px))}
 #streak-overlay .lighter svg{display:block;transition:transform .2s}
@@ -779,7 +779,7 @@ body.in:has(#v-tt.on) #ttback { display: inline-flex; }
 #snow,#frost{position:fixed;inset:0;pointer-events:none;transition:opacity 1.2s}
 #snow{z-index:58;overflow:hidden}
 #snow span{position:absolute;top:-40px;color:#fff;text-shadow:0 0 4px #3a9ae0,0 0 9px #3a9ae0;animation:fall linear forwards}
-@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}#frost{z-index:57;opacity:0;box-shadow:inset 0 0 90px 30px rgba(120,200,255,.55),inset 0 0 220px 40px rgba(170,225,255,.35);background:radial-gradient(ellipse at center,transparent 55%,rgba(200,235,255,.28))}
+@keyframes fall{0%{transform:translate(0,0) rotate(0deg);opacity:.95}100%{transform:translate(var(--dx),112vh) rotate(var(--r));opacity:.35}}#frost{z-index:57;opacity:0;box-shadow:inset 0 0 90px 30px rgba(120,200,255,.55),inset 0 0 220px 40px rgba(170,225,255,.35);background:radial-gradient(ellipse at center,transparent 55%,rgba(200,235,255,.28))}
 #frost.on{opacity:1;animation:chill 3.5s ease-in-out infinite}
 @keyframes chill{50%{box-shadow:inset 0 0 120px 45px rgba(120,200,255,.7),inset 0 0 260px 60px rgba(170,225,255,.45)}}#streak-overlay .acc{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--sf);border:2px solid var(--bd);border-radius:999px;padding:8px 20px 8px 10px;font-weight:800;text-align:left;box-shadow:0 6px 16px var(--sh);transition:transform .2s}
 #streak-overlay .acc:hover{transform:scale(1.04)}
@@ -1275,7 +1275,7 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 /* ---- Intro Duet (mọi animation đều hữu hạn, chỉ dùng transform/opacity) ---- */
 #Duet-intro{position:fixed;inset:0;z-index:300;display:grid;place-items:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#16305c 0%,#0f1a30 70%);color:#fff;opacity:1;transition:opacity .7s var(--ease),transform .7s var(--ease),visibility .7s}
 #Duet-intro[hidden]{display:none!important}
-#Duet-intro.ti-exit{opacity:0;transform:scale(1.06);visibility:hidden}
+#Duet-intro.ti-exit{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
 .iv-orb{position:absolute;border-radius:50%;filter:blur(36px);opacity:0;will-change:transform,opacity;animation:ivOrb 2.6s var(--ease) forwards}
 .iv-o1{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,#1F6FEB 0%,transparent 66%)}
 .iv-o2{width:42vmax;height:42vmax;right:-12vmax;bottom:-12vmax;background:radial-gradient(circle,#6CB8F0 0%,transparent 66%);animation-delay:.2s}
@@ -1537,6 +1537,32 @@ body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
   border-radius: 10px !important;
   font-size: 1rem !important;
   font-weight: 800;
+}
+
+
+.iv-orb, .iv-pane, .iv-beam, .iv-stage { pointer-events: none; }
+.ti-skip { pointer-events: auto; z-index: 10; }
+#streak-overlay .tcard, #streak-overlay .gift { position: relative; z-index: 5; pointer-events: auto; }
+
+/* Full Mobile Optimization across all views */
+@media (max-width: 720px) {
+  .b, .chip, .auth-tab { min-height: 40px; }
+  .b.sm, .chip.sm { min-height: 36px; }
+  .card { padding: 14px; border-radius: 20px; }
+  .phd { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: -42px; }
+  .phd .nb, .phd .pbox { width: 100%; }
+  .fd { grid-template-columns: 1fr; }
+  .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .mg-hub { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+  .mgrid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  #mg-multi .row { flex-direction: column; align-items: stretch; }
+  #mg-multi .row select, #mg-multi .row input, #mg-multi .row button { width: 100%; }
+  .hw-reply-box .row { flex-direction: column; align-items: stretch; }
+  .hw-reply-box .row button { width: 100%; }
+  .cmp { gap: 4px; padding: 8px; }
+  .cmp .ib { padding: 6px; }
+  #streak-overlay .grid { grid-template-columns: repeat(2, minmax(0, 140px)); }
+  .st-close { top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; }
 }
 
 </style>
@@ -3264,6 +3290,10 @@ function initNavigation() {
     });
   });
 
+  if (matchMedia('(max-width: 720px)').matches) {
+    document.body.classList.add('mobile-nav-collapsed');
+    syncMobileNavigation();
+  }
   $('md').onclick = (e) => { if (e.target.id === 'md') cl(); };
 }
 
@@ -3448,8 +3478,6 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       } else if (type === 'intro') {
         const d = Math.max(0, Math.min(9999, parseInt(days, 10) || 0));
         patch.days = d;
-        patch.streakDay = today;
-        patch.introDay = today;
         result.days = d;
       } else if (type === 'lit') {
         const d = Math.max(0, Math.min(9999, parseInt(days, 10) || 0));
@@ -3738,8 +3766,18 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       introDay: data.introDay || '',
       admin: isAd,
     };
-    document.body.classList.add('in');
-    dynamicIsland.show();
+    await Intro.waitIntro();
+    const eff = getEffectiveStreak(data);
+    const needsStreak = !eff.checkedInToday && data.introDay !== eff.today;
+    if (needsStreak) {
+      document.body.classList.add('streak-gate');
+    } else {
+      document.body.classList.remove('streak-gate');
+      document.body.classList.add('in');
+      if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('mobile-nav-collapsed');
+      if (window.DuetSyncMobileNavigation) window.DuetSyncMobileNavigation();
+      dynamicIsland.show();
+    }
     streakFlow.setName(me.name);
     live(data);
     initPasswordChange();
@@ -3876,7 +3914,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         const saved = result.data || {};
         const profile = MY();
         if (type === 'open') profile.giftDay = saved.today;
-        else if (type === 'intro') Object.assign(profile, { days: saved.days, streakDay: saved.today, introDay: saved.today });
+        else if (type === 'intro') Object.assign(profile, { days: saved.days });
         else if (type === 'lit') Object.assign(profile, { days: saved.days, streakDay: saved.today, introDay: saved.today });
         updateStreakHeader();
         return saved;
@@ -3885,7 +3923,17 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         throw e;
       }
     });
+    const revealMainApp = () => {
+      document.body.classList.remove('streak-gate');
+      if (!document.body.classList.contains('in')) {
+        document.body.classList.add('in');
+        if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('mobile-nav-collapsed');
+        if (window.DuetSyncMobileNavigation) window.DuetSyncMobileNavigation();
+        dynamicIsland.show();
+      }
+    };
     streakFlow.setCloseHandler(() => {
+      revealMainApp();
       const uDoc = MY();
       if (uDoc) {
         promptMissingBirthdayIfNeeded(uDoc);
@@ -4029,6 +4077,10 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       if (nowVNDay !== lastCheckedVNDay) {
         lastCheckedVNDay = nowVNDay;
         updateStreakHeader();
+        const eff = getEffectiveStreak(MY());
+        if (!eff.checkedInToday && $('streak-overlay').hidden) {
+          streakFlow.play(MY());
+        }
       }
     }, 30000);
 
@@ -4040,6 +4092,22 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       if (!U[me.uid].pid && d.pid) U[me.uid].pid = d.pid;
     };
     seedSelf();
+    const checkStreakOnEnter = (uDoc) => {
+      if (!uDoc || streakPromptedThisSession) return;
+      streakPromptedThisSession = true;
+      const eff = getEffectiveStreak(uDoc);
+      if (!eff.checkedInToday && uDoc.introDay !== eff.today) {
+        document.body.classList.add('streak-gate');
+        streakFlow.play(uDoc);
+      } else {
+        revealMainApp();
+        promptMissingBirthdayIfNeeded(uDoc);
+        if (uDoc.bday && isValidBirthday(uDoc.bday.day, uDoc.bday.month)) {
+          promptPermissionsIfNeeded();
+        }
+      }
+    };
+    checkStreakOnEnter(U[me.uid]);
     F.onSnapshot(C('profiles'), (s) => {
       const prevIds = new Set(Object.keys(U));
       const nextU = {};
@@ -4098,21 +4166,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         }
       });
 
-      if (U[me.uid]) {
-        const uDoc = U[me.uid];
-        if (!streakPromptedThisSession) {
-          streakPromptedThisSession = true;
-          const eff = getEffectiveStreak(uDoc);
-          if (!eff.checkedInToday && uDoc.introDay !== eff.today) {
-            streakFlow.play(uDoc);
-          } else {
-            promptMissingBirthdayIfNeeded(uDoc);
-            if (uDoc.bday && isValidBirthday(uDoc.bday.day, uDoc.bday.month)) {
-              promptPermissionsIfNeeded();
-            }
-          }
-        }
-      }
+      if (U[me.uid]) checkStreakOnEnter(U[me.uid]);
 
       try { syncPublicSelf(); } catch {}
       calc();
@@ -8185,32 +8239,33 @@ const INTRO_SESSION_KEY = 'Duet_intro_seen';
 let timer = 0;
 
 /** Intro Duet (~3s). Không chặn tải dữ liệu, không tự phát âm thanh, có nút bỏ qua và phát lại. */
+let introResolve = null;
+let introPromise = Promise.resolve();
 function runDuetIntro({ force = false } = {}) {
   const overlay = $('Duet-intro');
   const skipBtn = $('ti-skip');
-  if (!overlay) return;
-  try {
-    if (!force && sessionStorage.getItem(INTRO_SESSION_KEY) === '1') { overlay.hidden = true; return; }
-    sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-  } catch {}
+  if (!overlay) return Promise.resolve();
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   clearTimeout(timer);
   overlay.classList.remove('ti-exit');
-  overlay.hidden = true; void overlay.offsetWidth; overlay.hidden = false; // khởi động lại animation
+  overlay.hidden = true; void overlay.offsetWidth; overlay.hidden = false;
   let finished = false;
+  introPromise = new Promise((res) => { introResolve = res; });
   const finish = () => {
     if (finished) return;
     finished = true;
     clearTimeout(timer);
     overlay.classList.add('ti-exit');
-    setTimeout(() => { overlay.hidden = true; overlay.classList.remove('ti-exit'); }, 720);
+    if (introResolve) { introResolve(); introResolve = null; }
+    setTimeout(() => { overlay.hidden = true; overlay.classList.remove('ti-exit'); }, 650);
   };
   if (skipBtn) skipBtn.onclick = finish;
   overlay.onkeydown = (e) => { if (e.key === 'Escape') finish(); };
-  timer = setTimeout(finish, reduced ? 1200 : 3000);
+  timer = setTimeout(finish, reduced ? 1000 : 2600);
+  return introPromise;
 }
 
-return { runDuetIntro };
+return { runDuetIntro, waitIntro: () => introPromise };
 })();
 
 // Liquid Glass: ánh sáng + khúc xạ đi theo chuột/ngón tay. Một bộ listener passive dùng chung, mỗi khung hình ghi tối đa một lần.
@@ -8314,7 +8369,7 @@ const GlassFX = (() => {
   const apply = () => {
     const lite = isLite();
     root.dataset.fx = lite ? 'lite' : 'full';
-    canRefract = !lite && !calm.matches && chromium && (navigator.deviceMemory || 8) >= 4;
+    canRefract = !lite && !calm.matches && chromium && mq('(hover: hover) and (pointer: fine)').matches && (navigator.deviceMemory || 8) >= 4;
     if (lite || calm.matches) release();
     useRefraction();
     // Tạo bản đồ khúc xạ lúc trình duyệt rảnh để không làm chậm lần tải đầu.
@@ -8700,8 +8755,7 @@ const MathKit = (() => {
     host.append(bar, panel, preview);
     show('Công thức');
 
-    const keep = (e) => { if (e.target.closest('button') && document.activeElement === field) e.preventDefault(); };
-    panel.addEventListener('pointerdown', keep);
+    const keep = (e) => { if (e.target.closest('.math-key') && document.activeElement === field) e.preventDefault(); };
     panel.addEventListener('mousedown', keep);
 
     let queued = 0;
@@ -9356,27 +9410,52 @@ function createStreakFlow() {
   function sparks(n) {
     const e = ['🔥', '⭐', '✨', '💫', '🌟', '🔥', '☀️', '🧡', '✦'];
     const fx = $('fx');
+    const h = (window.innerHeight || 800) + 140;
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
-      const d = 3 + Math.random() * 3;
+      const d = (2.6 + Math.random() * 2.4) * 1000;
+      const delay = Math.random() * 900;
+      const dxVal = Math.random() * 180 - 90;
+      const rot = Math.random() * 360 - 180;
       s.textContent = e[i % e.length];
-      s.style.cssText = `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 30}px;animation-duration:${d}s;animation-delay:${Math.random() * 1.2}s;--dx:${Math.random() * 160 - 80}px;--r:${Math.random() * 360 - 180}deg;color:#ffc34d`;
-      s.onanimationend = function () { this.remove(); };
+      s.style.cssText = `position:fixed;bottom:-40px;left:${Math.random() * 96}%;font-size:${16 + Math.random() * 26}px;color:#ffc34d;pointer-events:none;will-change:transform,opacity;`;
       fx.appendChild(s);
+      if (s.animate) {
+        const anim = s.animate([
+          { transform: 'translate(0, 0) scale(0.75)', opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          { transform: `translate(${dxVal}px, -${h}px) rotate(${rot}deg) scale(1.25)`, opacity: 0 },
+        ], { duration: d, delay, easing: 'linear', fill: 'forwards' });
+        anim.onfinish = () => s.remove();
+      }
+      setTimeout(() => { if (s.isConnected) s.remove(); }, d + delay + 250);
     }
   }
 
   function flake(box, pre) {
     const f = ['❄', '❅', '❆', '•'];
     const s = document.createElement('span');
-    const d = 6 + Math.random() * 6;
+    const d = (5.5 + Math.random() * 5) * 1000;
+    const dxVal = Math.random() * 120 - 60;
+    const rot = Math.random() * 360;
+    const h = (window.innerHeight || 800) + 120;
+    const op = 0.65 + Math.random() * 0.35;
     s.textContent = f[Math.floor(Math.random() * 4)];
-    s.style.cssText = `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 20}px;opacity:${0.6 + Math.random() * 0.4};animation-duration:${d}s;animation-delay:${pre ? -Math.random() * d : 0}s;--dx:${Math.random() * 120 - 60}px;--r:${Math.random() * 360}deg`;
-    s.onanimationend = function () { this.remove(); };
+    s.style.cssText = `position:fixed;top:-40px;left:${Math.random() * 96}%;font-size:${12 + Math.random() * 18}px;opacity:${op};pointer-events:none;will-change:transform,opacity;`;
     box.appendChild(s);
+    if (s.animate) {
+      const anim = s.animate([
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: op },
+        { transform: `translate(${dxVal}px, ${h}px) rotate(${rot}deg)`, opacity: 0.3 },
+      ], { duration: d, easing: 'linear', fill: 'forwards' });
+      if (pre) anim.currentTime = Math.random() * (d * 0.75);
+      anim.onfinish = () => s.remove();
+    }
+    setTimeout(() => { if (s.isConnected) s.remove(); }, d + 250);
   }
 
   function snowOn() {
+    clearInterval(snowT);
     const b = $('snow');
     b.style.opacity = 1;
     $('frost').classList.add('on');
@@ -9663,6 +9742,7 @@ function createStreakFlow() {
       }
       overlay.classList.add('frozen');
       overlay.hidden = false;
+      snowOn();
       if (userDoc && userDoc.giftDay === currentStatus.today) {
         picked = true;
         opened = true;
