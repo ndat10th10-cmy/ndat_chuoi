@@ -1930,6 +1930,75 @@ body.in:has(#v-pomo.on) .notif-corner { display: none !important; }
   .pm-top-links { gap: 4px; }
   .pm-top-right { gap: 4px; }
 }
+
+/* True Zen Mode: ONLY dial visible; move mouse or tap screen to reveal all controls for 2s */
+#v-pomo.zen .pm-top-bar,
+#v-pomo.zen .pm-modes,
+#v-pomo.zen .pm-controls,
+#v-pomo.zen .pm-pills,
+#v-pomo.zen .pm-quote,
+#v-pomo.zen .pm-tasks-sec,
+#v-pomo.zen .pm-dock {
+  transition: opacity .28s ease, transform .28s ease;
+}
+#v-pomo.zen:not(.zen-peek) .pm-top-bar,
+#v-pomo.zen:not(.zen-peek) .pm-modes,
+#v-pomo.zen:not(.zen-peek) .pm-controls,
+#v-pomo.zen:not(.zen-peek) .pm-pills,
+#v-pomo.zen:not(.zen-peek) .pm-quote,
+#v-pomo.zen:not(.zen-peek) .pm-tasks-sec {
+  opacity: 0 !important; pointer-events: none !important; transform: translateY(8px);
+}
+#v-pomo.zen.zen-peek .pm-top-bar,
+#v-pomo.zen.zen-peek .pm-modes,
+#v-pomo.zen.zen-peek .pm-controls,
+#v-pomo.zen.zen-peek .pm-pills,
+#v-pomo.zen.zen-peek .pm-quote,
+#v-pomo.zen.zen-peek .pm-tasks-sec,
+#v-pomo.zen.zen-peek .pm-dock {
+  opacity: 1 !important; pointer-events: auto !important; transform: translateY(0) !important;
+}
+#v-pomo.zen.zen-peek .pm-dock { transform: translate(-50%, 0) !important; }
+
+/* Medallion Badges (matching Pomodoro-Focus-Timer.io) */
+.pm-badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; margin-bottom: 10px; }
+.pm-medal-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.pm-medal {
+  position: relative; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 1.35rem;
+  background: radial-gradient(circle at 35% 30%, #2a2a32, #16161b);
+  border: 2px solid rgba(255,255,255,0.12);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.08), 0 4px 10px rgba(0,0,0,0.45);
+  filter: grayscale(1); opacity: 0.55; transition: transform .15s, filter .2s, opacity .2s;
+}
+.pm-medal-item.unlocked .pm-medal {
+  filter: none; opacity: 1; border-color: var(--pm-ac);
+  box-shadow: 0 0 16px var(--pm-glow), inset 0 2px 4px rgba(255,255,255,0.2);
+}
+.pm-medal-lock {
+  position: absolute; right: -2px; bottom: -2px; width: 17px; height: 17px; border-radius: 50%;
+  background: #141418; border: 1px solid rgba(255,255,255,0.2); font-size: 0.55rem; display: grid; place-items: center;
+}
+.pm-medal-item.unlocked .pm-medal-lock { display: none; }
+.pm-medal-name { font-size: 0.68rem; line-height: 1.2; color: rgba(255,255,255,0.68); }
+.pm-medal-item.unlocked .pm-medal-name { color: #fff; font-weight: 600; }
+
+/* Audio Tile Mixer Layout */
+.pm-sound-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pm-sound-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 10px 6px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.1);
+  background: #1b1b20; color: rgba(255,255,255,0.82); font-size: 0.74rem; font-weight: 600;
+  cursor: pointer; text-align: center; transition: background .15s, border-color .15s;
+}
+.pm-sound-tile span.ico { font-size: 1.25rem; line-height: 1; }
+.pm-sound-tile.on { border-color: var(--pm-ac); background: color-mix(in srgb, var(--pm-ac) 16%, #1b1b20); color: #fff; }
+.pm-radio-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border-radius: 12px; background: #1b1b20; border: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer; text-align: left; width: 100%; color: #fff; transition: border-color .15s, background .15s;
+}
+.pm-radio-card:hover { border-color: var(--pm-ac); background: #222229; }
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -6410,18 +6479,36 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       };
       const PRESETS = [[25,5,15], [50,10,20], [52,17,25], [15,3,10], [90,20,30]];
       const BADGES = [
-        { id: 'm1', cat: 'Cột mốc', icon: '🍅', name: 'Lần đầu tập trung', req: (s) => s.totalCount >= 1 },
+        { id: 'm1', cat: 'Cột mốc', icon: '🎯', name: 'Lần đầu tập trung', req: (s) => s.totalCount >= 1 },
         { id: 'm2', cat: 'Cột mốc', icon: '⚡', name: 'Bắt đầu nóng máy', req: (s) => s.totalCount >= 5 },
-        { id: 'm3', cat: 'Cột mốc', icon: '🧺', name: 'Giỏ cà chua', req: (s) => s.totalCount >= 15 },
-        { id: 'm4', cat: 'Cột mốc', icon: '⏱️', name: 'Anh hùng 1 giờ', req: (s) => s.totalMins >= 60 },
-        { id: 'm5', cat: 'Cột mốc', icon: '🏆', name: 'Nghìn phút vàng', req: (s) => s.totalMins >= 1000 },
+        { id: 'm3', cat: 'Cột mốc', icon: '🧺', name: 'Giỏ cà chua', req: (s) => s.totalCount >= 10 },
+        { id: 'm4', cat: 'Cột mốc', icon: '🥫', name: 'Tập trung đóng hộp', req: (s) => s.totalCount >= 25 },
+        { id: 'm5', cat: 'Cột mốc', icon: '🌱', name: 'Nông dân cà chua', req: (s) => s.totalCount >= 50 },
+        { id: 'm6', cat: 'Cột mốc', icon: '🍂', name: 'Mùa thu hoạch', req: (s) => s.totalCount >= 100 },
+        { id: 'm7', cat: 'Cột mốc', icon: '🏛️', name: 'Đế chế cà chua', req: (s) => s.totalCount >= 250 },
+        { id: 'm8', cat: 'Cột mốc', icon: '⏱️', name: 'Anh hùng một giờ', req: (s) => s.totalMins >= 60 },
+        { id: 'm9', cat: 'Cột mốc', icon: '☀️', name: 'Nghìn mặt trời', req: (s) => s.totalMins >= 1000 },
+        { id: 'm10', cat: 'Cột mốc', icon: '⏳', name: 'Chúa tể thời gian', req: (s) => s.totalMins >= 3000 },
+        { id: 'm11', cat: 'Cột mốc', icon: '🪶', name: 'Bậc thầy thời gian', req: (s) => s.totalMins >= 5000 },
+        { id: 'm12', cat: 'Cột mốc', icon: '👑', name: 'Bách phu trưởng', req: (s) => s.totalCount >= 150 },
         { id: 's1', cat: 'Chuỗi ngày', icon: '🔥', name: 'Đang bốc lửa', req: (s) => s.streak >= 3 },
-        { id: 's2', cat: 'Chuỗi ngày', icon: '⚔️', name: 'Chiến binh tuần', req: (s) => s.streak >= 7 },
+        { id: 's2', cat: 'Chuỗi ngày', icon: '⚔️', name: 'Chiến binh tuần lễ', req: (s) => s.streak >= 7 },
         { id: 's3', cat: 'Chuỗi ngày', icon: '🌙', name: 'Nửa tháng bền bỉ', req: (s) => s.streak >= 14 },
+        { id: 's4', cat: 'Chuỗi ngày', icon: '🏆', name: 'Bậc thầy của tháng', req: (s) => s.streak >= 30 },
+        { id: 's5', cat: 'Chuỗi ngày', icon: '🌕', name: 'Hai mùa trăng', req: (s) => s.streak >= 60 },
+        { id: 's6', cat: 'Chuỗi ngày', icon: '💥', name: 'Phá đảo mục tiêu', req: (s) => s.todayCount >= s.dailyGoal },
+        { id: 's7', cat: 'Chuỗi ngày', icon: '🏹', name: 'Xạ thủ', req: (s) => s.todayCount >= 4 },
+        { id: 's8', cat: 'Chuỗi ngày', icon: '🛡️', name: 'Ý chí thép', req: (s) => s.streak >= 10 },
         { id: 't1', cat: 'Khung giờ', icon: '🌅', name: 'Chim dậy sớm', req: (s) => !!s.earlyBird },
-        { id: 't2', cat: 'Khung giờ', icon: '🦉', name: 'Cú đêm', req: (s) => !!s.nightOwl },
-        { id: 'p1', cat: 'Phương pháp', icon: '🧠', name: 'Làm việc sâu 45p+', req: (s) => !!s.deep45 },
-        { id: 'p2', cat: 'Phương pháp', icon: '💎', name: 'Bậc thầy thời gian', req: (s) => s.totalCount >= 40 },
+        { id: 't2', cat: 'Khung giờ', icon: '🌄', name: 'Tuần tra bình minh', req: (s) => !!s.earlyBird && s.totalCount >= 5 },
+        { id: 't3', cat: 'Khung giờ', icon: '🕛', name: 'Anh hùng giờ trưa', req: (s) => (s.hours?.[12] || 0) >= 25 },
+        { id: 't4', cat: 'Khung giờ', icon: '🦉', name: 'Cú đêm', req: (s) => !!s.nightOwl },
+        { id: 't5', cat: 'Khung giờ', icon: '🕯️', name: 'Đèn sách khuya', req: (s) => !!s.nightOwl && s.totalCount >= 5 },
+        { id: 't6', cat: 'Khung giờ', icon: '🌗', name: 'Mặt trời & Mặt trăng', req: (s) => !!s.earlyBird && !!s.nightOwl },
+        { id: 'p1', cat: 'Phương pháp', icon: '🏃', name: 'Tay chạy đường dài', req: (s) => s.focus >= 50 && s.totalCount >= 1 },
+        { id: 'p2', cat: 'Phương pháp', icon: '💼', name: 'Dân văn phòng', req: (s) => s.focus === 25 && s.totalCount >= 4 },
+        { id: 'p3', cat: 'Phương pháp', icon: '📖', name: 'Một tiết học', req: (s) => !!s.deep45 },
+        { id: 'p4', cat: 'Phương pháp', icon: '🌊', name: 'Nhịp ultradian', req: (s) => s.focus >= 90 && s.totalCount >= 1 },
       ];
       const PUBLIC_ROOMS = [
         { id: 'sprint', icon: '⚡', name: 'Chạy nước rút', tag: '15/5', desc: 'Những đợt 15 phút ngắn', focus: 15, short: 5 },
@@ -6860,21 +6947,26 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             const q = sIn.value.trim().toLowerCase();
             mBody.replaceChildren();
             if (audioSubTab === 'ambient') {
+              const syncRow = mk('label', 'pm-mix-row');
+              const syncChk = document.createElement('input'); syncChk.type = 'checkbox'; syncChk.checked = !!st.syncSound;
+              syncChk.onchange = () => { st.syncSound = syncChk.checked; save(); };
+              syncRow.append(mk('span', '', '⏱️ Âm thanh chạy theo đồng hồ'), syncChk);
+
               const qGrid = mk('div', 'pm-sound-grid');
-              [['☕ Cà phê mưa', { rain: 0.6, cafe: 0.4 }], ['🌲 Rừng sáng', { forest: 0.6, birds: 0.45 }], ['📚 Thư viện', { rain: 0.3, wind: 0.25 }], ['🔇 Tắt hết', {}]].forEach(([lb, cfg]) => {
+              [['☕ Cà phê ngày mưa', { rain: 0.6, cafe: 0.4 }], ['🌲 Sáng trong rừng', { forest: 0.6, birds: 0.45 }], ['📚 Thư viện', { rain: 0.3, wind: 0.25 }], ['⛈️ Đêm giông', { rain: 0.85, wind: 0.55 }], ['🏞️ Bên hồ', { stream: 0.6, birds: 0.3 }], ['🔇 Tắt hết', {}]].forEach(([lb, cfg]) => {
                 if (q && !lb.toLowerCase().includes(q)) return;
                 const b = mk('button', 'pm-sound-chip', lb);
                 b.onclick = () => { stopAllAudio(); Object.entries(cfg).forEach(([k, v]) => setMixChannel(k, v)); renderMusicBody(); };
                 qGrid.append(b);
               });
-              const mGrid = mk('div', 'pm-sound-grid');
+              const mGrid = mk('div', 'pm-sound-tiles');
               Object.entries(mixer).forEach(([k, ch]) => {
                 if (q && !ch.name.toLowerCase().includes(q)) return;
-                const b = mk('button', `pm-sound-chip${ch.vol > 0 ? ' on' : ''}`, `<span>${ch.icon} ${ch.name}</span><small>${ch.vol > 0 ? Math.round(ch.vol * 100) + '%' : 'Tắt'}</small>`);
+                const b = mk('button', `pm-sound-tile${ch.vol > 0 ? ' on' : ''}`, `<span class="ico">${ch.icon}</span><span>${ch.name}</span>`);
                 b.onclick = () => { setMixChannel(k, ch.vol > 0 ? 0 : 0.55); renderMusicBody(); };
                 mGrid.append(b);
               });
-              mBody.append(mk('small', '', 'Bản phối nhanh:'), qGrid, mk('small', '', 'Chạm để bật/tắt âm thanh:'), mGrid);
+              mBody.append(syncRow, mk('small', '', 'Bản phối nhanh:'), qGrid, mk('small', '', 'Chạm để phối âm thanh:'), mGrid);
               Object.entries(mixer).filter(([, ch]) => ch.vol > 0).forEach(([k, ch]) => {
                 const row = mk('div', 'pm-mix-row');
                 const rng = document.createElement('input'); rng.type = 'range'; rng.min = 10; rng.max = 100; rng.value = Math.round(ch.vol * 100);
@@ -6897,12 +6989,22 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
               uIn.placeholder = 'Dán link Spotify / YouTube / MP3…'; uIn.style.flex = '1';
               uBt.onclick = () => playExternalLink(uIn.value);
               uRow.append(uIn, uBt);
-              const spGrid = mk('div', 'pm-sound-grid');
+              const spList = mk('div'); spList.style.cssText = 'display:flex;flex-direction:column;gap:6px';
               const allSp = [...(window.DuetSuggestedSpotify || []).map((s) => [`🎧 ${s.title || 'Spotify gợi ý'}`, s.url]), ...SPOTIFY_LIST];
-              allSp.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); spGrid.append(b); });
-              const ytGrid = mk('div', 'pm-sound-grid');
-              LOFI_RADIOS.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); ytGrid.append(b); });
-              mBody.append(uRow, mk('small', '', 'Spotify Tập trung:'), spGrid, mk('small', '', 'Radio Lofi (YouTube):'), ytGrid);
+              allSp.forEach(([lb, u]) => {
+                if (q && !lb.toLowerCase().includes(q)) return;
+                const b = mk('button', 'pm-radio-card');
+                b.innerHTML = `<span><b>${lb}</b><div style="font-size:.72rem;opacity:.65">Spotify Playlist</div></span><span style="color:var(--pm-ac);font-weight:800">▶</span>`;
+                b.onclick = () => playExternalLink(u); spList.append(b);
+              });
+              const ytList = mk('div'); ytList.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+              LOFI_RADIOS.forEach(([lb, u]) => {
+                if (q && !lb.toLowerCase().includes(q)) return;
+                const b = mk('button', 'pm-radio-card');
+                b.innerHTML = `<span><b>${lb}</b><div style="font-size:.72rem;opacity:.65">YouTube Radio</div></span><span style="color:var(--pm-ac);font-weight:800">▶</span>`;
+                b.onclick = () => playExternalLink(u); ytList.append(b);
+              });
+              mBody.append(uRow, mk('small', '', 'Spotify Tập trung:'), spList, mk('small', '', 'Radio Lofi (YouTube):'), ytList);
             }
           };
           sIn.oninput = renderMusicBody;
@@ -6944,12 +7046,15 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
           drawer.append(Object.assign(mk('div', 'pm-stat-card'), { innerHTML: '<b>🛡️ Joker sẵn sàng</b><small style="opacity:.75">Mỗi tuần được bỏ lỡ 1 ngày mà vẫn giữ nguyên chuỗi.</small>' }));
           drawer.append(mk('b', '', `Bộ sưu tập huy hiệu (${BADGES.filter((b) => b.req(st)).length}/${BADGES.length})`));
           ['Cột mốc', 'Chuỗi ngày', 'Khung giờ', 'Phương pháp'].forEach((cat) => {
-            drawer.append(mk('small', '', cat));
+            const list = BADGES.filter((b) => b.cat === cat);
+            const got = list.filter((b) => b.req(st)).length;
+            drawer.append(mk('small', '', `${cat.toUpperCase()} · ${got}/${list.length}`));
             const bg = mk('div', 'pm-badge-grid');
-            BADGES.filter((b) => b.cat === cat).forEach((b) => {
-              const c = mk('div', `pm-badge-card${b.req(st) ? ' unlocked' : ''}`);
-              c.innerHTML = `<div style="font-size:1.3rem">${b.icon}</div><div>${b.name}</div>`;
-              bg.append(c);
+            list.forEach((b) => {
+              const ok = b.req(st);
+              const item = mk('div', `pm-medal-item${ok ? ' unlocked' : ''}`);
+              item.innerHTML = `<div class="pm-medal"><span>${b.icon}</span><i class="pm-medal-lock">🔒</i></div><div class="pm-medal-name">${b.name}</div>`;
+              bg.append(item);
             });
             drawer.append(bg);
           });
@@ -7066,29 +7171,24 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         }
       };
 
-      // Zen mode: reveal dock when hovering or tapping bottom edge
+      // Zen mode: hide everything except timer; ANY mouse move or tap reveals controls for 2s then auto-hides
       let zenPeekT = null;
       const showZenPeek = () => {
         if (!root.classList.contains('zen')) return;
         root.classList.add('zen-peek');
         clearTimeout(zenPeekT);
-        zenPeekT = setTimeout(() => { if (!$('pm-dock').matches(':hover')) root.classList.remove('zen-peek'); }, 3200);
+        zenPeekT = setTimeout(() => {
+          if (root.classList.contains('zen') && drawer.hidden) root.classList.remove('zen-peek');
+        }, 2000);
       };
-      root.addEventListener('pointermove', (e) => {
-        if (!root.classList.contains('zen')) return;
-        const r = root.getBoundingClientRect();
-        if (e.clientY >= r.bottom - 95 || e.clientY <= r.top + 70) showZenPeek();
-      });
-      root.addEventListener('wheel', () => { if (root.classList.contains('zen')) showZenPeek(); }, { passive: true });
+      root.addEventListener('pointermove', showZenPeek, { passive: true });
+      root.addEventListener('pointerdown', showZenPeek, { passive: true });
+      root.addEventListener('wheel', showZenPeek, { passive: true });
       window.addEventListener('scroll', () => { if (root.classList.contains('zen') && root.classList.contains('on')) showZenPeek(); }, { passive: true });
       if ($('pm-zen-edge')) {
         $('pm-zen-edge').addEventListener('pointerdown', (e) => { e.stopPropagation(); showZenPeek(); });
         $('pm-zen-edge').addEventListener('mouseenter', showZenPeek);
       }
-      $('pm-dock').addEventListener('mouseenter', () => clearTimeout(zenPeekT));
-      $('pm-dock').addEventListener('mouseleave', () => {
-        if (root.classList.contains('zen')) zenPeekT = setTimeout(() => root.classList.remove('zen-peek'), 1200);
-      });
 
       if ($('pm-timers-btn')) $('pm-timers-btn').onclick = () => openDrawer('timers');
       if ($('pm-guide-btn')) $('pm-guide-btn').onclick = () => openDrawer('guide');
