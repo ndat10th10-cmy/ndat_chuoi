@@ -1797,6 +1797,22 @@ body.in:has(#v-pomo.on) .notif-corner { display: none !important; }
 .pm-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
 .pm-subtasks { margin-left: 24px; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
 .pm-subtask { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; opacity: 0.88; }
+
+/* Larger Dynamic Island & Unclipped Music Embed */
+.di-island[data-expanded="true"] { width: min(95vw, 460px) !important; border-radius: 26px; padding: 14px; }
+.di-expanded { max-height: min(82dvh, 660px) !important; overflow-y: auto; }
+.di-embed-wrap { min-height: 220px; }
+.di-embed-wrap iframe { min-height: 220px !important; max-height: 360px !important; height: 240px !important; width: 100% !important; }
+.di-sug { max-height: 200px !important; }
+
+/* Even Larger & Cleaner Pomodoro Dial (Desktop & Mobile) */
+.pm-dial-box { width: 356px !important; height: 356px !important; margin: 6px 0 !important; }
+.pm-time { font-size: 4.85rem !important; }
+.pm-drawer { width: min(440px, calc(100vw - 24px)) !important; }
+@media (max-width: 720px) {
+  .pm-dial-box { width: 286px !important; height: 286px !important; }
+  .pm-time { font-size: 3.7rem !important; }
+}
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -1928,6 +1944,11 @@ body.in:has(#v-pomo.on) .notif-corner { display: none !important; }
         </div>
         <div id="di-pane-sp" hidden>
           <div class="di-sug" id="di-sp-sug"></div>
+          <div class="di-sug-add" id="di-sp-add" hidden>
+            <input id="di-sp-url" placeholder="Admin: dán link Spotify (playlist/track/album)" aria-label="Thêm nhạc Spotify gợi ý">
+            <input id="di-sp-title" placeholder="Tên hiển thị (tuỳ chọn)" style="max-width:130px">
+            <button type="button" class="b sm" id="di-sp-add-btn">Thêm</button>
+          </div>
         </div>
       </details><details class="di-more"><summary>Danh sách đã nghe</summary><div class="di-queue" id="di-queue"></div></details>
     </div>
@@ -4216,6 +4237,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         if (nextAdmin !== me.admin) {
           me.admin = nextAdmin;
           if ($('di-sug-add')) $('di-sug-add').hidden = !me.admin;
+          if ($('di-sp-add')) $('di-sp-add').hidden = !me.admin;
           try { dAd(); dSug(); dNt(); lkRefresh(); dMe(); } catch {}
         }
         if (U[me.uid]) mergePrivateUserData(U[me.uid], d);
@@ -6084,9 +6106,11 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const L = $('di-sug');
       if (!L) return;
       L.replaceChildren();
-      const list = seeded && SG.length ? SG : DEFSONGS.map((id) => ({ id }));
-      window.DuetSuggestedSongs = list.filter((s) => /^[\w-]{11}$/.test(s.id || '')).map((s) => ({ ...s }));
-      if (!list.length) L.append(mk('p', 'mut', 'Chưa có bài gợi ý.'));
+      const ytList = seeded ? SG.filter((s) => s.kind !== 'sp' && /^[\w-]{11}$/.test(s.id || '')) : DEFSONGS.map((id) => ({ id }));
+      const list = ytList.length || seeded ? ytList : DEFSONGS.map((id) => ({ id }));
+      window.DuetSuggestedSongs = list.map((s) => ({ ...s }));
+      window.DuetSuggestedSpotify = SG.filter((s) => s.kind === 'sp' && s.url).map((s) => ({ ...s }));
+      if (!list.length) L.append(mk('p', 'mut', 'Chưa có bài YouTube gợi ý.'));
       const qStr = ($('di-sug-search')?.value || '').trim().toLowerCase();
       list.forEach((s, i) => {
         const t = s.title || TTL[s.id];
@@ -6106,22 +6130,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         if (!t) ytTitle(s.id).then((n) => { if (n) { TTL[s.id] = n; dSug(); } });
       });
     };
-    $('di-sug-add').hidden = !me.admin;
-    $('di-sg-add').onclick = async () => {
-      const id = yid($('di-sg-url').value);
-      if (!id) return toast('Link YouTube chưa đúng.');
-      const title = await ytTitle(id);
-      F.setDoc(F.doc(db, 'songs', 's_' + id), { id, title, o: Date.now(), by: me.uid, t: F.serverTimestamp() })
-        .then(() => { $('di-sg-url').value = ''; toast('Đã thêm bài gợi ý'); }).catch(fail);
-    };
-    const seedSongs = () => {
-      DEFSONGS.forEach((id, i) => F.setDoc(F.doc(db, 'songs', 's_' + id), { id, title: '', o: i, by: me.uid, t: F.serverTimestamp() }).catch(() => {}));
-      F.setDoc(F.doc(db, 'songs', '_seed'), { t: F.serverTimestamp() }).catch(() => {});
-    };
-    F.onSnapshot(C('songs'), (s) => {
-      seeded = s.docs.some((d) => d.id === '_seed');
-      SG = s.docs.filter((d) => d.id !== '_seed').map((d) => ({ ...d.data(), dk: d.id })).sort((a, b) => (a.o || 0) - (b.o || 0));
-      const DI_SPOTIFY_SUG = [
+    const DI_SPOTIFY_SUG = [
       ['🎧 Lofi Beats — Spotify', 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn'],
       ['🧠 Deep Focus — Spotify', 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ'],
       ['📖 Instrumental Study — Spotify', 'https://open.spotify.com/playlist/37i9dQZF1DX9sIqqvKsjG8'],
@@ -6133,12 +6142,19 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const box = $('di-sp-sug'); if (!box) return;
       box.replaceChildren();
       const q = ($('di-sug-search')?.value || '').trim().toLowerCase();
-      DI_SPOTIFY_SUG.forEach(([title, url]) => {
+      const adminSp = (window.DuetSuggestedSpotify || []).map((s) => [`🎧 ${s.title || 'Spotify gợi ý'}`, s.url, s.dk]);
+      [...adminSp, ...DI_SPOTIFY_SUG].forEach(([title, url, dk]) => {
         if (q && !title.toLowerCase().includes(q)) return;
         const r = mk('div', 'sg');
         const b = mk('button', 'sgp', title); b.type = 'button';
         b.onclick = () => { $('di-url').value = url; $('di-add-play').click(); };
-        r.append(b); box.append(r);
+        r.append(b);
+        if (me.admin && dk) {
+          const x = mk('button', 'sgd', 'Xóa'); x.type = 'button';
+          x.onclick = () => F.deleteDoc(F.doc(db, 'songs', dk)).catch(fail);
+          r.append(x);
+        }
+        box.append(r);
       });
     };
     document.querySelectorAll('#di-src-tabs button').forEach((b) => {
@@ -6149,13 +6165,56 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         if ($('di-pane-sp')) $('di-pane-sp').hidden = src !== 'sp';
       };
     });
+    const isSpotifyLink = (u) => /^https?:\/\/open\.spotify\.com\/(track|album|playlist|episode|show)\/[A-Za-z0-9]+/i.test((u || '').trim());
+    const addSpotifySuggestion = async (rawUrl, rawTitle = '') => {
+      const u = (rawUrl || '').trim();
+      if (!isSpotifyLink(u)) return toast('Link Spotify chưa đúng (track/playlist/album).');
+      const cleanUrl = u.split('?')[0];
+      const keyId = 'sp_' + cleanUrl.replace(/[^A-Za-z0-9]/g, '').slice(-24);
+      let title = (rawTitle || '').trim();
+      if (!title) {
+        try {
+          const r = await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(cleanUrl));
+          const j = await r.json();
+          title = j.title || '';
+        } catch {}
+      }
+      await F.setDoc(F.doc(db, 'songs', keyId), { kind: 'sp', url: cleanUrl, title: title || 'Spotify gợi ý', o: Date.now(), by: me.uid, t: F.serverTimestamp() });
+      toast('Đã thêm nhạc Spotify gợi ý');
+    };
+    $('di-sug-add').hidden = !me.admin;
+    if ($('di-sp-add')) $('di-sp-add').hidden = !me.admin;
+    $('di-sg-add').onclick = async () => {
+      const val = $('di-sg-url').value.trim();
+      if (isSpotifyLink(val)) {
+        await addSpotifySuggestion(val).catch(fail);
+        $('di-sg-url').value = '';
+        return;
+      }
+      const id = yid(val);
+      if (!id) return toast('Link YouTube hoặc Spotify chưa đúng.');
+      const title = await ytTitle(id);
+      F.setDoc(F.doc(db, 'songs', 's_' + id), { kind: 'yt', id, title, o: Date.now(), by: me.uid, t: F.serverTimestamp() })
+        .then(() => { $('di-sg-url').value = ''; toast('Đã thêm bài gợi ý'); }).catch(fail);
+    };
+    if ($('di-sp-add-btn')) $('di-sp-add-btn').onclick = async () => {
+      await addSpotifySuggestion($('di-sp-url').value, $('di-sp-title').value).catch(fail);
+      $('di-sp-url').value = ''; $('di-sp-title').value = '';
+    };
+    const seedSongs = () => {
+      DEFSONGS.forEach((id, i) => F.setDoc(F.doc(db, 'songs', 's_' + id), { kind: 'yt', id, title: '', o: i, by: me.uid, t: F.serverTimestamp() }).catch(() => {}));
+      F.setDoc(F.doc(db, 'songs', '_seed'), { t: F.serverTimestamp() }).catch(() => {});
+    };
+    F.onSnapshot(C('songs'), (s) => {
+      seeded = s.docs.some((d) => d.id === '_seed');
+      SG = s.docs.filter((d) => d.id !== '_seed').map((d) => ({ ...d.data(), dk: d.id })).sort((a, b) => (a.o || 0) - (b.o || 0));
+      dSug();
+      dSpSug();
+      if (me.admin && !seeded) seedSongs();
+    }, () => {});
     if ($('di-sug-search')) $('di-sug-search').oninput = () => { dSug(); dSpSug(); };
     dSug();
     dSpSug();
-      if (me.admin && !seeded) seedSongs();
-    }, () => {});
-    dSug();
-
 
     /* ===== POMODORO FOCUS (100% Parity: Spotify + YouTube + Mixer + Binaural + Quests + Stats + Zen) ===== */
     (() => {
@@ -6664,7 +6723,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
               uBt.onclick = () => playExternalLink(uIn.value);
               uRow.append(uIn, uBt);
               const spGrid = mk('div', 'pm-sound-grid');
-              SPOTIFY_LIST.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); spGrid.append(b); });
+              const allSp = [...(window.DuetSuggestedSpotify || []).map((s) => [`🎧 ${s.title || 'Spotify gợi ý'}`, s.url]), ...SPOTIFY_LIST];
+              allSp.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); spGrid.append(b); });
               const ytGrid = mk('div', 'pm-sound-grid');
               LOFI_RADIOS.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); ytGrid.append(b); });
               mBody.append(uRow, mk('small', '', 'Spotify Tập trung:'), spGrid, mk('small', '', 'Radio Lofi (YouTube):'), ytGrid);
