@@ -1597,100 +1597,102 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
   .top { padding-top: calc(env(safe-area-inset-top, 0px) + 48px); }
 }
 
-/* ===== ACTIVITY & TIME TRACKER ===== */
-.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0; }
-.act-btn {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-  padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--bd);
-  background: var(--sf); color: var(--ink); cursor: pointer; text-align: left;
-  transition: transform .15s, border-color .15s, background .15s, box-shadow .15s;
+/* ===== POMODORO FOCUS (Main Tab, Desktop & Mobile) ===== */
+#v-pomo {
+  --pm-ac: #ff5a45;
+  --pm-glow: rgba(255, 90, 69, 0.35);
+  --pm-bg: radial-gradient(circle at 50% 35%, #2b110d 0%, #120b0b 58%, #09090b 100%);
+  position: relative;
+  min-height: calc(100dvh - 118px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--pm-bg);
+  color: #f8fafc;
+  padding: 18px 16px 28px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  transition: background 0.4s ease;
 }
-.act-btn:hover { transform: translateY(-2px); border-color: var(--ac2); }
-.act-btn.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, var(--sf)); box-shadow: 0 8px 20px -10px var(--shc); }
-.act-btn b { font-size: 0.95rem; }
-.act-btn small { font-size: 0.78rem; color: var(--mut); }
-.act-live-box {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 14px 16px; border-radius: 16px; border: 1px solid var(--bd);
-  background: color-mix(in srgb, var(--ac) 7%, var(--sf)); margin-bottom: 14px;
+#v-pomo.on { display: flex; }
+#v-pomo[data-mode="short"] {
+  --pm-ac: #10b981;
+  --pm-glow: rgba(16, 185, 129, 0.35);
+  --pm-bg: radial-gradient(circle at 50% 35%, #09291e 0%, #091310 58%, #070a09 100%);
 }
-.act-timer { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ac); }
-.act-pomo-cta {
-  width: 100%; padding: 13px 18px; border-radius: 16px; border: 0; cursor: pointer;
-  background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff; font-weight: 800; font-size: 0.96rem;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  box-shadow: 0 10px 24px -10px rgba(79,70,229,.55); transition: transform .15s, filter .15s;
+#v-pomo[data-mode="long"] {
+  --pm-ac: #3b82f6;
+  --pm-glow: rgba(59, 130, 246, 0.35);
+  --pm-bg: radial-gradient(circle at 50% 35%, #0d2142 0%, #09101d 58%, #07090e 100%);
 }
-.act-pomo-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.act-pomo-cta.pulse { animation: pl 2s ease-in-out infinite; }
-.act-friend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
-.act-friend {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-  border-radius: 14px; border: 1px solid var(--bd); background: var(--bg);
+.pm-bg-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none; z-index: 0; }
+.pm-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, transparent 15%, rgba(6,8,14,0.68) 100%); pointer-events: none; z-index: 1; }
+.pm-wrap { position: relative; z-index: 3; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pm-top-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pm-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; color: #fff; }
+.pm-brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pm-ac); box-shadow: 0 0 12px var(--pm-ac); }
+.pm-modes { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px); }
+.pm-mode { border: 0; background: transparent; color: rgba(255,255,255,0.72); padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer; transition: background .15s, color .15s; }
+.pm-mode.on { background: rgba(255,255,255,0.16); color: #fff; }
+.pm-dial-box { position: relative; width: 248px; height: 248px; display: grid; place-items: center; margin: 4px 0; }
+.pm-dial-box svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 22px var(--pm-glow)); }
+.pm-dial-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pm-phase { font-size: 0.72rem; letter-spacing: 0.14em; font-weight: 800; color: var(--pm-ac); text-transform: uppercase; }
+.pm-time { font-size: 3.4rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; color: #fff; letter-spacing: 0.02em; }
+.pm-cycle-dots { display: flex; gap: 6px; margin-top: 4px; }
+.pm-cycle-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.22); display: block; transition: background .2s, width .2s; }
+.pm-cycle-dots i.on { width: 18px; border-radius: 99px; background: var(--pm-ac); }
+.pm-controls { display: flex; align-items: center; gap: 12px; }
+.pm-ico-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 1.05rem; transition: background .15s, transform .12s; }
+.pm-ico-btn:hover { background: rgba(255,255,255,0.16); transform: translateY(-1px); }
+.pm-start-btn { border: 0; background: var(--pm-ac); color: #090b10; font-weight: 800; font-size: 0.98rem; padding: 12px 34px; border-radius: 999px; cursor: pointer; box-shadow: 0 10px 28px -6px var(--pm-glow); transition: transform .12s, filter .15s; }
+.pm-start-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.pm-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pm-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); font-size: 0.78rem; color: rgba(255,255,255,0.88); cursor: pointer; }
+.pm-goal-dots { display: inline-flex; gap: 3px; }
+.pm-goal-dots b { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); display: block; }
+.pm-goal-dots b.done { background: var(--pm-ac); border-color: var(--pm-ac); }
+.pm-quote { font-size: 0.84rem; color: rgba(255,255,255,0.72); font-style: italic; text-align: center; cursor: pointer; margin: 0; max-width: 460px; }
+.pm-dock {
+  display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 18px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(12px);
+  flex-wrap: wrap; justify-content: center;
 }
-.act-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, var(--sf)); color: var(--ink); font-weight: 600; }
-
-/* ===== POMODORO LOFI FULLSCREEN SPACE ===== */
-#pomo-overlay {
-  position: fixed; inset: 0; z-index: 160; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  color: #f8fafc; background: #0b1020; padding: calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 64px);
+.pm-dock button {
+  width: 38px; height: 38px; border-radius: 11px; border: 0; background: transparent;
+  color: rgba(255,255,255,0.82); font-size: 1.05rem; cursor: pointer; display: grid; place-items: center;
+  transition: background .15s, color .15s;
 }
-#pomo-overlay[hidden] { display: none !important; }
-.pomo-bg { position: absolute; inset: 0; z-index: 0; transition: background .5s ease; pointer-events: none; }
-.pomo-bg.bg-rain { background: radial-gradient(circle at 25% 20%, #2b3a67 0%, #141b33 55%, #090d1a 100%); }
-.pomo-bg.bg-cafe { background: radial-gradient(circle at 70% 25%, #5b341e 0%, #2a1810 58%, #130b08 100%); }
-.pomo-bg.bg-library { background: radial-gradient(circle at 30% 30%, #1f3b32 0%, #11221d 58%, #091310 100%); }
-.pomo-bg.bg-starlight { background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f172a 60%, #020617 100%); }
-.pomo-bg-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.55; pointer-events: none; }
-.pomo-scrim { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(6,10,22,.42), rgba(6,10,22,.62)); pointer-events: none; }
-.pomo-center { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(480px, 100%); text-align: center; }
-.pomo-modes { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.1); backdrop-filter: blur(10px); }
-.pomo-mode { border: 0; background: transparent; color: rgba(255,255,255,.78); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: background .15s, color .15s; }
-.pomo-mode.on { background: rgba(255,255,255,.22); color: #fff; }
-.pomo-ring-wrap { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 4px 0; }
-.pomo-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 18px rgba(125, 211, 252, .45)); }
-.pomo-ring-bg { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 8; }
-.pomo-ring-fg { fill: none; stroke: #7dd3fc; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .35s linear; }
-.pomo-time { font-size: 3.1rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,.45); }
-.pomo-state-lbl { font-size: 0.8rem; opacity: 0.82; margin-top: 4px; }
-.pomo-quote { font-size: 0.88rem; opacity: 0.88; max-width: 380px; line-height: 1.45; cursor: pointer; margin: 0; font-style: italic; }
-.pomo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pomo-btn { border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.14); backdrop-filter: blur(10px); color: #fff; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: transform .12s, background .15s; }
-.pomo-btn:hover { background: rgba(255,255,255,.24); transform: translateY(-1px); }
-.pomo-btn.primary { background: linear-gradient(135deg, #38bdf8, #818cf8); border: 0; color: #081022; padding: 10px 24px; }
-.pomo-dock {
-  position: fixed; z-index: 10; right: 16px; top: 50%; transform: translateY(-50%);
-  display: flex; flex-direction: column; gap: 8px; padding: 8px;
-  border-radius: 20px; background: rgba(15,23,42,.65); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(12px);
+.pm-dock button:hover, .pm-dock button.on { background: rgba(255,255,255,0.16); color: #fff; }
+.pm-dock .pm-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.16); margin: 0 4px; }
+.pm-tasks-sec { width: 100%; max-width: 540px; margin-top: 8px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+.pm-task-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); margin-top: 6px; }
+.pm-task-item.done span { text-decoration: line-through; opacity: 0.55; }
+.pm-drawer {
+  position: fixed; z-index: 170; right: 16px; top: calc(env(safe-area-inset-top,0px) + 64px); bottom: 16px;
+  width: min(370px, calc(100vw - 32px)); overflow-y: auto; padding: 16px; border-radius: 20px;
+  background: rgba(15,18,26,0.94); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(18px);
+  color: #f8fafc; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
 }
-.pomo-dock button {
-  width: 42px; height: 42px; border-radius: 12px; border: 0; background: rgba(255,255,255,.08);
-  color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; transition: background .15s;
-}
-.pomo-dock button:hover, .pomo-dock button.on { background: rgba(125,211,252,.28); }
-.pomo-drawer {
-  position: fixed; z-index: 15; right: 76px; top: 50%; transform: translateY(-50%);
-  width: min(340px, calc(100vw - 32px)); max-height: 75dvh; overflow-y: auto;
-  padding: 14px; border-radius: 18px; background: rgba(15,23,42,.92);
-  border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(16px); color: #f8fafc;
-  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
-}
-.pomo-drawer[hidden] { display: none !important; }
-.pomo-drawer input, .pomo-drawer select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.22); }
-.pomo-task-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.07); }
-.pomo-task-row.done span { text-decoration: line-through; opacity: 0.6; }
+.pm-drawer[hidden] { display: none !important; }
+.pm-drawer input, .pm-drawer select { background: rgba(255,255,255,0.09); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+.pm-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pm-stat-card { padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+.pm-stat-card b { font-size: 1.3rem; display: block; margin-top: 2px; }
+.pm-bars { display: flex; align-items: flex-end; gap: 8px; height: 90px; padding-top: 10px; }
+.pm-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.pm-bar-fill { width: 100%; min-height: 4px; border-radius: 6px; background: var(--pm-ac); transition: height .3s; }
+.pm-badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pm-badge-card { padding: 8px 6px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); text-align: center; font-size: 0.72rem; opacity: 0.45; }
+.pm-badge-card.unlocked { opacity: 1; border-color: var(--pm-ac); background: rgba(255,255,255,0.1); }
+.pm-room-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+#v-pomo.zen .pm-top-bar, #v-pomo.zen .pm-pills, #v-pomo.zen .pm-dock, #v-pomo.zen .pm-tasks-sec { display: none !important; }
+#v-pomo.zen { justify-content: center; }
 @media (max-width: 720px) {
-  .pomo-dock {
-    right: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom,0px) + 12px); transform: translateX(50%);
-    flex-direction: row; padding: 6px 10px;
-  }
-  .pomo-drawer {
-    right: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom,0px) + 72px); transform: translateX(50%);
-    max-height: 58dvh;
-  }
-  .pomo-ring-wrap { width: 196px; height: 196px; }
-  .pomo-time { font-size: 2.6rem; }
+  #v-pomo { min-height: calc(var(--tw-vvh, 100dvh) - 106px); padding: 12px 10px 20px; border-radius: 16px; }
+  .pm-dial-box { width: 214px; height: 214px; }
+  .pm-time { font-size: 2.8rem; }
+  .pm-drawer { left: 10px; right: 10px; width: auto; top: calc(env(safe-area-inset-top,0px) + 56px); bottom: 10px; }
 }
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
@@ -2028,32 +2030,75 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
     <!-- PROFILE -->
     <section class="view" id="v-pf"></section>
 
-    <!-- ACTIVITY & TIME TRACKER -->
-    <section class="view" id="v-act">
-      <div class="card">
-        <h2>Thời gian &amp; Trạng thái hoạt động</h2>
-        <p class="mut" style="margin-top:0">Chọn việc bạn đang làm để hiển thị thời gian thực cùng nhóm bạn thân.</p>
-        <div class="act-live-box">
-          <div>
-            <div class="mut" style="font-size:.8rem">Trạng thái hiện tại của bạn</div>
-            <b id="act-cur-label" style="font-size:1.05rem">Chưa đặt trạng thái</b>
+    <!-- POMODORO FOCUS -->
+    <section class="view" id="v-pomo" data-mode="focus">
+      <img class="pm-bg-media" id="pm-bg-img" alt="" hidden>
+      <video class="pm-bg-media" id="pm-bg-vid" autoplay loop muted playsinline hidden></video>
+      <div class="pm-scrim"></div>
+      <div class="pm-wrap">
+        <div class="pm-top-bar">
+          <div class="pm-brand"><i class="pm-brand-dot"></i><span>Pomodoro Focus</span></div>
+          <div class="pm-modes" id="pm-modes">
+            <button type="button" class="pm-mode on" data-mode="focus">Pomodoro</button>
+            <button type="button" class="pm-mode" data-mode="short">Nghỉ ngắn</button>
+            <button type="button" class="pm-mode" data-mode="long">Nghỉ dài</button>
           </div>
-          <div class="act-timer" id="act-timer">00:00:00</div>
+          <button type="button" class="pm-pill" id="pm-preset-btn" title="Chọn nhanh thời lượng">🎚️ <span id="pm-preset-lbl">25 / 5</span> ▾</button>
         </div>
-        <div class="act-grid" id="act-grid">
-          <button type="button" class="act-btn" data-act="study"><b>📚 Đang học</b><small>Tập trung học tập / làm bài</small></button>
-          <button type="button" class="act-btn" data-act="screen"><b>📱 Đang xem ĐT / máy tính</b><small>Giải trí, lướt web</small></button>
-          <button type="button" class="act-btn" data-act="sleep"><b>😴 Đang ngủ</b><small>Nghỉ ngơi, nạp năng lượng</small></button>
-          <button type="button" class="act-btn" data-act="out"><b>🚶 Đang đi chơi</b><small>Ra ngoài cùng bạn bè / gia đình</small></button>
+
+        <div class="pm-dial-box">
+          <svg viewBox="0 0 260 260" id="pm-svg">
+            <g id="pm-ticks"></g>
+            <circle cx="130" cy="130" r="102" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+            <circle id="pm-ring" cx="130" cy="130" r="102" fill="none" stroke="var(--pm-ac)" stroke-width="4.5" stroke-linecap="round" transform="rotate(-90 130 130)" stroke-dasharray="640.88" stroke-dashoffset="0"/>
+            <circle id="pm-knob" cx="130" cy="28" r="5" fill="#0b0f17" stroke="var(--pm-ac)" stroke-width="2.5"/>
+          </svg>
+          <div class="pm-dial-inner">
+            <div class="pm-phase" id="pm-phase">TẬP TRUNG</div>
+            <div class="pm-time" id="pm-time">25:00</div>
+            <div class="pm-cycle-dots" id="pm-cycle-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
         </div>
-        <div class="row" style="margin-bottom:12px">
-          <button type="button" class="b s sm" id="act-clear">Tắt trạng thái</button>
+
+        <div class="pm-controls">
+          <button type="button" class="pm-ico-btn" id="pm-reset" title="Đặt lại">↺</button>
+          <button type="button" class="pm-start-btn" id="pm-start">▶ Bắt đầu</button>
+          <button type="button" class="pm-ico-btn" id="pm-skip" title="Chuyển lượt tiếp theo">⏭</button>
         </div>
-        <button type="button" class="act-pomo-cta" id="act-open-pomo">🎧 Mở không gian Học Pomodoro (Lofi Chill)</button>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <h3 style="margin:0 0 6px">Nhóm bạn đang làm gì?</h3>
-        <div id="act-friends" class="act-friend-list"></div>
+
+        <div class="pm-pills">
+          <button type="button" class="pm-pill" data-pmd="stats"><span class="pm-goal-dots" id="pm-goal-dots"></span><span id="pm-today-lbl">0/8 hôm nay</span></button>
+          <button type="button" class="pm-pill" data-pmd="ach">🔥 <span id="pm-streak-lbl">0</span></button>
+          <button type="button" class="pm-pill" data-pmd="ach">🌱 <span id="pm-lvl-lbl">Cấp 1</span></button>
+        </div>
+
+        <p class="pm-quote" id="pm-quote" title="Nhấn để đổi câu nói">“Bạn không cần thêm thời gian. Bạn cần thêm sự tập trung.”</p>
+
+        <div class="pm-dock" id="pm-dock">
+          <button type="button" data-pmd="music" title="Nhạc &amp; Âm thanh">🎧</button>
+          <button type="button" id="pm-tasks-toggle" title="Công việc">☑️</button>
+          <button type="button" data-pmd="rooms" title="Phòng học">👥</button>
+          <button type="button" data-pmd="ach" title="Thành tích">🏆</button>
+          <button type="button" data-pmd="stats" title="Sự tập trung của bạn">📊</button>
+          <button type="button" data-pmd="bg" title="Hình nền">🖼️</button>
+          <button type="button" data-pmd="settings" title="Cài đặt">⚙️</button>
+          <span class="pm-sep"></span>
+          <button type="button" id="pm-zen" title="Chế độ Zen (Z)">🌙</button>
+          <button type="button" id="pm-pip" title="Cửa sổ nổi">📺</button>
+          <button type="button" id="pm-fs" title="Toàn màn hình">⛶</button>
+        </div>
+
+        <div class="pm-tasks-sec" id="pm-tasks-sec">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <b style="font-size:.95rem">Công việc phiên học</b>
+            <small style="opacity:.7" id="pm-active-task">Chưa chọn việc</small>
+          </div>
+          <div class="row">
+            <input id="pm-task-in" placeholder="Thêm việc cần tập trung…" style="flex:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)">
+            <button type="button" class="pm-pill" id="pm-task-add">+ Thêm</button>
+          </div>
+          <div id="pm-task-list"></div>
+        </div>
       </div>
     </section>
 
@@ -2242,44 +2287,7 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
 
 <!-- GENERAL MODAL (fixed unique ID #md-box) -->
 
-<!-- FULLSCREEN POMODORO LOFI SPACE -->
-<div id="pomo-overlay" role="dialog" aria-modal="true" aria-label="Không gian Học Pomodoro" hidden>
-  <div class="pomo-bg bg-rain" id="pomo-bg"></div>
-  <img class="pomo-bg-media" id="pomo-bg-img" alt="" hidden>
-  <video class="pomo-bg-media" id="pomo-bg-vid" autoplay loop muted playsinline hidden></video>
-  <div class="pomo-scrim"></div>
-  <div class="pomo-center">
-    <div class="pomo-modes" id="pomo-modes">
-      <button type="button" class="pomo-mode on" data-mode="focus">Tập trung</button>
-      <button type="button" class="pomo-mode" data-mode="short">Nghỉ ngắn</button>
-      <button type="button" class="pomo-mode" data-mode="long">Nghỉ dài</button>
-    </div>
-    <div class="pomo-ring-wrap">
-      <svg viewBox="0 0 260 260">
-        <circle class="pomo-ring-bg" cx="130" cy="130" r="118"/>
-        <circle class="pomo-ring-fg" id="pomo-ring" cx="130" cy="130" r="118" stroke-dasharray="741.42" stroke-dashoffset="0"/>
-      </svg>
-      <div>
-        <div class="pomo-time" id="pomo-time">25:00</div>
-        <div class="pomo-state-lbl" id="pomo-state-lbl">Sẵn sàng tập trung</div>
-      </div>
-    </div>
-    <p class="pomo-quote" id="pomo-quote" title="Nhấn để đổi câu động lực">“Mỗi phút tập trung hôm nay là một bước tiến cho ngày mai.”</p>
-    <div class="pomo-actions">
-      <button type="button" class="pomo-btn primary" id="pomo-toggle">▶ Bắt đầu</button>
-      <button type="button" class="pomo-btn" id="pomo-reset">↺ Đặt lại</button>
-      <button type="button" class="pomo-btn" id="pomo-tasks-btn">✓ Mục tiêu</button>
-    </div>
-  </div>
-  <nav class="pomo-dock" aria-label="Thanh công cụ Pomodoro">
-    <button type="button" data-drawer="stats" title="Thống kê phiên học" aria-label="Thống kê">📊</button>
-    <button type="button" data-drawer="music" title="Nhạc tập trung &amp; Lofi" aria-label="Nhạc">🎵</button>
-    <button type="button" data-drawer="bg" title="Đổi hình nền" aria-label="Đổi nền">🖼️</button>
-    <button type="button" data-drawer="settings" title="Cài đặt thời gian" aria-label="Cài đặt">⚙️</button>
-    <button type="button" id="pomo-close" title="Thoát không gian Pomodoro" aria-label="Đóng">✕</button>
-  </nav>
-  <div class="pomo-drawer" id="pomo-drawer" hidden></div>
-</div>
+<div class="pm-drawer" id="pm-drawer" hidden></div>
 <div id="md" role="dialog" aria-modal="true"><div class="box" id="md-box"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -3356,7 +3364,7 @@ function initNavigation() {
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
     ['pf', 'i-user', 'Hồ sơ'],
     ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
-    ['act', 'i-clock', 'Thời gian', 'Theo dõi trạng thái hoạt động và học Pomodoro cùng nhóm bạn.'],
+    ['pomo', 'i-clock', 'Pomodoro', 'Không gian tập trung, phòng học và thành tích.'],
     ['nt', 'i-note', 'Note', '', 'nt-v', 'note'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
     ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
@@ -3371,7 +3379,7 @@ function initNavigation() {
     ['lk', 'i-cam', 'Locket', 'Chia sẻ khoảnh khắc'],
     ['pf', 'i-user', 'Hồ sơ', 'Trang cá nhân'],
     ['fr', 'i-users', 'Bạn bè', 'Tìm và quản lý bạn bè'],
-    ['act', 'i-clock', 'Thời gian', 'Trạng thái & Pomodoro'],
+    ['pomo', 'i-clock', 'Pomodoro', 'Tập trung, phòng học & thành tích'],
     ['nt', 'i-note', 'Note', 'Ghi và xem note'],
     ['mg', 'i-game', 'Mini game', 'Chơi cùng bạn bè'],
     ['me', 'i-meme', 'Kho meme', 'Xem và lưu meme'],
@@ -4445,7 +4453,6 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const safe = (label, fn) => { try { fn(); } catch (e) { console.error(`Lỗi hiển thị (${label})`, e); } };
       safe('streak', () => updateStreakHeader());
       safe('friends', () => dFr());
-      safe('activity', () => dAct());
       safe('note', () => dNt());
       safe('locket', () => lkRefresh());
       safe('members', () => dMem());
@@ -5998,286 +6005,367 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     dSug();
 
 
-    /* ===== THỜI GIAN & TRẠNG THÁI HOẠT ĐỘNG + HỌC POMODORO ===== */
-    const ACT_META = {
-      study: { icon: '📚', label: 'Đang học' },
-      screen: { icon: '📱', label: 'Đang xem ĐT / máy tính' },
-      sleep: { icon: '😴', label: 'Đang ngủ' },
-      out: { icon: '🚶', label: 'Đang đi chơi' },
-    };
-    const fmtDur = (ms) => {
-      const sec = Math.max(0, Math.floor(ms / 1000));
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
-    };
-    const setActivityStatus = async (status) => {
-      const since = status ? Date.now() : 0;
-      privateUserData.actStatus = status;
-      privateUserData.actSince = since;
-      if (U[me.uid]) { U[me.uid].actStatus = status; U[me.uid].actSince = since; }
-      dAct();
-      try {
-        await F.updateDoc(UD(me.uid), { actStatus: status, actSince: since });
-        await F.setDoc(F.doc(db, 'profiles', me.uid), { actStatus: status, actSince: since, lastSeen: F.serverTimestamp() }, { merge: true });
-      } catch (e) { fail(e); }
-    };
-    const dAct = () => {
-      const mine = MY();
-      const st = mine.actStatus || '';
-      const since = Number(mine.actSince) || 0;
-      const lbl = $('act-cur-label'), tmr = $('act-timer'), cta = $('act-open-pomo');
-      if (lbl) lbl.textContent = st && ACT_META[st] ? `${ACT_META[st].icon} ${ACT_META[st].label}` : 'Chưa đặt trạng thái';
-      if (tmr) tmr.textContent = st && since ? fmtDur(Date.now() - since) : '00:00:00';
-      if (cta) cta.classList.toggle('pulse', st === 'study');
-      document.querySelectorAll('#act-grid .act-btn').forEach((b) => b.classList.toggle('on', b.dataset.act === st));
-      const fl = $('act-friends');
-      if (!fl) return;
-      fl.replaceChildren();
-      const peers = Object.values(U).filter((u) => u.id !== me.uid && fu.has(u.id));
-      if (!peers.length) { fl.append(mk('p', 'mut', 'Kết bạn để xem trạng thái hoạt động của nhóm bạn thân.')); return; }
-      peers.forEach((u) => {
-        const card = mk('div', 'act-friend');
-        const info = mk('div', 'grow');
-        const meta = ACT_META[u.actStatus];
-        const dur = meta && u.actSince ? ` · ${fmtDur(Date.now() - u.actSince)}` : '';
-        info.append(mk('b', '', nm(u.id)), mk('div', 'mut', meta ? `${meta.icon} ${meta.label}${dur}` : 'Chưa cập nhật trạng thái'));
-        card.append(av(u), info);
-        fl.append(card);
-      });
-    };
-    document.querySelectorAll('#act-grid .act-btn').forEach((b) => {
-      b.onclick = () => setActivityStatus(b.dataset.act);
-    });
-    if ($('act-clear')) $('act-clear').onclick = () => setActivityStatus('');
-    setInterval(() => {
-      if ($('v-act')?.classList.contains('on')) dAct();
-    }, 1000);
-
-    // Pomodoro Lofi Chill Space
+    /* ===== POMODORO FOCUS (Full Features + Study Rooms + Achievements) ===== */
     (() => {
-      const ov = $('pomo-overlay'), drawer = $('pomo-drawer');
-      if (!ov) return;
-      const QUOTES = [
-        '“Mỗi phút tập trung hôm nay là một bước tiến cho ngày mai.”',
-        '“Không cần đi nhanh, chỉ cần đừng dừng lại.”',
-        '“Sự kỷ luật nhẹ nhàng tạo nên kết quả lớn.”',
-        '“Tắt ồn ào bên ngoài, lắng nghe mục tiêu của chính mình.”',
-        '“Hoàn thành một phiên nhỏ vẫn tốt hơn chờ đợi sự hoàn hảo.”',
-      ];
-      let qIdx = 0;
-      const CIRC = 741.42;
-      const STORE_KEY = `duet_pomo_${me.uid}`;
-      let state = { focus: 25, short: 5, long: 15, bg: 'rain', tasks: [], stats: { count: 0, mins: 0, streak: 0 } };
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-        state = { ...state, ...saved, stats: { ...state.stats, ...(saved.stats || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [] };
-      } catch {}
-      const saveState = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
-
-      let mode = 'focus', running = false, iv = null, totalSec = state.focus * 60, leftSec = totalSec, activeDrawer = '';
-      let customAudio = null, ambientCtx = null, ambientNodes = null, activeAmbient = '';
-
-      const stopAmbient = () => {
-        if (ambientNodes) {
-          try { ambientNodes.stop(); } catch {}
-          ambientNodes = null;
-        }
-        activeAmbient = '';
+      const root = $('v-pomo'), drawer = $('pm-drawer');
+      if (!root) return;
+      const CIRC = 640.88, R = 102;
+      const QUOTES = {
+        focus: [
+          '“Bạn không cần thêm thời gian. Bạn cần thêm sự tập trung.” — Alex Hormozi',
+          '“Kỷ luật là cầu nối giữa mục tiêu và thành tựu.” — Jim Rohn',
+          '“Làm từng việc một, nhưng làm với toàn bộ tâm trí.”',
+        ],
+        short: [
+          '💡 Uống một cốc nước và thư giãn mắt nhé.',
+          '💡 Đứng dậy vươn vai 2 phút để nạp lại năng lượng.',
+        ],
+        long: [
+          '💡 Đi bộ 10 phút, không mang theo điện thoại.',
+          '💡 Hít thở sâu và thả lỏng vai gáy.',
+        ],
       };
-      const startAmbient = (kind) => {
-        stopAmbient();
-        if (customAudio) { try { customAudio.pause(); } catch {} }
+      const PRESETS = [[25,5,15], [50,10,20], [15,3,10], [90,20,30]];
+      const BADGES = [
+        { id: 'b1', icon: '🍅', name: 'Lần đầu tập trung', req: (s) => s.totalCount >= 1 },
+        { id: 'b2', icon: '⚡', name: 'Bắt đầu nóng máy', req: (s) => s.totalCount >= 5 },
+        { id: 'b3', icon: '🔥', name: 'Chuỗi 3 ngày', req: (s) => s.streak >= 3 },
+        { id: 'b4', icon: '⏱️', name: 'Anh hùng 1 giờ', req: (s) => s.totalMins >= 60 },
+        { id: 'b5', icon: '🏆', name: 'Chiến binh tuần', req: (s) => s.totalCount >= 20 },
+        { id: 'b6', icon: '💎', name: 'Bậc thầy tập trung', req: (s) => s.totalMins >= 300 },
+      ];
+      const PUBLIC_ROOMS = [
+        { id: 'sprint', icon: '⚡', name: 'Chạy nước rút', tag: '15/5', desc: 'Những đợt 15 phút ngắn', focus: 15, short: 5 },
+        { id: 'self', icon: '📚', name: 'Phòng tự học', tag: '25/5', desc: 'Pomodoro cổ điển 25/5', focus: 25, short: 5 },
+        { id: 'deep', icon: '🧠', name: 'Làm việc sâu', tag: '50/10', desc: '50 phút tập trung sâu', focus: 50, short: 10 },
+        { id: 'marathon', icon: '⛰️', name: 'Marathon', tag: '90/20', desc: 'Phiên 90 phút cho việc lớn', focus: 90, short: 20 },
+      ];
+      const todayKey = () => vnDayKey();
+      const STORE = `duet_pomo_v2_${me.uid}`;
+      let st = {
+        focus: 25, short: 5, long: 15, dailyGoal: 8, autoNext: false,
+        xp: 0, streak: 0, lastDay: '', totalCount: 0, totalMins: 0,
+        todayDay: todayKey(), todayCount: 0, todayMins: 0,
+        week: {}, tasks: [], activeTask: -1, joinedRoom: ''
+      };
+      try {
+        const sv = JSON.parse(localStorage.getItem(STORE) || '{}');
+        st = { ...st, ...sv, week: sv.week || {}, tasks: Array.isArray(sv.tasks) ? sv.tasks : [] };
+      } catch {}
+      if (st.todayDay !== todayKey()) { st.todayDay = todayKey(); st.todayCount = 0; st.todayMins = 0; }
+      const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch {} };
+
+      // Render 60 tick marks on SVG dial
+      const ticksEl = $('pm-ticks');
+      if (ticksEl && !ticksEl.childElementCount) {
+        for (let i = 0; i < 60; i++) {
+          const ang = (i * 6 - 90) * Math.PI / 180;
+          const major = i % 5 === 0;
+          const r1 = major ? 112 : 114, r2 = 120;
+          const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ln.setAttribute('x1', (130 + r1 * Math.cos(ang)).toFixed(1));
+          ln.setAttribute('y1', (130 + r1 * Math.sin(ang)).toFixed(1));
+          ln.setAttribute('x2', (130 + r2 * Math.cos(ang)).toFixed(1));
+          ln.setAttribute('y2', (130 + r2 * Math.sin(ang)).toFixed(1));
+          ln.setAttribute('stroke', major ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)');
+          ln.setAttribute('stroke-width', major ? '2' : '1.2');
+          ticksEl.append(ln);
+        }
+      }
+
+      let mode = 'focus', cycleIdx = 0, running = false, iv = null, totalSec = st.focus * 60, leftSec = totalSec;
+      let activeDrawer = '', qIdx = 0, ambientCtx = null, ambientNode = null, activeAmb = '', customAu = null;
+      let roomList = [];
+
+      const stopAmb = () => { if (ambientNode) { try { ambientNode.stop(); } catch {} ambientNode = null; } activeAmb = ''; };
+      const startAmb = (kind) => {
+        stopAmb(); if (customAu) customAu.pause();
         if (!kind) return;
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return toast('Trình duyệt không hỗ trợ âm thanh nền.');
+        if (!AC) return toast('Trình duyệt không hỗ trợ âm thanh.');
         if (!ambientCtx) ambientCtx = new AC();
         if (ambientCtx.state === 'suspended') ambientCtx.resume();
-        const len = ambientCtx.sampleRate * 2;
-        const buf = ambientCtx.createBuffer(1, len, ambientCtx.sampleRate);
-        const out = buf.getChannelData(0);
+        const len = ambientCtx.sampleRate * 2, buf = ambientCtx.createBuffer(1, len, ambientCtx.sampleRate), out = buf.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + w * 0.029;
-          b1 = 0.985 * b1 + w * 0.032;
-          b2 = 0.950 * b2 + w * 0.048;
+          b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
           out[i] = (b0 + b1 + b2 + w * 0.02) * (kind === 'rain' ? 0.35 : 0.18);
         }
-        const src = ambientCtx.createBufferSource();
-        src.buffer = buf;
-        src.loop = true;
-        const filt = ambientCtx.createBiquadFilter();
-        filt.type = 'lowpass';
-        filt.frequency.value = kind === 'rain' ? 1100 : kind === 'lofi' ? 620 : 1800;
-        const gain = ambientCtx.createGain();
-        gain.gain.value = 0.25;
-        src.connect(filt); filt.connect(gain); gain.connect(ambientCtx.destination);
-        src.start();
-        ambientNodes = src;
-        activeAmbient = kind;
+        const src = ambientCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+        const flt = ambientCtx.createBiquadFilter(); flt.type = 'lowpass';
+        flt.frequency.value = kind === 'rain' ? 1100 : kind === 'lofi' ? 620 : 1800;
+        const g = ambientCtx.createGain(); g.gain.value = 0.25;
+        src.connect(flt); flt.connect(g); g.connect(ambientCtx.destination); src.start();
+        ambientNode = src; activeAmb = kind;
       };
 
-      const ring = $('pomo-ring'), timeEl = $('pomo-time'), lblEl = $('pomo-state-lbl'), toggleBtn = $('pomo-toggle');
-      const syncDisplay = () => {
-        const m = String(Math.floor(leftSec / 60)).padStart(2, '0');
-        const s = String(leftSec % 60).padStart(2, '0');
-        timeEl.textContent = `${m}:${s}`;
+      const levelOf = (xp) => Math.floor(xp / 100) + 1;
+      const syncUI = () => {
+        root.dataset.mode = mode;
+        const m = String(Math.floor(leftSec / 60)).padStart(2, '0'), s = String(leftSec % 60).padStart(2, '0');
+        $('pm-time').textContent = `${m}:${s}`;
+        $('pm-phase').textContent = mode === 'focus' ? 'TẬP TRUNG' : mode === 'short' ? 'NGHỈ NGẮN' : 'NGHỈ DÀI';
         const frac = totalSec > 0 ? Math.max(0, Math.min(1, leftSec / totalSec)) : 0;
-        ring.style.strokeDashoffset = String(CIRC * (1 - frac));
-        toggleBtn.textContent = running ? '⏸ Tạm dừng' : '▶ Bắt đầu';
-        lblEl.textContent = running
-          ? (mode === 'focus' ? 'Đang tập trung…' : 'Đang nghỉ ngơi…')
-          : (mode === 'focus' ? 'Sẵn sàng tập trung' : 'Sẵn sàng nghỉ');
+        $('pm-ring').style.strokeDashoffset = String(CIRC * (1 - frac));
+        const ang = ((1 - frac) * 360 - 90) * Math.PI / 180;
+        $('pm-knob').setAttribute('cx', (130 + R * Math.cos(ang)).toFixed(1));
+        $('pm-knob').setAttribute('cy', (130 + R * Math.sin(ang)).toFixed(1));
+        $('pm-start').textContent = running ? '⏸ Tạm dừng' : '▶ Bắt đầu';
+        $('pm-preset-lbl').textContent = `${st.focus} / ${st.short}`;
+        $('pm-today-lbl').textContent = `${st.todayCount}/${st.dailyGoal} hôm nay`;
+        $('pm-streak-lbl').textContent = String(st.streak);
+        $('pm-lvl-lbl').textContent = `Cấp ${levelOf(st.xp)}`;
+        const gd = $('pm-goal-dots'); gd.replaceChildren();
+        for (let i = 0; i < Math.min(12, st.dailyGoal); i++) { const b = document.createElement('b'); if (i < st.todayCount) b.className = 'done'; gd.append(b); }
+        $('pm-cycle-dots').querySelectorAll('i').forEach((el, idx) => el.classList.toggle('on', idx === (cycleIdx % 4)));
+        document.querySelectorAll('#pm-modes .pm-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
       };
-      const setMode = (m) => {
+
+      const syncStudyPresence = (active) => {
+        const status = active ? (mode === 'focus' ? 'study' : 'break') : '';
+        const since = active ? Date.now() : 0;
+        F.updateDoc(UD(me.uid), { actStatus: status, actSince: since }).catch(() => {});
+        F.setDoc(F.doc(db, 'profiles', me.uid), { actStatus: status, actSince: since, lastSeen: F.serverTimestamp() }, { merge: true }).catch(() => {});
+      };
+
+      const setMode = (m, autoRun = false) => {
         clearInterval(iv); running = false; mode = m;
-        totalSec = Math.max(1, Number(state[m]) || 25) * 60;
-        leftSec = totalSec;
-        document.querySelectorAll('#pomo-modes .pomo-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
-        syncDisplay();
+        totalSec = Math.max(1, Number(st[m]) || 25) * 60; leftSec = totalSec;
+        const arr = QUOTES[m] || QUOTES.focus;
+        $('pm-quote').textContent = arr[qIdx % arr.length];
+        if (autoRun) { running = true; iv = setInterval(onTick, 1000); syncStudyPresence(true); }
+        syncUI();
       };
-      const tick = () => {
-        if (leftSec > 0) { leftSec--; syncDisplay(); return; }
+
+      const onTick = () => {
+        if (leftSec > 0) { leftSec--; syncUI(); return; }
         clearInterval(iv); running = false;
         if (mode === 'focus') {
-          state.stats.count += 1;
-          state.stats.mins += Number(state.focus) || 25;
-          state.stats.streak += 1;
-          saveState();
-          toast('Hoàn thành 1 phiên tập trung! Nghỉ ngơi chút nhé ☕');
-          setMode('short');
+          const td = todayKey();
+          if (st.lastDay !== td) { st.streak = st.lastDay ? st.streak + 1 : 1; st.lastDay = td; }
+          st.todayDay = td; st.todayCount += 1; st.todayMins += st.focus;
+          st.totalCount += 1; st.totalMins += st.focus; st.xp += 25;
+          st.week[td] = (st.week[td] || 0) + st.focus;
+          save();
+          cycleIdx += 1;
+          toast(`Hoàn thành Pomodoro! +25 XP 🍅`);
+          setMode(cycleIdx % 4 === 0 ? 'long' : 'short', st.autoNext);
         } else {
-          toast('Hết giờ nghỉ! Quay lại tập trung nào 📚');
-          setMode('focus');
+          toast('Hết giờ nghỉ! Quay lại tập trung nhé.');
+          setMode('focus', st.autoNext);
         }
       };
-      toggleBtn.onclick = () => {
-        if (running) { clearInterval(iv); running = false; }
-        else { running = true; iv = setInterval(tick, 1000); }
-        syncDisplay();
-      };
-      $('pomo-reset').onclick = () => setMode(mode);
-      $('pomo-quote').onclick = () => { qIdx = (qIdx + 1) % QUOTES.length; $('pomo-quote').textContent = QUOTES[qIdx]; };
-      document.querySelectorAll('#pomo-modes .pomo-mode').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
 
-      const applyBg = (bgKey) => {
-        state.bg = bgKey; saveState();
-        const bg = $('pomo-bg'), im = $('pomo-bg-img'), vd = $('pomo-bg-vid');
-        im.hidden = true; vd.hidden = true;
-        bg.className = `pomo-bg bg-${bgKey}`;
+      $('pm-start').onclick = () => {
+        if (running) { clearInterval(iv); running = false; syncStudyPresence(false); }
+        else { running = true; iv = setInterval(onTick, 1000); syncStudyPresence(true); }
+        syncUI();
       };
-      applyBg(state.bg || 'rain');
+      $('pm-reset').onclick = () => { syncStudyPresence(false); setMode(mode); };
+      $('pm-skip').onclick = () => {
+        if (mode === 'focus') { cycleIdx += 1; setMode(cycleIdx % 4 === 0 ? 'long' : 'short'); }
+        else setMode('focus');
+      };
+      document.querySelectorAll('#pm-modes .pm-mode').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
+      $('pm-quote').onclick = () => { qIdx += 1; const arr = QUOTES[mode] || QUOTES.focus; $('pm-quote').textContent = arr[qIdx % arr.length]; };
+      $('pm-preset-btn').onclick = () => {
+        const curIdx = PRESETS.findIndex(([f, s]) => f === st.focus && s === st.short);
+        const [f, s, l] = PRESETS[(curIdx + 1) % PRESETS.length];
+        st.focus = f; st.short = s; st.long = l; save(); setMode(mode);
+        toast(`Đã chuyển: ${f}/${s}/${l} phút`);
+      };
 
-      const renderDrawer = (kind) => {
+      // Tasks
+      const renderTasks = () => {
+        const L = $('pm-task-list'); if (!L) return;
+        L.replaceChildren();
+        const act = st.tasks[st.activeTask];
+        $('pm-active-task').textContent = act ? `Đang làm: ${act.text}` : 'Chưa chọn việc';
+        st.tasks.forEach((t, i) => {
+          const row = mk('div', `pm-task-item${t.done ? ' done' : ''}`);
+          const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!t.done;
+          ck.onchange = () => { t.done = ck.checked; save(); renderTasks(); };
+          const sp = mk('span', 'grow', t.text); sp.style.cursor = 'pointer';
+          sp.onclick = () => { st.activeTask = i; save(); renderTasks(); };
+          const rm = mk('button', 'pm-pill', '×'); rm.type = 'button';
+          rm.onclick = () => { st.tasks.splice(i, 1); if (st.activeTask === i) st.activeTask = -1; save(); renderTasks(); };
+          row.append(ck, sp, rm); L.append(row);
+        });
+      };
+      $('pm-task-add').onclick = () => {
+        const v = $('pm-task-in').value.trim(); if (!v) return;
+        st.tasks.push({ text: v, done: false }); $('pm-task-in').value = ''; save(); renderTasks();
+      };
+      $('pm-task-in').onkeydown = (e) => { if (e.key === 'Enter') $('pm-task-add').click(); };
+      $('pm-tasks-toggle').onclick = () => { $('pm-tasks-sec').hidden = !$('pm-tasks-sec').hidden; };
+
+      // Study rooms realtime listener
+      F.onSnapshot(C('studyRooms'), (s) => {
+        roomList = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (activeDrawer === 'rooms' && !drawer.hidden) { activeDrawer = ''; openDrawer('rooms'); }
+      }, () => {});
+
+      const joinStudyRoom = async (r) => {
+        st.focus = r.focus; st.short = r.short; st.joinedRoom = r.id; save(); setMode('focus');
+        try {
+          await F.setDoc(F.doc(db, 'studyRooms', r.id), {
+            name: r.name, focus: r.focus, short: r.short,
+            members: F.arrayUnion(me.uid), updatedAt: F.serverTimestamp()
+          }, { merge: true });
+          toast(`Đã vào ${r.name} (${r.focus}/${r.short})`);
+        } catch (e) { fail(e); }
+      };
+
+      const openDrawer = (kind) => {
         if (activeDrawer === kind && !drawer.hidden) { drawer.hidden = true; activeDrawer = ''; return; }
-        activeDrawer = kind;
-        drawer.hidden = false;
-        drawer.replaceChildren();
-        document.querySelectorAll('.pomo-dock button[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === kind));
+        activeDrawer = kind; drawer.hidden = false; drawer.replaceChildren();
+        document.querySelectorAll('#pm-dock button[data-pmd]').forEach((b) => b.classList.toggle('on', b.dataset.pmd === kind));
+        const head = mk('div', 'row'); head.style.justifyContent = 'space-between';
+        const titles = { stats: 'Sự tập trung của bạn', ach: 'Thành tích', rooms: 'Phòng học', music: 'Nhạc tập trung', bg: 'Hình nền & Giao diện', settings: 'Cài đặt Pomodoro' };
+        const xBtn = mk('button', 'pm-pill', '✕'); xBtn.onclick = () => { drawer.hidden = true; activeDrawer = ''; };
+        head.append(mk('b', '', titles[kind] || 'Pomodoro'), xBtn);
+        drawer.append(head);
 
-        if (kind === 'tasks') {
-          drawer.append(mk('b', '', '✓ Mục tiêu phiên học'));
-          const row = mk('div', 'row');
-          const inp = mk('input'); inp.placeholder = 'Thêm việc cần làm…'; inp.style.flex = '1';
-          const add = mk('button', 'b sm', 'Thêm'); add.type = 'button';
-          add.onclick = () => {
-            const v = inp.value.trim(); if (!v) return;
-            state.tasks.push({ text: v, done: false }); saveState(); activeDrawer = ''; renderDrawer('tasks');
-          };
-          row.append(inp, add);
-          drawer.append(row);
-          state.tasks.forEach((t, i) => {
-            const tr = mk('div', `pomo-task-row${t.done ? ' done' : ''}`);
-            const chk = mk('input'); chk.type = 'checkbox'; chk.checked = !!t.done;
-            chk.onchange = () => { t.done = chk.checked; saveState(); tr.classList.toggle('done', t.done); };
-            const sp = mk('span', 'grow', t.text);
-            const rm = mk('button', 'b s sm', '×'); rm.type = 'button';
-            rm.onclick = () => { state.tasks.splice(i, 1); saveState(); activeDrawer = ''; renderDrawer('tasks'); };
-            tr.append(chk, sp, rm);
-            drawer.append(tr);
-          });
-        } else if (kind === 'stats') {
-          drawer.append(
-            mk('b', '', '📊 Thống kê học tập'),
-            mk('div', '', `• Số phiên hoàn thành: ${state.stats.count}`),
-            mk('div', '', `• Tổng phút tập trung: ${state.stats.mins} phút`),
-            mk('div', '', `• Chuỗi tập trung liên tiếp: ${state.stats.streak} phiên`)
+        if (kind === 'stats') {
+          const daysActive = Object.keys(st.week).length;
+          const avg = daysActive ? Math.round(st.totalMins / daysActive) : 0;
+          const g = mk('div', 'pm-stat-grid');
+          g.append(
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Ngày hoạt động</small><b>${daysActive}</b>` }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Trung bình mỗi ngày</small><b>${avg}m</b>` }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Hôm nay</small><b>${st.todayCount} phiên</b>` }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Tổng thời gian</small><b>${st.totalMins}m</b>` })
           );
-          const rst = mk('button', 'b s sm', 'Đặt lại thống kê'); rst.type = 'button';
-          rst.onclick = () => { state.stats = { count: 0, mins: 0, streak: 0 }; saveState(); activeDrawer = ''; renderDrawer('stats'); };
-          drawer.append(rst);
-        } else if (kind === 'music') {
-          drawer.append(mk('b', '', '🎵 Âm thanh & Nhạc tập trung'));
-          const ambRow = mk('div', 'row');
-          [['rain', '🌧️ Tiếng mưa'], ['lofi', '🎹 Lofi ấm'], ['white', '🌊 Tiếng ồn trắng'], ['', '🔇 Tắt']].forEach(([k, label]) => {
-            const b = mk('button', `b sm${activeAmbient === k && k ? '' : ' s'}`, label); b.type = 'button';
-            b.onclick = () => { startAmbient(k); activeDrawer = ''; renderDrawer('music'); };
-            ambRow.append(b);
+          const bars = mk('div', 'pm-bars');
+          for (let i = 6; i >= 0; i--) {
+            const dk = vnDayKey(Date.now() - i * 86400000);
+            const mins = st.week[dk] || 0;
+            const col = mk('div', 'pm-bar-col');
+            const fill = mk('div', 'pm-bar-fill'); fill.style.height = `${Math.min(100, Math.max(6, mins))}%`;
+            col.append(fill, mk('small', '', dk.slice(8)));
+            bars.append(col);
+          }
+          drawer.append(g, mk('small', '', 'Hoạt động 7 ngày gần đây (phút):'), bars);
+        } else if (kind === 'ach') {
+          const lv = levelOf(st.xp), rem = 100 - (st.xp % 100);
+          const plantStage = Math.min(7, st.todayCount);
+          drawer.append(
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🌱 Cấp độ ${lv} · ${st.xp} XP</b><small style="opacity:.75">Còn ${rem} XP để lên cấp ${lv + 1}</small>` }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🔥 Chuỗi ${st.streak} ngày</b><small style="opacity:.75">🌷 Cây tập trung: Giai đoạn ${plantStage}/7</small>` }),
+            mk('b', '', `Bộ sưu tập huy hiệu (${BADGES.filter((b) => b.req(st)).length}/${BADGES.length})`)
+          );
+          const bg = mk('div', 'pm-badge-grid');
+          BADGES.forEach((b) => {
+            const ok = b.req(st);
+            const c = mk('div', `pm-badge-card${ok ? ' unlocked' : ''}`);
+            c.innerHTML = `<div style="font-size:1.35rem">${b.icon}</div><div>${b.name}</div>`;
+            bg.append(c);
           });
-          drawer.append(ambRow);
-          const urlRow = mk('div', 'row');
-          const uInp = mk('input'); uInp.placeholder = 'Dán link nhạc (MP3 / YouTube)…'; uInp.style.flex = '1';
-          const uBtn = mk('button', 'b sm', 'Phát'); uBtn.type = 'button';
-          uBtn.onclick = () => {
-            const u = uInp.value.trim(); if (!u) return;
+          drawer.append(bg);
+        } else if (kind === 'rooms') {
+          drawer.append(mk('small', '', 'Tập trung cùng mọi người hoặc nhóm bạn thân:'));
+          PUBLIC_ROOMS.forEach((r) => {
+            const liveDoc = roomList.find((x) => x.id === r.id);
+            const cnt = liveDoc && Array.isArray(liveDoc.members) ? liveDoc.members.length : 0;
+            const rc = mk('div', 'pm-room-card');
+            rc.innerHTML = `<div><b>${r.icon} ${r.name} <small style="opacity:.7">${r.tag}</small></b><div style="font-size:.76rem;opacity:.75">${r.desc} · ${cnt} người đang ở đây</div></div>`;
+            const jb = mk('button', 'pm-pill', st.joinedRoom === r.id ? '✓ Đang ở phòng' : 'Vào phòng');
+            jb.onclick = () => joinStudyRoom(r);
+            rc.append(jb);
+            drawer.append(rc);
+          });
+        } else if (kind === 'music') {
+          const r = mk('div', 'row');
+          [['rain', '🌧️ Tiếng mưa'], ['lofi', '🎹 Lofi ấm'], ['white', '🌊 Tiếng ồn trắng'], ['', '🔇 Tắt']].forEach(([k, lb]) => {
+            const b = mk('button', 'pm-pill', lb); b.onclick = () => { startAmb(k); activeDrawer = ''; openDrawer('music'); };
+            if (activeAmb === k && k) b.style.borderColor = 'var(--pm-ac)';
+            r.append(b);
+          });
+          drawer.append(r);
+          const uRow = mk('div', 'row'), uIn = mk('input'), uBt = mk('button', 'pm-pill', 'Phát');
+          uIn.placeholder = 'Dán link MP3 hoặc YouTube…'; uIn.style.flex = '1';
+          uBt.onclick = () => {
+            const u = uIn.value.trim(); if (!u) return;
             if (yid(u)) { $('di-url').value = u; $('di-add-play').click(); toast('Đang phát qua Dynamic Island'); return; }
-            stopAmbient();
-            if (!customAudio) customAudio = new Audio();
-            customAudio.src = u; customAudio.loop = true;
-            customAudio.play().then(() => toast('Đang phát nhạc tùy chỉnh')).catch(() => toast('Không phát được link này.'));
+            stopAmb(); if (!customAu) customAu = new Audio(); customAu.src = u; customAu.loop = true;
+            customAu.play().then(() => toast('Đang phát nhạc tùy chỉnh')).catch(() => toast('Không phát được link này.'));
           };
-          urlRow.append(uInp, uBtn);
-          drawer.append(urlRow);
-          const sugs = Array.isArray(window.DuetSuggestedSongs) ? window.DuetSuggestedSongs.slice(0, 5) : [];
+          uRow.append(uIn, uBt); drawer.append(uRow);
+          const sugs = Array.isArray(window.DuetSuggestedSongs) ? window.DuetSuggestedSongs.slice(0, 6) : [];
           if (sugs.length) {
-            drawer.append(mk('small', 'mut', 'Nhạc gợi ý có sẵn:'));
-            sugs.forEach((s, idx) => {
-              const sb = mk('button', 'b s sm', `♪ ${s.title || `Bài gợi ý ${idx + 1}`}`); sb.type = 'button';
-              sb.onclick = () => { stopAmbient(); $('di-url').value = yurl(s.id); $('di-add-play').click(); };
+            drawer.append(mk('small', '', 'Nhạc gợi ý có sẵn:'));
+            sugs.forEach((s, i) => {
+              const sb = mk('button', 'pm-pill', `♪ ${s.title || `Bài gợi ý ${i + 1}`}`);
+              sb.onclick = () => { stopAmb(); $('di-url').value = yurl(s.id); $('di-add-play').click(); };
               drawer.append(sb);
             });
           }
         } else if (kind === 'bg') {
-          drawer.append(mk('b', '', '🖼️ Hình nền không gian học'));
-          const bgRow = mk('div', 'row');
-          [['rain', '🌧️ Đêm mưa Lofi'], ['cafe', '☕ Quán cà phê'], ['library', '📚 Thư viện'], ['starlight', '✨ Trời sao']].forEach(([k, label]) => {
-            const b = mk('button', 'b s sm', label); b.type = 'button';
-            b.onclick = () => applyBg(k);
-            bgRow.append(b);
+          const r = mk('div', 'row');
+          [['default', 'Mặc định theo chế độ'], ['rain', '🌧️ Đêm mưa'], ['cafe', '☕ Cà phê'], ['starlight', '✨ Trời sao']].forEach(([k, lb]) => {
+            const b = mk('button', 'pm-pill', lb);
+            b.onclick = () => {
+              $('pm-bg-img').hidden = true; $('pm-bg-vid').hidden = true;
+              if (k === 'default') root.style.background = '';
+              else if (k === 'rain') root.style.background = 'radial-gradient(circle at 30% 25%, #1e293b, #090d16)';
+              else if (k === 'cafe') root.style.background = 'radial-gradient(circle at 60% 25%, #452414, #120b08)';
+              else root.style.background = 'radial-gradient(circle at 50% 20%, #1e1b4b, #020617)';
+            };
+            r.append(b);
           });
-          drawer.append(bgRow);
-          const fInp = mk('input'); fInp.type = 'file'; fInp.accept = 'image/*,video/*';
-          fInp.onchange = () => {
-            const f = fInp.files[0]; if (!f) return;
-            const url = URL.createObjectURL(f);
-            const im = $('pomo-bg-img'), vd = $('pomo-bg-vid');
-            if (f.type.startsWith('video/')) {
-              im.hidden = true; vd.src = url; vd.hidden = false; vd.play().catch(() => {});
-            } else {
-              vd.hidden = true; im.src = url; im.hidden = false;
-            }
+          const fIn = mk('input'); fIn.type = 'file'; fIn.accept = 'image/*,video/*';
+          fIn.onchange = () => {
+            const f = fIn.files[0]; if (!f) return;
+            const u = URL.createObjectURL(f), im = $('pm-bg-img'), vd = $('pm-bg-vid');
+            if (f.type.startsWith('video/')) { im.hidden = true; vd.src = u; vd.hidden = false; vd.play().catch(() => {}); }
+            else { vd.hidden = true; im.src = u; im.hidden = false; }
           };
-          drawer.append(mk('small', 'mut', 'Hoặc chọn ảnh / video động từ thiết bị:'), fInp);
+          drawer.append(r, mk('small', '', 'Hoặc tải ảnh / video từ máy làm nền:'), fIn);
         } else if (kind === 'settings') {
-          drawer.append(mk('b', '', '⚙️ Cài đặt thời gian (phút)'));
-          const mkNum = (lbl, key) => {
+          const mkNum = (lb, key, min, max) => {
             const r = mk('label', 'row'); r.style.justifyContent = 'space-between';
-            const i = mk('input'); i.type = 'number'; i.min = 1; i.max = 120; i.value = state[key]; i.style.width = '74px';
-            i.onchange = () => { state[key] = Math.max(1, Math.min(120, parseInt(i.value, 10) || 25)); saveState(); if (mode === key) setMode(key); };
-            r.append(mk('span', '', lbl), i);
-            return r;
+            const i = mk('input'); i.type = 'number'; i.min = min; i.max = max; i.value = st[key]; i.style.width = '76px';
+            i.onchange = () => { st[key] = Math.max(min, Math.min(max, parseInt(i.value, 10) || min)); save(); if (mode === key || key === 'dailyGoal') setMode(mode); };
+            r.append(mk('span', '', lb), i); return r;
           };
-          drawer.append(mkNum('Tập trung', 'focus'), mkNum('Nghỉ ngắn', 'short'), mkNum('Nghỉ dài', 'long'));
+          drawer.append(mkNum('Pomodoro (phút)', 'focus', 1, 180), mkNum('Nghỉ ngắn (phút)', 'short', 1, 60), mkNum('Nghỉ dài (phút)', 'long', 1, 90), mkNum('Mục tiêu mỗi ngày', 'dailyGoal', 1, 20));
+          const autoRow = mk('label', 'row'); autoRow.style.justifyContent = 'space-between';
+          const chk = mk('input'); chk.type = 'checkbox'; chk.checked = !!st.autoNext;
+          chk.onchange = () => { st.autoNext = chk.checked; save(); };
+          autoRow.append(mk('span', '', 'Tự động chuyển lượt'), chk);
+          drawer.append(autoRow);
         }
       };
 
-      $('pomo-tasks-btn').onclick = () => renderDrawer('tasks');
-      document.querySelectorAll('.pomo-dock button[data-drawer]').forEach((b) => { b.onclick = () => renderDrawer(b.dataset.drawer); });
-      if ($('act-open-pomo')) $('act-open-pomo').onclick = () => { ov.hidden = false; syncDisplay(); };
-      $('pomo-close').onclick = () => { ov.hidden = true; drawer.hidden = true; activeDrawer = ''; stopAmbient(); if (customAudio) customAudio.pause(); };
-      syncDisplay();
+      document.querySelectorAll('[data-pmd]').forEach((b) => { b.onclick = () => openDrawer(b.dataset.pmd); });
+      $('pm-zen').onclick = () => root.classList.toggle('zen');
+      $('pm-fs').onclick = () => {
+        if (!document.fullscreenElement) (root.requestFullscreen || document.documentElement.requestFullscreen).call(root).catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      };
+      $('pm-pip').onclick = async () => {
+        if (window.documentPictureInPicture) {
+          try {
+            const pip = await window.documentPictureInPicture.requestWindow({ width: 260, height: 150 });
+            pip.document.body.style.cssText = 'margin:0;display:grid;place-items:center;background:#0b0f17;color:#fff;font-family:system-ui,sans-serif;text-align:center';
+            const d = pip.document.createElement('div');
+            const updatePip = () => { d.innerHTML = `<div style="font-size:11px;opacity:.7">${$('pm-phase').textContent}</div><div style="font-size:38px;font-weight:900">${$('pm-time').textContent}</div>`; };
+            updatePip(); const pIv = setInterval(updatePip, 500);
+            pip.addEventListener('pagehide', () => clearInterval(pIv));
+            pip.document.body.append(d);
+            return;
+          } catch {}
+        }
+        toast('Trình duyệt không hỗ trợ PiP — hãy dùng Toàn màn hình ⛶');
+      };
+      document.addEventListener('keydown', (e) => {
+        if (root.classList.contains('on') && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+          root.classList.toggle('zen');
+        }
+      });
+      renderTasks();
+      syncUI();
     })();
 
     let MM = [], MS = new Set();
