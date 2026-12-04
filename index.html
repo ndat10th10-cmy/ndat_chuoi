@@ -1303,6 +1303,66 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 .ti-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));border:1px solid rgba(188,217,242,.35);background:rgba(255,255,255,.1);color:#EAF3FC;padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer}
 .ti-skip:hover{background:rgba(255,255,255,.2)}
 @media(prefers-reduced-motion:reduce){.iv-orb,.iv-beam,.iv-pane,.iv-dust i,.iv-logo,.iv-word,.iv-sub{animation:none!important;opacity:1}.iv-beam,.iv-dust{display:none}}
+
+/* Corner Notification Tab (non-intrusive on desktop & mobile) */
+.notif-corner {
+  position: fixed;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 75;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  background: color-mix(in srgb, var(--sf) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+  box-shadow: 0 10px 26px -10px var(--shc);
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.notif-corner:hover { transform: translateY(-2px); border-color: var(--ac2); }
+.notif-corner .i { width: 17px; height: 17px; color: var(--ac); }
+.notif-corner-badge {
+  background: #e11d48;
+  color: #fff;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  line-height: 1.3;
+}
+main { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+body.keyboard-open .notif-corner,
+body:has(.tt-full) .notif-corner,
+body:has(#streak-overlay:not([hidden])) .notif-corner,
+body:has(#Duet-intro:not([hidden])) .notif-corner { display: none !important; }
+@media (max-width: 720px) {
+  body.in #v-ch.on.in ~ .notif-corner,
+  body.in:has(#v-ch.on.in) .notif-corner { display: none !important; }
+  .notif-corner { right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); padding: 8px 12px; font-size: 0.8rem; }
+}
+.notif-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--bd); background: var(--bg);
+  cursor: pointer; text-align: left; width: 100%; margin-bottom: 8px;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.notif-item:hover { border-color: var(--ac2); transform: translateY(-1px); }
+.notif-item.unread { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 8%, var(--sf)); }
+.mg-invite-card {
+  margin-top: 10px; padding: 12px; border-radius: 16px;
+  border: 1.5px solid var(--ac2); background: color-mix(in srgb, var(--ac) 8%, var(--sf));
+  display: flex; flex-direction: column; gap: 8px;
+}
+.hw-reply-box { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.hw-reply-box textarea { min-height: 44px; padding: 9px 12px; font-size: 0.92rem; }
+
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -1695,19 +1755,7 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
         <p id="pw-status" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="card" id="st-admin-cfg" style="margin-top:14px">
-        <h2>Cấu hình ID Admin</h2>
-        <p class="mut" style="margin-top:0">Ô ID Admin mặc định được để trống. Khi để trống, <b>không ai là admin</b> và không ai có quyền admin. Khi nhập một UID Firebase vào đây (và dán cùng UID đó vào <code>adminUid()</code> trong Firestore Rules), chỉ tài khoản có UID khớp đúng mới có quyền admin.</p>
-        <div class="row" style="margin-bottom:8px">
-          <span class="mut">UID của bạn: <b id="my-uid-val"></b></span>
-          <button type="button" class="b s sm" id="copy-my-uid">Sao chép UID</button>
-        </div>
-        <div class="pw-row">
-          <input id="admin-uid-input" autocomplete="off" spellcheck="false" placeholder="Dán UID Admin vào đây (để trống = không ai là admin)" maxlength="128">
-          <button type="button" class="b sm" id="admin-uid-save">Lưu</button>
-        </div>
-        <p id="boot-status" role="status" aria-live="polite"></p>
-      </div>
+
 
       <div class="card" id="st-ad" hidden style="margin-top:14px">
         <h2>Quản trị</h2>
@@ -1718,11 +1766,16 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
 
     <!-- MINI GAMES HUB -->
     <section class="view" id="v-mg">
-      <div class="card" id="mg-multi"><h2>🎮 Chơi game cùng bạn bè</h2><div class="row"><select id="mg-kind"><option value="caro">Caro 3×3</option><option value="rps">Oẳn tù tì</option></select><select id="mg-peer"><option value="">Chọn bạn bè</option></select><button id="mg-invite" class="b" type="button">Tạo ván</button></div><div id="mg-rooms"></div><div id="mg-board" style="display:grid;grid-template-columns:repeat(3,72px);gap:5px;margin-top:10px"></div><p id="mg-turn" class="mut"></p></div><div id="mg-hub" class="mg-hub"></div>
+      <div class="card" id="mg-multi"><h2>🎮 Chơi game cùng bạn bè</h2><div class="row"><select id="mg-kind"><option value="caro">Caro 3×3</option><option value="rps">Oẳn tù tì</option></select><input id="mg-peer-search" type="search" placeholder="🔍 Tìm tên hoặc ID bạn bè…" autocomplete="off" style="flex:1;min-width:160px"><select id="mg-peer"><option value="">Chọn bạn bè</option></select><button id="mg-invite" class="b" type="button">Mời chơi</button></div><div id="mg-rooms"></div><div id="mg-board" style="display:grid;grid-template-columns:repeat(3,72px);gap:5px;margin-top:10px"></div><p id="mg-turn" class="mut"></p></div><div id="mg-hub" class="mg-hub"></div>
       <div id="mg-stage" class="card mg-stage" hidden></div>
     </section>
   </main>
 
+  <button type="button" class="notif-corner" id="notif-corner" aria-label="Thông báo">
+    <svg class="i"><use href="#i-bell"/></svg>
+    <span>Thông báo</span>
+    <b class="notif-corner-badge" id="notif-corner-badge" hidden>0</b>
+  </button>
 </div>
 
 <!-- DAILY STREAK / GIFT MODAL FLOW (Asia/Ho_Chi_Minh UTC+7) -->
@@ -1992,6 +2045,16 @@ const PRE = {
   cb: ['Cobalt', '#0047AB', '#1E7FCB', '#E6EFFA', '#1B2A4A', '#14203A', '#E8F2FC'],
   jn: ['Xanh jean', '#3F6C9E', '#6B8299', '#EBF1F7', '#1B2A4A', '#18253F', '#E6EEF7'],
   nv: ['Navy', '#1B2A4A', '#3F6C9E', '#E9EEF5', '#1B2A4A', '#0F1A30', '#E6EEF7'],
+  pk: ['Hồng phấn', '#E11D74', '#FB7185', '#FFF0F5', '#3B1024', '#240E1A', '#FFE4EE'],
+  lv: ['Oải hương', '#7C3AED', '#A78BFA', '#F4F0FF', '#241744', '#16112B', '#EDE9FE'],
+  mt: ['Bạc hà', '#059669', '#34D399', '#ECFDF5', '#0E3325', '#0A1F18', '#D1FAE5'],
+  sn: ['Hoàng hôn', '#EA580C', '#FB923C', '#FFF5ED', '#3F1A0B', '#26130B', '#FFEDD5'],
+  gd: ['Vàng nắng', '#D97706', '#FBBF24', '#FFFBEB', '#3D2707', '#241A08', '#FEF3C7'],
+  oc: ['Ngọc bích', '#0891B2', '#22D3EE', '#ECFEFF', '#0C313D', '#091E26', '#CFFAFE'],
+  ch: ['Anh đào', '#BE123C', '#F43F5E', '#FFF1F2', '#3B0D19', '#230B12', '#FFE4E6'],
+  fo: ['Rừng thông', '#15803D', '#4ADE80', '#F0FDF4', '#0E2F1A', '#091C10', '#DCFCE7'],
+  cp: ['Cà phê sữa', '#92400E', '#D97706', '#FAF5EE', '#36210E', '#1F150C', '#FDE68A'],
+  cy: ['Cyber Neon', '#D946EF', '#22D3EE', '#F8F0FF', '#29123B', '#0D081C', '#F5D0FE'],
   bw: ['Đen trắng', '#161616', '#707070', '#f6f6f4', '#141414', '#0c0c0c', '#f4f4f2'],
 };
 
@@ -2754,14 +2817,13 @@ const FirebaseEngine = (() => {
     measurementId: 'G-ZZME71GJYL',
   };
   const SDK = '10.12.0';
-  // Để trống mặc định: khi để trống không ai là admin. Dán UID Firebase vào đây hoặc vào ô nhập trong Cài đặt.
+  // =========================================================================
+  // CẤU HÌNH ID ADMIN (CHỈ CHỈNH TRONG CODE):
+  // Để trống ('') = KHÔNG ai là admin và KHÔNG ai có quyền admin.
+  // Dán UID Firebase của bạn vào đây (và dán cùng UID vào adminUid() trong firestore.rules).
+  // =========================================================================
   const ADMIN_UID = '';
-  const ADMIN_LS_KEY = 'duet_admin_uid';
-  const getAdminUid = () => {
-    const fixed = String(ADMIN_UID || '').trim();
-    if (fixed) return fixed;
-    try { return String(localStorage.getItem(ADMIN_LS_KEY) || '').trim(); } catch { return ''; }
-  };
+  const getAdminUid = () => String(ADMIN_UID || '').trim();
   const isAdminUid = (uid) => {
     const a = getAdminUid();
     return Boolean(a && uid && uid === a);
@@ -2833,7 +2895,7 @@ const FirebaseEngine = (() => {
         return { url: dataUrl, path: '' };
       };
       const noop = async () => {};
-      return { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, ADMIN_LS_KEY, upload: toDataStore, toStorage: toDataStore, removeFile: noop, retry, CONFIG };
+      return { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, upload: toDataStore, toStorage: toDataStore, removeFile: noop, retry, CONFIG };
     })().catch((e) => { ready = null; throw e; });
     return ready;
   };
@@ -3134,7 +3196,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     attempt();
   });
-  const { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, ADMIN_LS_KEY, toStorage, upload, removeFile, retry } = await connect();
+  const { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, toStorage, upload, removeFile, retry } = await connect();
   window.DuetStorage = { toStorage, upload, removeFile };
   const pathFromUrl = () => '';
 
@@ -3431,55 +3493,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
   };
 
-  /* ---------- Cấu hình ID Admin (mặc định để trống) ---------- */
-  const initAdminConfig = (meNow) => {
-    const box = $('st-admin-cfg');
-    if (!box) return;
-    const myUidEl = $('my-uid-val');
-    const copyUidBtn = $('copy-my-uid');
-    const idIn = $('admin-uid-input');
-    const saveBtn = $('admin-uid-save');
-    const st = $('boot-status');
-    if (myUidEl) myUidEl.textContent = meNow.uid;
-    if (copyUidBtn) {
-      copyUidBtn.onclick = () => navigator.clipboard.writeText(meNow.uid).then(() => toast('Đã sao chép UID của bạn')).catch(() => {});
-    }
-    const fixed = String(ADMIN_UID || '').trim();
-    if (idIn) {
-      idIn.value = getAdminUid();
-      idIn.readOnly = Boolean(fixed);
-    }
-    const renderStatus = () => {
-      const curId = getAdminUid();
-      if (!curId) {
-        st.textContent = 'Ô ID Admin đang để trống: hiện KHÔNG ai là admin và KHÔNG ai có quyền admin.';
-        st.dataset.kind = '';
-      } else if (meNow.uid === curId) {
-        st.textContent = 'UID của bạn khớp với ID Admin. Bạn đang có quyền admin trên giao diện (nhớ dán cùng UID vào adminUid() trong Firestore Rules).';
-        st.dataset.kind = 'ok';
-      } else {
-        st.textContent = 'ID Admin đã được đặt cho một UID khác. Tài khoản của bạn không có quyền admin.';
-        st.dataset.kind = 'bad';
-      }
-    };
-    renderStatus();
-    if (saveBtn) {
-      saveBtn.disabled = Boolean(fixed);
-      saveBtn.onclick = () => {
-        if (fixed) return;
-        const val = (idIn.value || '').trim();
-        try {
-          if (val) localStorage.setItem(ADMIN_LS_KEY, val);
-          else localStorage.removeItem(ADMIN_LS_KEY);
-        } catch {}
-        me.admin = isAdminUid(me.uid);
-        $('di-sug-add').hidden = !me.admin;
-        renderStatus();
-        if (typeof window.DuetRefreshAdminUi === 'function') window.DuetRefreshAdminUi();
-        toast(me.admin ? 'Đã kích hoạt quyền Admin cho UID này' : (val ? 'Đã lưu ID Admin (tài khoản hiện tại không phải admin)' : 'Đã xóa ID Admin: không ai là admin'));
-      };
-    }
-  };
+
 
   async function enterSession(u, prefetchedData = null) {
     if (me) return;
@@ -3505,7 +3519,6 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     streakFlow.setName(me.name);
     live(data);
     initPasswordChange();
-    initAdminConfig(me);
   }
 
   Au.onAuthStateChanged(auth, async (u) => {
@@ -4104,10 +4117,10 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     $('fb').onclick = () => addFriend($('fn').value);
     $('fn').onkeydown = (e) => { if (e.key === 'Enter') addFriend($('fn').value); };
     F.onSnapshot(F.query(C('friends'), F.where('toKey', '==', me.key)), ping((t, x) => {
-      if (t === 'added' && U[x.fromUid]) toast(`${x.fromName} muốn kết bạn với bạn`);
+      if (t === 'added' && U[x.fromUid]) pushNotif({ sender: x.fromName, preview: 'Muốn kết bạn với bạn', onOpen: () => go('fr') });
     }));
     F.onSnapshot(F.query(C('friends'), F.where('fromUid', '==', me.uid)), ping((t, x) => {
-      if (t === 'modified' && x.status === 'accepted') toast(`${x.toName} đã chấp nhận kết bạn`);
+      if (t === 'modified' && x.status === 'accepted') pushNotif({ sender: x.toName, preview: 'Đã chấp nhận lời mời kết bạn', onOpen: () => go('fr') });
     }));
 
     /* ================= NOTES ================= */
@@ -4217,7 +4230,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       if (total > 0 && tab) {
         tab.append(mk('b', '', total > 99 ? '99+' : String(total)));
       }
-      $('bell-dot').hidden = total === 0 && notifFeed.length === 0;
+      syncNotifIndicators();
       dRooms();
     };
 
@@ -4230,62 +4243,100 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       return m.text || 'Tin nhắn mới';
     };
 
-    const showClickableNotification = (room, msg) => {
-      const sender = nm(msg.uid) || 'Bạn bè';
-      const preview = previewOfMsg(msg);
-      const label = room.type === 'group' ? `${sender} (${room.name})` : sender;
+    const syncNotifIndicators = () => {
+      const unreadNotifs = notifFeed.filter((n) => n.unread).length;
+      let totalRoomUnread = 0;
+      roomUnread.forEach((v) => { totalRoomUnread += v; });
+      const total = unreadNotifs + totalRoomUnread;
+      $('bell-dot').hidden = total === 0;
+      const cb = $('notif-corner-badge');
+      if (cb) {
+        cb.hidden = total === 0;
+        cb.textContent = total > 99 ? '99+' : String(total);
+      }
+    };
 
-      notifFeed.unshift({ room, sender: label, preview, t: Date.now() });
-      if (notifFeed.length > 20) notifFeed.pop();
-      $('bell-dot').hidden = false;
+    const pushNotif = ({ sender, preview, onOpen, tag, showToast = true, btnLabel = 'Mở' }) => {
+      const item = { id: `${Date.now()}_${Math.random()}`, sender, preview, onOpen, t: Date.now(), unread: true };
+      notifFeed.unshift(item);
+      if (notifFeed.length > 30) notifFeed.pop();
+      syncNotifIndicators();
 
-      if(cur&&cur.id===room.id&&document.querySelector('#v-ch.on')&&!document.hidden)return;
-      const toastEl = $('toast');
-      toastEl.replaceChildren();
-      const txt = mk('span', '', `${label}: ${preview.slice(0, 50)} `); txt.style.cursor = 'pointer'; txt.title = 'Mở cuộc trò chuyện'; toastEl.append(txt);
-      const openBtn = mk('button', 'b sm', 'Mở');
-      openBtn.style.marginLeft = '8px';
-      openBtn.onclick = () => {
-        toastEl.classList.remove('on');
-        go('ch');
-        openRoom(room);
-      };
-      txt.onclick = openBtn.onclick; toastEl.append(openBtn);
-      toastEl.classList.add('on');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toastEl.classList.remove('on'), 4500);
+      if (showToast) {
+        const toastEl = $('toast');
+        toastEl.replaceChildren();
+        const txt = mk('span', '', `${sender}: ${preview.slice(0, 52)} `);
+        txt.style.cursor = 'pointer';
+        const openBtn = mk('button', 'b sm', btnLabel);
+        openBtn.style.marginLeft = '8px';
+        const run = () => {
+          toastEl.classList.remove('on');
+          item.unread = false;
+          syncNotifIndicators();
+          if (onOpen) onOpen();
+        };
+        txt.onclick = run;
+        openBtn.onclick = run;
+        toastEl.append(txt, openBtn);
+        toastEl.classList.add('on');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toastEl.classList.remove('on'), 5000);
+      }
 
-      // Browser Notification API if enabled by user account & granted
       if (MY().notifEnabled !== false && 'Notification' in window && Notification.permission === 'granted') {
         try {
-          const n = new Notification(label, { body: preview, tag: `Duet_${room.id}_${msg.id}` });
+          const n = new Notification(sender, { body: preview, tag: tag || item.id });
           n.onclick = () => {
             window.focus();
-            go('ch');
-            openRoom(room);
+            item.unread = false;
+            syncNotifIndicators();
+            if (onOpen) onOpen();
             n.close();
           };
         } catch {}
       }
     };
 
-    $('notif-bell').onclick = () => {
+    const showClickableNotification = (room, msg) => {
+      const sender = nm(msg.uid) || 'Bạn bè';
+      const preview = previewOfMsg(msg);
+      const label = room.type === 'group' ? `${sender} (${room.name})` : sender;
+      const viewing = cur && cur.id === room.id && document.querySelector('#v-ch.on') && !document.hidden;
+      pushNotif({
+        sender: label,
+        preview,
+        tag: `Duet_${room.id}_${msg.id}`,
+        showToast: !viewing,
+        onOpen: () => { go('ch'); openRoom(room); },
+      });
+    };
+
+    const openNotifCenter = () => {
       const list = mk('div');
       if (!notifFeed.length) {
-        list.append(mk('p', 'mut', 'Chưa có thông báo tin nhắn mới nào.'));
+        list.append(mk('p', 'mut', 'Chưa có thông báo mới nào.'));
       } else {
         notifFeed.forEach((item) => {
-          const row = mk('button', 'rm');
+          const row = mk('button', `notif-item${item.unread ? ' unread' : ''}`);
+          row.type = 'button';
           const w = mk('div', 'grow');
           w.append(mk('b', '', item.sender), mk('div', 'mut', `${item.preview} · ${ago(item.t)}`));
           row.append(w);
-          row.onclick = () => { cl(); go('ch'); openRoom(item.room); };
+          row.onclick = () => {
+            item.unread = false;
+            syncNotifIndicators();
+            cl();
+            if (item.onOpen) item.onOpen();
+          };
           list.append(row);
         });
       }
-      $('bell-dot').hidden = true;
-      md('Thông báo gần đây', list);
+      notifFeed.forEach((n) => { n.unread = false; });
+      syncNotifIndicators();
+      md('🔔 Thông báo', list);
     };
+    $('notif-bell').onclick = openNotifCenter;
+    if ($('notif-corner')) $('notif-corner').onclick = openNotifCenter;
 
     const dmRoom = (i) => ({ id: `dm_${[me.uid, i].sort().join('_')}`, type: 'dm', name: nm(i), peer: i });
     const rooms = () => [
@@ -4673,12 +4724,143 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
 
     const announceSend=$('announcementSend');if(announceSend)announceSend.onclick=async()=>{const text=$('announcementText').value.trim();if(!me.admin)return toast('Chỉ admin mới được gửi thông báo.');if(!text)return toast('Nhập nội dung thông báo.');try{await F.addDoc(C('announcements'),{uid:me.uid,name:me.name,text,t:F.serverTimestamp()});$('announcementText').value='';}catch(e){fail(e)}};
     const hiddenAnn=()=>{try{return JSON.parse(localStorage.twHideAnn||'[]')}catch{return[]}};F.onSnapshot(F.query(C('announcements'),F.orderBy('t','desc')),ss=>{const items=ss.docs.map(d=>({id:d.id,...d.data()}));for(const id of ['announcementList','publicAnnouncementList']){const box=$(id);if(box){box.replaceChildren();items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).forEach(x=>{const a=mk('article','card');a.append(mk('b','',x.name||'Thông báo'),mk('p','',x.text));const bt=mi('button','b s sm',me.admin?'i-trash':'i-minus',me.admin?' Xóa thông báo':' Ẩn');bt.onclick=async()=>{if(me.admin){if(await confirmModal('Xóa thông báo?','Thông báo sẽ bị xóa với tất cả mọi người.','Xóa',true))F.deleteDoc(F.doc(db,'announcements',x.id)).catch(fail);}else{try{localStorage.twHideAnn=JSON.stringify([...hiddenAnn(),x.id]);}catch{}a.remove();}};a.append(bt);box.append(a);});}}const pub=$('publicAnnouncementCard');if(pub)pub.hidden=!items.filter(x=>me.admin||!hiddenAnn().includes(x.id)).length;if(ss.docChanges().some(c=>c.type==='added'&&!c.doc.metadata.hasPendingWrites)){const x=ss.docChanges().find(c=>c.type==='added').doc.data();if(x.uid!==me.uid)showAnnouncementPopup(x.name,x.text);}},()=>{});
-    const peerSel=$('mg-peer'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');let gameUnsub=null;const refreshGamePeers=()=>{peerSel.replaceChildren(mk('option','','Chọn bạn bè'));[...fu].forEach(uid=>{if(U[uid]){const o=mk('option','',nm(uid));o.value=uid;peerSel.append(o);}})};refreshGamePeers();peerSel.onfocus=refreshGamePeers;function openSharedGame(id){if(gameUnsub)gameUnsub();gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{if(!snap.exists())return;const g=snap.data();boardEl.replaceChildren();if(g.game==='rps'){['✊','✋','✌️'].forEach(choice=>{const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';return;}g.cells.forEach((v,i)=>{const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';b.onclick=()=>F.runTransaction(db,async tx=>{const ref=F.doc(db,'gameRooms',id),snap=await tx.get(ref);if(!snap.exists())return;const fresh=snap.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()})}).catch(fail);boardEl.append(b)});turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc'},fail)};$('mg-invite').onclick=async()=>{const peer=peerSel.value;if(!peer)return toast('Chọn bạn bè trước.');try{const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'playing',t:F.serverTimestamp()});openSharedGame(r.id)}catch(e){fail(e)}};F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{roomList.replaceChildren();ss.docs.forEach(d=>{const g=d.data(),b=mk('button','b s sm',(g.game==='rps'?'Oẳn tù tì với ':'Caro với ')+(g.names[g.players.find(x=>x!==me.uid)]||'bạn'));b.onclick=()=>openSharedGame(d.id);roomList.append(b)});ss.docChanges().forEach(c=>{const g=c.doc.data();if(c.type==='added'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){seenGameInvites.add(c.doc.id);localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));toast('Bạn được mời chơi '+(g.game==='rps'?'Oẳn tù tì':'Caro')+'. Mở Mini game để vào ván.');}});});const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));window.DuetSetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
+    const peerSel=$('mg-peer'),peerSearch=$('mg-peer-search'),kindSel=$('mg-kind'),roomList=$('mg-rooms'),boardEl=$('mg-board'),turnEl=$('mg-turn');
+    let gameUnsub=null, activeGameId='';
+    const refreshGamePeers=()=>{
+      const q=(peerSearch?peerSearch.value:'').trim().toLowerCase();
+      const prev=peerSel.value;
+      peerSel.replaceChildren(mk('option','',q?'Kết quả tìm kiếm…':'Chọn bạn bè'));
+      const matched=[...fu].filter(uid=>{
+        if(!U[uid])return false;
+        if(!q)return true;
+        return nm(uid).toLowerCase().includes(q)||(U[uid].name||'').toLowerCase().includes(q)||(U[uid].pid||'').toLowerCase().includes(q);
+      });
+      matched.forEach(uid=>{const o=mk('option','',`${nm(uid)}${U[uid].pid?' ('+U[uid].pid+')':''}`);o.value=uid;peerSel.append(o);});
+      if(prev&&matched.includes(prev))peerSel.value=prev;
+      else if(q&&matched.length===1)peerSel.value=matched[0];
+    };
+    refreshGamePeers();
+    peerSel.onfocus=refreshGamePeers;
+    if(peerSearch)peerSearch.oninput=refreshGamePeers;
+    const acceptGameInvite=async(id)=>{
+      await F.updateDoc(F.doc(db,'gameRooms',id),{status:'playing',updatedAt:F.serverTimestamp()});
+      openSharedGame(id);
+    };
+    const declineGameInvite=async(id)=>{
+      await F.deleteDoc(F.doc(db,'gameRooms',id)).catch(()=>{});
+      if(activeGameId===id){activeGameId='';boardEl.replaceChildren();turnEl.textContent='Đã từ chối / hủy lời mời.';}
+    };
+    function openSharedGame(id){
+      if(gameUnsub)gameUnsub();
+      activeGameId=id;
+      gameUnsub=F.onSnapshot(F.doc(db,'gameRooms',id),snap=>{
+        if(!snap.exists()){boardEl.replaceChildren();turnEl.textContent='Ván chơi đã bị hủy hoặc kết thúc.';return;}
+        const g=snap.data();
+        boardEl.replaceChildren();
+        const gameLabel=g.game==='rps'?'Oẳn tù tì':'Caro 3×3';
+        if(g.status==='pending'){
+          if(g.host===me.uid){
+            const peerUid=g.players.find(x=>x!==me.uid);
+            turnEl.textContent=`⏳ Đang chờ ${nm(peerUid)||'bạn bè'} chấp nhận lời mời chơi ${gameLabel}…`;
+            const cancelBtn=mk('button','b s sm','Hủy lời mời');
+            cancelBtn.type='button';
+            cancelBtn.onclick=()=>declineGameInvite(id);
+            boardEl.append(cancelBtn);
+          }else{
+            const invCard=mk('div','mg-invite-card');
+            invCard.style.gridColumn='1 / -1';
+            invCard.append(mk('b','',`🎮 ${g.names[g.host]||nm(g.host)||'Bạn bè'} mời bạn chơi ${gameLabel}`));
+            const btns=mk('div','row');
+            const ok=mk('button','b sm','✅ Chấp nhận');ok.type='button';ok.onclick=()=>acceptGameInvite(id).catch(fail);
+            const no=mk('button','b s sm','✖ Từ chối');no.type='button';no.onclick=()=>declineGameInvite(id).catch(fail);
+            btns.append(ok,no);
+            invCard.append(btns);
+            boardEl.append(invCard);
+            turnEl.textContent='Chấp nhận lời mời để bắt đầu ván chơi.';
+          }
+          return;
+        }
+        if(g.game==='rps'){
+          ['✊','✋','✌️'].forEach(choice=>{
+            const b=mk('button','b',choice);b.style.cssText='width:72px;height:64px;font-size:2rem';
+            b.disabled=g.status!=='playing'||!!(g.picks||{})[me.uid];
+            b.onclick=()=>F.runTransaction(db,async tx=>{
+              const ref=F.doc(db,'gameRooms',id),ss=await tx.get(ref);if(!ss.exists())return;
+              const d=ss.data(),picks={...(d.picks||{})};if(d.status!=='playing'||picks[me.uid])return;
+              picks[me.uid]=choice;const both=d.players.every(uid=>picks[uid]);let status='playing';
+              if(both){const a=picks[d.players[0]],z=picks[d.players[1]],win={'✊':'✌️','✋':'✊','✌️':'✋'};status=a===z?'draw':win[a]===z?'won-'+d.players[0]:'won-'+d.players[1];}
+              tx.update(ref,{picks,status,updatedAt:F.serverTimestamp()});
+            }).catch(fail);
+            boardEl.append(b);
+          });
+          turnEl.textContent=g.status==='playing'?((g.picks||{})[me.uid]?'Đã chọn — chờ bạn':'Chọn kéo, búa hoặc bao'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';
+          return;
+        }
+        g.cells.forEach((v,i)=>{
+          const b=mk('button','b',v||'·');b.style.cssText='width:72px;height:72px;font-size:2rem';
+          b.disabled=!!v||g.turn!==me.uid||g.status!=='playing';
+          b.onclick=()=>F.runTransaction(db,async tx=>{
+            const ref=F.doc(db,'gameRooms',id),snap2=await tx.get(ref);if(!snap2.exists())return;
+            const fresh=snap2.data();if(fresh.turn!==me.uid||fresh.status!=='playing'||fresh.cells[i])return;
+            const cells=[...fresh.cells];cells[i]=fresh.players[0]===me.uid?'X':'O';
+            const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],won=wins.some(a=>a.every(j=>cells[j]===cells[i])),draw=cells.every(Boolean);
+            tx.update(ref,{cells,turn:won||draw?fresh.turn:fresh.players.find(x=>x!==me.uid),status:won?('won-'+me.uid):draw?'draw':'playing',updatedAt:F.serverTimestamp()});
+          }).catch(fail);
+          boardEl.append(b);
+        });
+        turnEl.textContent=g.status==='playing'?(g.turn===me.uid?'Lượt của bạn':'Chờ đối thủ đi'):g.status==='draw'?'Hòa':g.status.startsWith('won-')?(g.status.slice(4)===me.uid?'Bạn thắng!':'Bạn thua!'):'Ván đã kết thúc';
+      },fail);
+    }
+    $('mg-invite').onclick=async()=>{
+      const peer=peerSel.value;
+      if(!peer)return toast('Chọn bạn bè trước.');
+      try{
+        const r=await F.addDoc(C('gameRooms'),{host:me.uid,game:kindSel.value,picks:{},players:[me.uid,peer],names:{[me.uid]:nm(me.uid),[peer]:nm(peer)},cells:(kindSel.value==='caro'?Array(9).fill(''):[]),turn:me.uid,status:'pending',t:F.serverTimestamp()});
+        toast(`Đã gửi lời mời tới ${nm(peer)}`);
+        openSharedGame(r.id);
+      }catch(e){fail(e);}
+    };
+    const seenGameInvites=new Set(JSON.parse(localStorage.getItem('tw_game_invites_'+me.uid)||'[]'));
+    F.onSnapshot(F.query(C('gameRooms'),F.where('players','array-contains',me.uid)),ss=>{
+      roomList.replaceChildren();
+      ss.docs.forEach(d=>{
+        const g=d.data(),peerUid=g.players.find(x=>x!==me.uid),peerName=g.names[peerUid]||nm(peerUid)||'bạn';
+        const gameLabel=g.game==='rps'?'Oẳn tù tì':'Caro';
+        if(g.status==='pending'&&g.host!==me.uid){
+          const inv=mk('div','mg-invite-card');
+          inv.append(mk('span','',`📩 ${peerName} mời bạn chơi ${gameLabel}`));
+          const row=mk('div','row');
+          const acc=mk('button','b sm','Chấp nhận');acc.type='button';acc.onclick=()=>acceptGameInvite(d.id).catch(fail);
+          const dec=mk('button','b s sm','Từ chối');dec.type='button';dec.onclick=()=>declineGameInvite(d.id).catch(fail);
+          row.append(acc,dec);inv.append(row);roomList.append(inv);
+        }else{
+          const prefix=g.status==='pending'?'⏳ Chờ ':g.status==='playing'?'▶ ':'';
+          const b=mk('button','b s sm',`${prefix}${gameLabel} với ${peerName}`);
+          b.onclick=()=>openSharedGame(d.id);
+          roomList.append(b);
+        }
+      });
+      ss.docChanges().forEach(c=>{
+        const g=c.doc.data();
+        if(c.type==='added'&&g.status==='pending'&&g.host!==me.uid&&!c.doc.metadata.hasPendingWrites&&!seenGameInvites.has(c.doc.id)){
+          seenGameInvites.add(c.doc.id);
+          localStorage.setItem('tw_game_invites_'+me.uid,JSON.stringify([...seenGameInvites].slice(-100)));
+          const gameLabel=g.game==='rps'?'Oẳn tù tì':'Caro';
+          pushNotif({
+            sender:g.names[g.host]||nm(g.host)||'Bạn bè',
+            preview:`Mời bạn chơi ${gameLabel}`,
+            btnLabel:'Xem lời mời',
+            onOpen:()=>{go('mg');openSharedGame(c.doc.id);}
+          });
+        }
+      });
+    });
+    window.DuetSetGameMultiVisible=v=>{const e=$('mg-multi');if(e)e.hidden=!v};
     const hwReadFile=f=>new Promise((ok,no)=>{if(!f)return ok(null);if(f.size>500000)return no(Error('Tệp tối đa 500 KB'));const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:r.result});r.onerror=no;r.readAsDataURL(f);});
     const mathUI=MathKit.init({field:$('hw-text'),host:$('math-tools'),toast});
     {const hc=$('hw-cats'),hl=$('hw-list');hl.dataset.cat='Toán';mathUI.setVisible(true);hc.onclick=e=>{const c=e.target.closest('.chip');if(!c)return;hc.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));hl.dataset.cat=c.dataset.c;mathUI.setVisible(c.dataset.c==='Toán');};}
     $('hw-send').onclick=async()=>{const text=$('hw-text').value.trim(),f=$('hw-file').files[0];if(!text&&!f)return toast('Nhập câu hỏi hoặc chọn tệp.');try{const file=await hwReadFile(f);await F.addDoc(C('homework'),{uid:me.uid,name:me.name,text,file,replies:[],cat:$('hw-list').dataset.cat||'Toán',t:F.serverTimestamp()});$('hw-text').value='';$('hw-file').value='';mathUI.refresh();}catch(e){toast(e.message||'Không đăng được bài.');}};
-    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.dataset.cat=x.cat||'Môn khác';card.append(mk('b','',x.name||'Bạn'));if(x.uid===me.uid||me.admin){const del=mi('button','b s sm','i-trash',' Xóa câu hỏi');del.style.float='right';del.onclick=async()=>{if(await confirmModal('Xóa câu hỏi?','Câu hỏi cùng các câu trả lời bên dưới sẽ bị xóa.','Xóa',true))F.deleteDoc(F.doc(db,'homework',x.id)).catch(fail);};card.append(del);}if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}const say=(el,t)=>{if(card.dataset.cat==='Toán')MathKit.render(el,t);else el.textContent=t;return el;};if(x.text)card.append(say(mk('p'),x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': ');q.append(say(mk('span'),y.text));q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=say(mk('p'),y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};if(y.uid===me.uid||me.admin||x.uid===me.uid){const rm=mk('button','b s sm','Xóa');rm.title='Xóa câu trả lời';rm.onclick=async(ev)=>{ev.stopPropagation();if(await confirmModal('Xóa câu trả lời?','Câu trả lời này sẽ bị xóa.','Xóa',true))F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayRemove(y)}).catch(fail);};const wrap=mk('div','row');wrap.style.alignItems='flex-start';q.style.flex='1';q.style.margin='0';wrap.append(q,rm);card.append(wrap);}else card.append(q);});const row=mk('div','row'),inp=mk('input'),btn=mk('button','b sm','Trả lời');inp.placeholder='Trả lời bài hỏi này';btn.onclick=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';}catch(e){fail(e)}finally{btn.disabled=false}};row.append(inp,btn);card.append(row);box.append(card);});},()=>{});
+    F.onSnapshot(F.query(C('homework'),F.orderBy('t','desc'),F.limit(80)),ss=>{const box=$('hw-list');box.replaceChildren();ss.docs.forEach(doc=>{const x={id:doc.id,...doc.data()},card=mk('article','card');card.dataset.cat=x.cat||'Môn khác';card.append(mk('b','',x.name||'Bạn'));if(x.uid===me.uid||me.admin){const del=mi('button','b s sm','i-trash',' Xóa câu hỏi');del.style.float='right';del.onclick=async()=>{if(await confirmModal('Xóa câu hỏi?','Câu hỏi cùng các câu trả lời bên dưới sẽ bị xóa.','Xóa',true))F.deleteDoc(F.doc(db,'homework',x.id)).catch(fail);};card.append(del);}if(x.file){if(x.file.type&&x.file.type.startsWith('image/')){const im=mk('img');im.src=x.file.data;im.alt=x.file.name||'Ảnh đính kèm';im.style.maxWidth='100%';im.style.maxHeight='520px';im.style.objectFit='contain';im.onclick=()=>showMediaViewer(im.src,'image');card.append(im);}else{const a=mk('a','','Tải tệp: '+x.file.name);a.href=x.file.data;a.download=x.file.name;a.style.display='block';card.append(a);}}const say=(el,t)=>{if(card.dataset.cat==='Toán')MathKit.render(el,t);else el.textContent=t;return el;};if(x.text)card.append(say(mk('p'),x.text));(x.replies||[]).forEach(y=>{const q=mk('p','reply-quote',(y.name||'Bạn')+': ');q.append(say(mk('span'),y.text));q.style.cursor='zoom-in';q.title='Nhấn để xem to';q.tabIndex=0;const big=()=>{const t=say(mk('p'),y.text);t.style.cssText='font-size:1.4rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:8px 0';md((y.name||'Bạn')+' trả lời',t);};q.onclick=big;q.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();big();}};if(y.uid===me.uid||me.admin||x.uid===me.uid){const rm=mk('button','b s sm','Xóa');rm.title='Xóa câu trả lời';rm.onclick=async(ev)=>{ev.stopPropagation();if(await confirmModal('Xóa câu trả lời?','Câu trả lời này sẽ bị xóa.','Xóa',true))F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayRemove(y)}).catch(fail);};const wrap=mk('div','row');wrap.style.alignItems='flex-start';q.style.flex='1';q.style.margin='0';wrap.append(q,rm);card.append(wrap);}else card.append(q);});const replyWrap=mk('div','hw-reply-box'),row=mk('div','row'),inp=mk('textarea'),btn=mk('button','b sm','Trả lời'),replyMathHost=mk('div','math-tools');inp.rows=2;inp.maxLength=500;inp.placeholder='Trả lời bài hỏi này…';inp.style.flex='1';btn.type='button';const sendReply=async()=>{const t=inp.value.trim();if(!t)return;btn.disabled=true;try{await F.updateDoc(F.doc(db,'homework',x.id),{replies:F.arrayUnion({id:F.doc(C('homework')).id,uid:me.uid,name:me.name,text:t.slice(0,500)})});inp.value='';rMathUI.refresh();}catch(e){fail(e)}finally{btn.disabled=false}};btn.onclick=sendReply;row.append(inp,btn);replyWrap.append(row,replyMathHost);card.append(replyWrap);const rMathUI=MathKit.init({field:inp,host:replyMathHost,toast});rMathUI.setVisible(card.dataset.cat==='Toán');box.append(card);});},()=>{});
     $('cs').onclick = () => {
       const t = $('ci').value.trim();
       if (t) {
@@ -5064,7 +5246,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     F.onSnapshot(F.query(C('cards'), F.where('to', '==', me.uid)), (s) => {
       CD = rdoc(s);
-      if (!acFirst) s.docChanges().forEach((c) => { if (c.type === 'added' && !c.doc.metadata.hasPendingWrites) toast('💌 Bạn vừa nhận được một thiệp ẩn danh'); });
+      if (!acFirst) s.docChanges().forEach((c) => { if (c.type === 'added' && !c.doc.metadata.hasPendingWrites) pushNotif({ sender: 'Thiệp ẩn danh 💌', preview: 'Bạn vừa nhận được một tấm thiệp mới', onOpen: () => { go('ch'); openAC('box'); } }); });
       acFirst = false;
       acBadgeUpd();
       if (acRender) acRender();
@@ -5783,7 +5965,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     let LKmine=[],LKfriends=[],LKadmin=[];
     const mergeLocket=()=>{const m=new Map();[...LKfriends,...LKmine,...LKadmin].forEach(x=>m.set(x.id,x));LK=[...m.values()].sort((a,b)=>ts(b)-ts(a)).slice(0,60);lkRefresh();dMem();};
     async function migrateLegacyLocket(){if(!noteFriendsReady||!noteOutgoingReady)return;try{const ss=await F.getDocs(F.query(C('locket'),F.where('uid','==',me.uid),F.limit(60)));await Promise.all(ss.docs.filter(d=>!Array.isArray(d.data().audience)).map(d=>F.updateDoc(d.ref,{audience:[...fu]})));}catch(e){console.warn('Không thể cập nhật quyền xem Locket cũ',e);}}
-    const friendLocketPing=ping((t,x)=>{if(t==='added'&&vis(x.uid))toast((x.name||'Bạn bè')+' vừa gửi một Locket');});const ownLocketPing=ping((t,x)=>{if(t==='modified')toast('Có người vừa tương tác với Locket của bạn');});
+    const friendLocketPing=ping((t,x)=>{if(t==='added'&&vis(x.uid))pushNotif({sender:nm(x.uid)||'Bạn bè',preview:'Vừa gửi một Locket mới 📸',onOpen:()=>go('lk')});});const ownLocketPing=ping((t,x)=>{if(t==='modified')pushNotif({sender:'Locket của bạn',preview:'Có người vừa tương tác với Locket của bạn',onOpen:()=>go('lk')});});
     F.onSnapshot(F.query(C('locket'),F.where('audience','array-contains',me.uid),F.limit(60)),s=>{LKfriends=rdoc(s);mergeLocket();friendLocketPing(s);},fail);
     F.onSnapshot(F.query(C('locket'),F.where('uid','==',me.uid),F.limit(60)),s=>{LKmine=rdoc(s);mergeLocket();ownLocketPing(s);},fail);
     if(me.admin)F.onSnapshot(F.query(C('locket'),F.orderBy('t','desc'),F.limit(60)),s=>{LKadmin=rdoc(s);mergeLocket();},fail);
