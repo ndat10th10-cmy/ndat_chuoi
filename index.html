@@ -1578,6 +1578,120 @@ input, textarea, .m, .m span, #ci, #msgs { direction: ltr; unicode-bidi: plainte
   .cmp { flex-wrap: wrap; }
   .cmp input#ci { flex: 1 1 160px; min-width: 140px; }
 }
+
+/* ===== SLEEK COMPACT UI POLISH (Desktop & Mobile) ===== */
+.top { padding: calc(env(safe-area-inset-top, 0px) + 50px) 12px 0; gap: 6px; }
+.brand { font-size: 1.08rem; padding: 0 4px 8px 0; }
+.tab { padding: 8px 12px; font-size: 0.88rem; gap: 6px; }
+main { padding: 12px 12px calc(22px + env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - 96px); }
+.card { padding: 14px 16px; border-radius: 18px; }
+.home-grid { gap: 10px; max-width: 100%; }
+.home-tile { min-height: 86px; padding: 12px 14px; border-radius: 16px; gap: 10px; }
+.home-tile .i { width: 22px; height: 22px; }
+.b { padding: 8px 14px; font-size: 0.88rem; border-radius: 12px; }
+.b.sm { padding: 6px 10px; font-size: 0.8rem; }
+input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, select { padding: 8px 11px; font-size: 0.9rem; border-radius: 12px; }
+@media (max-width: 720px) {
+  .card { padding: 12px; border-radius: 16px; }
+  .home-tile { min-height: 76px; padding: 10px 12px; }
+  .top { padding-top: calc(env(safe-area-inset-top, 0px) + 48px); }
+}
+
+/* ===== ACTIVITY & TIME TRACKER ===== */
+.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0; }
+.act-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--bd);
+  background: var(--sf); color: var(--ink); cursor: pointer; text-align: left;
+  transition: transform .15s, border-color .15s, background .15s, box-shadow .15s;
+}
+.act-btn:hover { transform: translateY(-2px); border-color: var(--ac2); }
+.act-btn.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, var(--sf)); box-shadow: 0 8px 20px -10px var(--shc); }
+.act-btn b { font-size: 0.95rem; }
+.act-btn small { font-size: 0.78rem; color: var(--mut); }
+.act-live-box {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: 16px; border: 1px solid var(--bd);
+  background: color-mix(in srgb, var(--ac) 7%, var(--sf)); margin-bottom: 14px;
+}
+.act-timer { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ac); }
+.act-pomo-cta {
+  width: 100%; padding: 13px 18px; border-radius: 16px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff; font-weight: 800; font-size: 0.96rem;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 10px 24px -10px rgba(79,70,229,.55); transition: transform .15s, filter .15s;
+}
+.act-pomo-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.act-pomo-cta.pulse { animation: pl 2s ease-in-out infinite; }
+.act-friend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.act-friend {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 14px; border: 1px solid var(--bd); background: var(--bg);
+}
+.act-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, var(--sf)); color: var(--ink); font-weight: 600; }
+
+/* ===== POMODORO LOFI FULLSCREEN SPACE ===== */
+#pomo-overlay {
+  position: fixed; inset: 0; z-index: 160; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #f8fafc; background: #0b1020; padding: calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 64px);
+}
+#pomo-overlay[hidden] { display: none !important; }
+.pomo-bg { position: absolute; inset: 0; z-index: 0; transition: background .5s ease; pointer-events: none; }
+.pomo-bg.bg-rain { background: radial-gradient(circle at 25% 20%, #2b3a67 0%, #141b33 55%, #090d1a 100%); }
+.pomo-bg.bg-cafe { background: radial-gradient(circle at 70% 25%, #5b341e 0%, #2a1810 58%, #130b08 100%); }
+.pomo-bg.bg-library { background: radial-gradient(circle at 30% 30%, #1f3b32 0%, #11221d 58%, #091310 100%); }
+.pomo-bg.bg-starlight { background: radial-gradient(circle at 50% 20%, #1e1b4b 0%, #0f172a 60%, #020617 100%); }
+.pomo-bg-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.55; pointer-events: none; }
+.pomo-scrim { position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(6,10,22,.42), rgba(6,10,22,.62)); pointer-events: none; }
+.pomo-center { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(480px, 100%); text-align: center; }
+.pomo-modes { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.1); backdrop-filter: blur(10px); }
+.pomo-mode { border: 0; background: transparent; color: rgba(255,255,255,.78); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: background .15s, color .15s; }
+.pomo-mode.on { background: rgba(255,255,255,.22); color: #fff; }
+.pomo-ring-wrap { position: relative; width: 224px; height: 224px; display: grid; place-items: center; margin: 4px 0; }
+.pomo-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 18px rgba(125, 211, 252, .45)); }
+.pomo-ring-bg { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 8; }
+.pomo-ring-fg { fill: none; stroke: #7dd3fc; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .35s linear; }
+.pomo-time { font-size: 3.1rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; line-height: 1; text-shadow: 0 4px 20px rgba(0,0,0,.45); }
+.pomo-state-lbl { font-size: 0.8rem; opacity: 0.82; margin-top: 4px; }
+.pomo-quote { font-size: 0.88rem; opacity: 0.88; max-width: 380px; line-height: 1.45; cursor: pointer; margin: 0; font-style: italic; }
+.pomo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pomo-btn { border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.14); backdrop-filter: blur(10px); color: #fff; padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: transform .12s, background .15s; }
+.pomo-btn:hover { background: rgba(255,255,255,.24); transform: translateY(-1px); }
+.pomo-btn.primary { background: linear-gradient(135deg, #38bdf8, #818cf8); border: 0; color: #081022; padding: 10px 24px; }
+.pomo-dock {
+  position: fixed; z-index: 10; right: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px; padding: 8px;
+  border-radius: 20px; background: rgba(15,23,42,.65); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(12px);
+}
+.pomo-dock button {
+  width: 42px; height: 42px; border-radius: 12px; border: 0; background: rgba(255,255,255,.08);
+  color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; transition: background .15s;
+}
+.pomo-dock button:hover, .pomo-dock button.on { background: rgba(125,211,252,.28); }
+.pomo-drawer {
+  position: fixed; z-index: 15; right: 76px; top: 50%; transform: translateY(-50%);
+  width: min(340px, calc(100vw - 32px)); max-height: 75dvh; overflow-y: auto;
+  padding: 14px; border-radius: 18px; background: rgba(15,23,42,.92);
+  border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(16px); color: #f8fafc;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+.pomo-drawer[hidden] { display: none !important; }
+.pomo-drawer input, .pomo-drawer select { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+.pomo-task-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.07); }
+.pomo-task-row.done span { text-decoration: line-through; opacity: 0.6; }
+@media (max-width: 720px) {
+  .pomo-dock {
+    right: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom,0px) + 12px); transform: translateX(50%);
+    flex-direction: row; padding: 6px 10px;
+  }
+  .pomo-drawer {
+    right: 50%; top: auto; bottom: calc(env(safe-area-inset-bottom,0px) + 72px); transform: translateX(50%);
+    max-height: 58dvh;
+  }
+  .pomo-ring-wrap { width: 196px; height: 196px; }
+  .pomo-time { font-size: 2.6rem; }
+}
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -1588,6 +1702,7 @@ input, textarea, .m, .m span, #ci, #msgs { direction: ltr; unicode-bidi: plainte
 
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F6FEB"/><stop offset="1" stop-color="#6CB8F0"/></linearGradient>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 12.5h5"/></symbol>
@@ -1913,6 +2028,35 @@ input, textarea, .m, .m span, #ci, #msgs { direction: ltr; unicode-bidi: plainte
     <!-- PROFILE -->
     <section class="view" id="v-pf"></section>
 
+    <!-- ACTIVITY & TIME TRACKER -->
+    <section class="view" id="v-act">
+      <div class="card">
+        <h2>Thời gian &amp; Trạng thái hoạt động</h2>
+        <p class="mut" style="margin-top:0">Chọn việc bạn đang làm để hiển thị thời gian thực cùng nhóm bạn thân.</p>
+        <div class="act-live-box">
+          <div>
+            <div class="mut" style="font-size:.8rem">Trạng thái hiện tại của bạn</div>
+            <b id="act-cur-label" style="font-size:1.05rem">Chưa đặt trạng thái</b>
+          </div>
+          <div class="act-timer" id="act-timer">00:00:00</div>
+        </div>
+        <div class="act-grid" id="act-grid">
+          <button type="button" class="act-btn" data-act="study"><b>📚 Đang học</b><small>Tập trung học tập / làm bài</small></button>
+          <button type="button" class="act-btn" data-act="screen"><b>📱 Đang xem ĐT / máy tính</b><small>Giải trí, lướt web</small></button>
+          <button type="button" class="act-btn" data-act="sleep"><b>😴 Đang ngủ</b><small>Nghỉ ngơi, nạp năng lượng</small></button>
+          <button type="button" class="act-btn" data-act="out"><b>🚶 Đang đi chơi</b><small>Ra ngoài cùng bạn bè / gia đình</small></button>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <button type="button" class="b s sm" id="act-clear">Tắt trạng thái</button>
+        </div>
+        <button type="button" class="act-pomo-cta" id="act-open-pomo">🎧 Mở không gian Học Pomodoro (Lofi Chill)</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 6px">Nhóm bạn đang làm gì?</h3>
+        <div id="act-friends" class="act-friend-list"></div>
+      </div>
+    </section>
+
     <!-- SETTINGS -->
     <section class="view" id="v-st">
       <div class="ph"><h1>Cài đặt</h1><p>Chỉnh giao diện, thông báo, ngày sinh và tài khoản của bạn.</p></div>
@@ -2097,6 +2241,45 @@ input, textarea, .m, .m span, #ci, #msgs { direction: ltr; unicode-bidi: plainte
 </div>
 
 <!-- GENERAL MODAL (fixed unique ID #md-box) -->
+
+<!-- FULLSCREEN POMODORO LOFI SPACE -->
+<div id="pomo-overlay" role="dialog" aria-modal="true" aria-label="Không gian Học Pomodoro" hidden>
+  <div class="pomo-bg bg-rain" id="pomo-bg"></div>
+  <img class="pomo-bg-media" id="pomo-bg-img" alt="" hidden>
+  <video class="pomo-bg-media" id="pomo-bg-vid" autoplay loop muted playsinline hidden></video>
+  <div class="pomo-scrim"></div>
+  <div class="pomo-center">
+    <div class="pomo-modes" id="pomo-modes">
+      <button type="button" class="pomo-mode on" data-mode="focus">Tập trung</button>
+      <button type="button" class="pomo-mode" data-mode="short">Nghỉ ngắn</button>
+      <button type="button" class="pomo-mode" data-mode="long">Nghỉ dài</button>
+    </div>
+    <div class="pomo-ring-wrap">
+      <svg viewBox="0 0 260 260">
+        <circle class="pomo-ring-bg" cx="130" cy="130" r="118"/>
+        <circle class="pomo-ring-fg" id="pomo-ring" cx="130" cy="130" r="118" stroke-dasharray="741.42" stroke-dashoffset="0"/>
+      </svg>
+      <div>
+        <div class="pomo-time" id="pomo-time">25:00</div>
+        <div class="pomo-state-lbl" id="pomo-state-lbl">Sẵn sàng tập trung</div>
+      </div>
+    </div>
+    <p class="pomo-quote" id="pomo-quote" title="Nhấn để đổi câu động lực">“Mỗi phút tập trung hôm nay là một bước tiến cho ngày mai.”</p>
+    <div class="pomo-actions">
+      <button type="button" class="pomo-btn primary" id="pomo-toggle">▶ Bắt đầu</button>
+      <button type="button" class="pomo-btn" id="pomo-reset">↺ Đặt lại</button>
+      <button type="button" class="pomo-btn" id="pomo-tasks-btn">✓ Mục tiêu</button>
+    </div>
+  </div>
+  <nav class="pomo-dock" aria-label="Thanh công cụ Pomodoro">
+    <button type="button" data-drawer="stats" title="Thống kê phiên học" aria-label="Thống kê">📊</button>
+    <button type="button" data-drawer="music" title="Nhạc tập trung &amp; Lofi" aria-label="Nhạc">🎵</button>
+    <button type="button" data-drawer="bg" title="Đổi hình nền" aria-label="Đổi nền">🖼️</button>
+    <button type="button" data-drawer="settings" title="Cài đặt thời gian" aria-label="Cài đặt">⚙️</button>
+    <button type="button" id="pomo-close" title="Thoát không gian Pomodoro" aria-label="Đóng">✕</button>
+  </nav>
+  <div class="pomo-drawer" id="pomo-drawer" hidden></div>
+</div>
 <div id="md" role="dialog" aria-modal="true"><div class="box" id="md-box"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -3173,6 +3356,7 @@ function initNavigation() {
     ['lk', 'i-cam', 'Locket', 'Khoảnh khắc của bạn, gửi thẳng tới bạn bè.'],
     ['pf', 'i-user', 'Hồ sơ'],
     ['fr', 'i-users', 'Bạn bè', 'Kết bạn bằng ID, quản lý bạn bè và xem ai đang online.'],
+    ['act', 'i-clock', 'Thời gian', 'Theo dõi trạng thái hoạt động và học Pomodoro cùng nhóm bạn.'],
     ['nt', 'i-note', 'Note', '', 'nt-v', 'note'],
     ['mg', 'i-game', 'Mini game', 'Kho 11 trò chơi mini giải trí hỗ trợ chuột và cảm ứng.'],
     ['me', 'i-meme', 'Kho meme', 'Gửi meme vào kho chung, lưu về và gửi trong tin nhắn.'],
@@ -3187,6 +3371,7 @@ function initNavigation() {
     ['lk', 'i-cam', 'Locket', 'Chia sẻ khoảnh khắc'],
     ['pf', 'i-user', 'Hồ sơ', 'Trang cá nhân'],
     ['fr', 'i-users', 'Bạn bè', 'Tìm và quản lý bạn bè'],
+    ['act', 'i-clock', 'Thời gian', 'Trạng thái & Pomodoro'],
     ['nt', 'i-note', 'Note', 'Ghi và xem note'],
     ['mg', 'i-game', 'Mini game', 'Chơi cùng bạn bè'],
     ['me', 'i-meme', 'Kho meme', 'Xem và lưu meme'],
@@ -3859,6 +4044,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       notifEnabled: data.notifEnabled !== false,
       readAt: data.readAt || {},
       nicks: data.nicks || {},
+      actStatus: data.actStatus || '',
+      actSince: Number(data.actSince) || 0,
       theme: data.theme || null,
       lit: toMs(data.litAt, profile.lit || 0),
       seen: toMs(data.lastSeen, profile.seen || 0),
@@ -4097,6 +4284,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       if (!U[me.uid].pid && d.pid) U[me.uid].pid = d.pid;
     };
     seedSelf();
+    if (!privateUserData.pid) setTimeout(() => ensureId(), 300);
     const checkStreakOnEnter = (uDoc) => {
       if (!uDoc || streakPromptedThisSession) return;
       streakPromptedThisSession = true;
@@ -4146,6 +4334,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
           cap: x.cap || '',
           priv: x.priv || {},
           nicks: x.nicks || {},
+          actStatus: x.actStatus || '',
+          actSince: Number(x.actSince) || 0,
           theme: x.theme || null,
           lit: toMs(x.litAt, 0),
           seen: toMs(x.lastSeen, 0),
@@ -4205,7 +4395,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     const syncPublicSelf = () => {
       const d = privateUserData || {};
       const data = { name: d.name || me.name, key: d.key || me.key };
-      ['pid', 'cap', 'tt'].forEach((k) => { if (typeof d[k] === 'string') data[k] = d[k]; });
+      ['pid', 'cap', 'tt', 'actStatus'].forEach((k) => { if (typeof d[k] === 'string') data[k] = d[k]; });
+      data.actSince = Number(d.actSince) || 0;
       if (typeof d.av === 'string' && /^(data:image\/|https:\/\/)/.test(d.av)) data.av = d.av;
       if (d.priv && typeof d.priv === 'object') data.priv = d.priv;
       data.bdayPublic = Boolean(d.bdayPublic);
@@ -4254,6 +4445,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const safe = (label, fn) => { try { fn(); } catch (e) { console.error(`Lỗi hiển thị (${label})`, e); } };
       safe('streak', () => updateStreakHeader());
       safe('friends', () => dFr());
+      safe('activity', () => dAct());
       safe('note', () => dNt());
       safe('locket', () => lkRefresh());
       safe('members', () => dMem());
@@ -5804,6 +5996,289 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       if (me.admin && !seeded) seedSongs();
     }, () => {});
     dSug();
+
+
+    /* ===== THỜI GIAN & TRẠNG THÁI HOẠT ĐỘNG + HỌC POMODORO ===== */
+    const ACT_META = {
+      study: { icon: '📚', label: 'Đang học' },
+      screen: { icon: '📱', label: 'Đang xem ĐT / máy tính' },
+      sleep: { icon: '😴', label: 'Đang ngủ' },
+      out: { icon: '🚶', label: 'Đang đi chơi' },
+    };
+    const fmtDur = (ms) => {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+    };
+    const setActivityStatus = async (status) => {
+      const since = status ? Date.now() : 0;
+      privateUserData.actStatus = status;
+      privateUserData.actSince = since;
+      if (U[me.uid]) { U[me.uid].actStatus = status; U[me.uid].actSince = since; }
+      dAct();
+      try {
+        await F.updateDoc(UD(me.uid), { actStatus: status, actSince: since });
+        await F.setDoc(F.doc(db, 'profiles', me.uid), { actStatus: status, actSince: since, lastSeen: F.serverTimestamp() }, { merge: true });
+      } catch (e) { fail(e); }
+    };
+    const dAct = () => {
+      const mine = MY();
+      const st = mine.actStatus || '';
+      const since = Number(mine.actSince) || 0;
+      const lbl = $('act-cur-label'), tmr = $('act-timer'), cta = $('act-open-pomo');
+      if (lbl) lbl.textContent = st && ACT_META[st] ? `${ACT_META[st].icon} ${ACT_META[st].label}` : 'Chưa đặt trạng thái';
+      if (tmr) tmr.textContent = st && since ? fmtDur(Date.now() - since) : '00:00:00';
+      if (cta) cta.classList.toggle('pulse', st === 'study');
+      document.querySelectorAll('#act-grid .act-btn').forEach((b) => b.classList.toggle('on', b.dataset.act === st));
+      const fl = $('act-friends');
+      if (!fl) return;
+      fl.replaceChildren();
+      const peers = Object.values(U).filter((u) => u.id !== me.uid && fu.has(u.id));
+      if (!peers.length) { fl.append(mk('p', 'mut', 'Kết bạn để xem trạng thái hoạt động của nhóm bạn thân.')); return; }
+      peers.forEach((u) => {
+        const card = mk('div', 'act-friend');
+        const info = mk('div', 'grow');
+        const meta = ACT_META[u.actStatus];
+        const dur = meta && u.actSince ? ` · ${fmtDur(Date.now() - u.actSince)}` : '';
+        info.append(mk('b', '', nm(u.id)), mk('div', 'mut', meta ? `${meta.icon} ${meta.label}${dur}` : 'Chưa cập nhật trạng thái'));
+        card.append(av(u), info);
+        fl.append(card);
+      });
+    };
+    document.querySelectorAll('#act-grid .act-btn').forEach((b) => {
+      b.onclick = () => setActivityStatus(b.dataset.act);
+    });
+    if ($('act-clear')) $('act-clear').onclick = () => setActivityStatus('');
+    setInterval(() => {
+      if ($('v-act')?.classList.contains('on')) dAct();
+    }, 1000);
+
+    // Pomodoro Lofi Chill Space
+    (() => {
+      const ov = $('pomo-overlay'), drawer = $('pomo-drawer');
+      if (!ov) return;
+      const QUOTES = [
+        '“Mỗi phút tập trung hôm nay là một bước tiến cho ngày mai.”',
+        '“Không cần đi nhanh, chỉ cần đừng dừng lại.”',
+        '“Sự kỷ luật nhẹ nhàng tạo nên kết quả lớn.”',
+        '“Tắt ồn ào bên ngoài, lắng nghe mục tiêu của chính mình.”',
+        '“Hoàn thành một phiên nhỏ vẫn tốt hơn chờ đợi sự hoàn hảo.”',
+      ];
+      let qIdx = 0;
+      const CIRC = 741.42;
+      const STORE_KEY = `duet_pomo_${me.uid}`;
+      let state = { focus: 25, short: 5, long: 15, bg: 'rain', tasks: [], stats: { count: 0, mins: 0, streak: 0 } };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        state = { ...state, ...saved, stats: { ...state.stats, ...(saved.stats || {}) }, tasks: Array.isArray(saved.tasks) ? saved.tasks : [] };
+      } catch {}
+      const saveState = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
+
+      let mode = 'focus', running = false, iv = null, totalSec = state.focus * 60, leftSec = totalSec, activeDrawer = '';
+      let customAudio = null, ambientCtx = null, ambientNodes = null, activeAmbient = '';
+
+      const stopAmbient = () => {
+        if (ambientNodes) {
+          try { ambientNodes.stop(); } catch {}
+          ambientNodes = null;
+        }
+        activeAmbient = '';
+      };
+      const startAmbient = (kind) => {
+        stopAmbient();
+        if (customAudio) { try { customAudio.pause(); } catch {} }
+        if (!kind) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return toast('Trình duyệt không hỗ trợ âm thanh nền.');
+        if (!ambientCtx) ambientCtx = new AC();
+        if (ambientCtx.state === 'suspended') ambientCtx.resume();
+        const len = ambientCtx.sampleRate * 2;
+        const buf = ambientCtx.createBuffer(1, len, ambientCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          out[i] = (b0 + b1 + b2 + w * 0.02) * (kind === 'rain' ? 0.35 : 0.18);
+        }
+        const src = ambientCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filt = ambientCtx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = kind === 'rain' ? 1100 : kind === 'lofi' ? 620 : 1800;
+        const gain = ambientCtx.createGain();
+        gain.gain.value = 0.25;
+        src.connect(filt); filt.connect(gain); gain.connect(ambientCtx.destination);
+        src.start();
+        ambientNodes = src;
+        activeAmbient = kind;
+      };
+
+      const ring = $('pomo-ring'), timeEl = $('pomo-time'), lblEl = $('pomo-state-lbl'), toggleBtn = $('pomo-toggle');
+      const syncDisplay = () => {
+        const m = String(Math.floor(leftSec / 60)).padStart(2, '0');
+        const s = String(leftSec % 60).padStart(2, '0');
+        timeEl.textContent = `${m}:${s}`;
+        const frac = totalSec > 0 ? Math.max(0, Math.min(1, leftSec / totalSec)) : 0;
+        ring.style.strokeDashoffset = String(CIRC * (1 - frac));
+        toggleBtn.textContent = running ? '⏸ Tạm dừng' : '▶ Bắt đầu';
+        lblEl.textContent = running
+          ? (mode === 'focus' ? 'Đang tập trung…' : 'Đang nghỉ ngơi…')
+          : (mode === 'focus' ? 'Sẵn sàng tập trung' : 'Sẵn sàng nghỉ');
+      };
+      const setMode = (m) => {
+        clearInterval(iv); running = false; mode = m;
+        totalSec = Math.max(1, Number(state[m]) || 25) * 60;
+        leftSec = totalSec;
+        document.querySelectorAll('#pomo-modes .pomo-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+        syncDisplay();
+      };
+      const tick = () => {
+        if (leftSec > 0) { leftSec--; syncDisplay(); return; }
+        clearInterval(iv); running = false;
+        if (mode === 'focus') {
+          state.stats.count += 1;
+          state.stats.mins += Number(state.focus) || 25;
+          state.stats.streak += 1;
+          saveState();
+          toast('Hoàn thành 1 phiên tập trung! Nghỉ ngơi chút nhé ☕');
+          setMode('short');
+        } else {
+          toast('Hết giờ nghỉ! Quay lại tập trung nào 📚');
+          setMode('focus');
+        }
+      };
+      toggleBtn.onclick = () => {
+        if (running) { clearInterval(iv); running = false; }
+        else { running = true; iv = setInterval(tick, 1000); }
+        syncDisplay();
+      };
+      $('pomo-reset').onclick = () => setMode(mode);
+      $('pomo-quote').onclick = () => { qIdx = (qIdx + 1) % QUOTES.length; $('pomo-quote').textContent = QUOTES[qIdx]; };
+      document.querySelectorAll('#pomo-modes .pomo-mode').forEach((b) => { b.onclick = () => setMode(b.dataset.mode); });
+
+      const applyBg = (bgKey) => {
+        state.bg = bgKey; saveState();
+        const bg = $('pomo-bg'), im = $('pomo-bg-img'), vd = $('pomo-bg-vid');
+        im.hidden = true; vd.hidden = true;
+        bg.className = `pomo-bg bg-${bgKey}`;
+      };
+      applyBg(state.bg || 'rain');
+
+      const renderDrawer = (kind) => {
+        if (activeDrawer === kind && !drawer.hidden) { drawer.hidden = true; activeDrawer = ''; return; }
+        activeDrawer = kind;
+        drawer.hidden = false;
+        drawer.replaceChildren();
+        document.querySelectorAll('.pomo-dock button[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === kind));
+
+        if (kind === 'tasks') {
+          drawer.append(mk('b', '', '✓ Mục tiêu phiên học'));
+          const row = mk('div', 'row');
+          const inp = mk('input'); inp.placeholder = 'Thêm việc cần làm…'; inp.style.flex = '1';
+          const add = mk('button', 'b sm', 'Thêm'); add.type = 'button';
+          add.onclick = () => {
+            const v = inp.value.trim(); if (!v) return;
+            state.tasks.push({ text: v, done: false }); saveState(); activeDrawer = ''; renderDrawer('tasks');
+          };
+          row.append(inp, add);
+          drawer.append(row);
+          state.tasks.forEach((t, i) => {
+            const tr = mk('div', `pomo-task-row${t.done ? ' done' : ''}`);
+            const chk = mk('input'); chk.type = 'checkbox'; chk.checked = !!t.done;
+            chk.onchange = () => { t.done = chk.checked; saveState(); tr.classList.toggle('done', t.done); };
+            const sp = mk('span', 'grow', t.text);
+            const rm = mk('button', 'b s sm', '×'); rm.type = 'button';
+            rm.onclick = () => { state.tasks.splice(i, 1); saveState(); activeDrawer = ''; renderDrawer('tasks'); };
+            tr.append(chk, sp, rm);
+            drawer.append(tr);
+          });
+        } else if (kind === 'stats') {
+          drawer.append(
+            mk('b', '', '📊 Thống kê học tập'),
+            mk('div', '', `• Số phiên hoàn thành: ${state.stats.count}`),
+            mk('div', '', `• Tổng phút tập trung: ${state.stats.mins} phút`),
+            mk('div', '', `• Chuỗi tập trung liên tiếp: ${state.stats.streak} phiên`)
+          );
+          const rst = mk('button', 'b s sm', 'Đặt lại thống kê'); rst.type = 'button';
+          rst.onclick = () => { state.stats = { count: 0, mins: 0, streak: 0 }; saveState(); activeDrawer = ''; renderDrawer('stats'); };
+          drawer.append(rst);
+        } else if (kind === 'music') {
+          drawer.append(mk('b', '', '🎵 Âm thanh & Nhạc tập trung'));
+          const ambRow = mk('div', 'row');
+          [['rain', '🌧️ Tiếng mưa'], ['lofi', '🎹 Lofi ấm'], ['white', '🌊 Tiếng ồn trắng'], ['', '🔇 Tắt']].forEach(([k, label]) => {
+            const b = mk('button', `b sm${activeAmbient === k && k ? '' : ' s'}`, label); b.type = 'button';
+            b.onclick = () => { startAmbient(k); activeDrawer = ''; renderDrawer('music'); };
+            ambRow.append(b);
+          });
+          drawer.append(ambRow);
+          const urlRow = mk('div', 'row');
+          const uInp = mk('input'); uInp.placeholder = 'Dán link nhạc (MP3 / YouTube)…'; uInp.style.flex = '1';
+          const uBtn = mk('button', 'b sm', 'Phát'); uBtn.type = 'button';
+          uBtn.onclick = () => {
+            const u = uInp.value.trim(); if (!u) return;
+            if (yid(u)) { $('di-url').value = u; $('di-add-play').click(); toast('Đang phát qua Dynamic Island'); return; }
+            stopAmbient();
+            if (!customAudio) customAudio = new Audio();
+            customAudio.src = u; customAudio.loop = true;
+            customAudio.play().then(() => toast('Đang phát nhạc tùy chỉnh')).catch(() => toast('Không phát được link này.'));
+          };
+          urlRow.append(uInp, uBtn);
+          drawer.append(urlRow);
+          const sugs = Array.isArray(window.DuetSuggestedSongs) ? window.DuetSuggestedSongs.slice(0, 5) : [];
+          if (sugs.length) {
+            drawer.append(mk('small', 'mut', 'Nhạc gợi ý có sẵn:'));
+            sugs.forEach((s, idx) => {
+              const sb = mk('button', 'b s sm', `♪ ${s.title || `Bài gợi ý ${idx + 1}`}`); sb.type = 'button';
+              sb.onclick = () => { stopAmbient(); $('di-url').value = yurl(s.id); $('di-add-play').click(); };
+              drawer.append(sb);
+            });
+          }
+        } else if (kind === 'bg') {
+          drawer.append(mk('b', '', '🖼️ Hình nền không gian học'));
+          const bgRow = mk('div', 'row');
+          [['rain', '🌧️ Đêm mưa Lofi'], ['cafe', '☕ Quán cà phê'], ['library', '📚 Thư viện'], ['starlight', '✨ Trời sao']].forEach(([k, label]) => {
+            const b = mk('button', 'b s sm', label); b.type = 'button';
+            b.onclick = () => applyBg(k);
+            bgRow.append(b);
+          });
+          drawer.append(bgRow);
+          const fInp = mk('input'); fInp.type = 'file'; fInp.accept = 'image/*,video/*';
+          fInp.onchange = () => {
+            const f = fInp.files[0]; if (!f) return;
+            const url = URL.createObjectURL(f);
+            const im = $('pomo-bg-img'), vd = $('pomo-bg-vid');
+            if (f.type.startsWith('video/')) {
+              im.hidden = true; vd.src = url; vd.hidden = false; vd.play().catch(() => {});
+            } else {
+              vd.hidden = true; im.src = url; im.hidden = false;
+            }
+          };
+          drawer.append(mk('small', 'mut', 'Hoặc chọn ảnh / video động từ thiết bị:'), fInp);
+        } else if (kind === 'settings') {
+          drawer.append(mk('b', '', '⚙️ Cài đặt thời gian (phút)'));
+          const mkNum = (lbl, key) => {
+            const r = mk('label', 'row'); r.style.justifyContent = 'space-between';
+            const i = mk('input'); i.type = 'number'; i.min = 1; i.max = 120; i.value = state[key]; i.style.width = '74px';
+            i.onchange = () => { state[key] = Math.max(1, Math.min(120, parseInt(i.value, 10) || 25)); saveState(); if (mode === key) setMode(key); };
+            r.append(mk('span', '', lbl), i);
+            return r;
+          };
+          drawer.append(mkNum('Tập trung', 'focus'), mkNum('Nghỉ ngắn', 'short'), mkNum('Nghỉ dài', 'long'));
+        }
+      };
+
+      $('pomo-tasks-btn').onclick = () => renderDrawer('tasks');
+      document.querySelectorAll('.pomo-dock button[data-drawer]').forEach((b) => { b.onclick = () => renderDrawer(b.dataset.drawer); });
+      if ($('act-open-pomo')) $('act-open-pomo').onclick = () => { ov.hidden = false; syncDisplay(); };
+      $('pomo-close').onclick = () => { ov.hidden = true; drawer.hidden = true; activeDrawer = ''; stopAmbient(); if (customAudio) customAudio.pause(); };
+      syncDisplay();
+    })();
 
     let MM = [], MS = new Set();
     const dMe = () => {
