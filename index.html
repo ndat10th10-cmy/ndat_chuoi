@@ -6026,7 +6026,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     dSug();
 
 
-    /* ===== POMODORO FOCUS (Full Features + Study Rooms + Achievements) ===== */
+    /* ===== POMODORO FOCUS (100% Parity: Spotify + YouTube + Mixer + Binaural + Quests + Stats + Zen) ===== */
     (() => {
       const root = $('v-pomo'), drawer = $('pm-drawer');
       if (!root) return;
@@ -6034,11 +6034,12 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const QUOTES = {
         focus: [
           '“Bạn không cần thêm thời gian. Bạn cần thêm sự tập trung.” — Alex Hormozi',
+          '“Thời gian của bạn có hạn, đừng lãng phí nó để sống cuộc đời của người khác.” — Steve Jobs',
           '“Kỷ luật là cầu nối giữa mục tiêu và thành tựu.” — Jim Rohn',
           '“Làm từng việc một, nhưng làm với toàn bộ tâm trí.”',
         ],
         short: [
-          '💡 Uống một cốc nước và thư giãn mắt nhé.',
+          '💡 Uống một cốc nước và cho mắt nhìn xa 20 giây nhé.',
           '💡 Đứng dậy vươn vai 2 phút để nạp lại năng lượng.',
         ],
         long: [
@@ -6046,14 +6047,20 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
           '💡 Hít thở sâu và thả lỏng vai gáy.',
         ],
       };
-      const PRESETS = [[25,5,15], [50,10,20], [15,3,10], [90,20,30]];
+      const PRESETS = [[25,5,15], [50,10,20], [52,17,25], [15,3,10], [90,20,30]];
       const BADGES = [
-        { id: 'b1', icon: '🍅', name: 'Lần đầu tập trung', req: (s) => s.totalCount >= 1 },
-        { id: 'b2', icon: '⚡', name: 'Bắt đầu nóng máy', req: (s) => s.totalCount >= 5 },
-        { id: 'b3', icon: '🔥', name: 'Chuỗi 3 ngày', req: (s) => s.streak >= 3 },
-        { id: 'b4', icon: '⏱️', name: 'Anh hùng 1 giờ', req: (s) => s.totalMins >= 60 },
-        { id: 'b5', icon: '🏆', name: 'Chiến binh tuần', req: (s) => s.totalCount >= 20 },
-        { id: 'b6', icon: '💎', name: 'Bậc thầy tập trung', req: (s) => s.totalMins >= 300 },
+        { id: 'm1', cat: 'Cột mốc', icon: '🍅', name: 'Lần đầu tập trung', req: (s) => s.totalCount >= 1 },
+        { id: 'm2', cat: 'Cột mốc', icon: '⚡', name: 'Bắt đầu nóng máy', req: (s) => s.totalCount >= 5 },
+        { id: 'm3', cat: 'Cột mốc', icon: '🧺', name: 'Giỏ cà chua', req: (s) => s.totalCount >= 15 },
+        { id: 'm4', cat: 'Cột mốc', icon: '⏱️', name: 'Anh hùng 1 giờ', req: (s) => s.totalMins >= 60 },
+        { id: 'm5', cat: 'Cột mốc', icon: '🏆', name: 'Nghìn phút vàng', req: (s) => s.totalMins >= 1000 },
+        { id: 's1', cat: 'Chuỗi ngày', icon: '🔥', name: 'Đang bốc lửa', req: (s) => s.streak >= 3 },
+        { id: 's2', cat: 'Chuỗi ngày', icon: '⚔️', name: 'Chiến binh tuần', req: (s) => s.streak >= 7 },
+        { id: 's3', cat: 'Chuỗi ngày', icon: '🌙', name: 'Nửa tháng bền bỉ', req: (s) => s.streak >= 14 },
+        { id: 't1', cat: 'Khung giờ', icon: '🌅', name: 'Chim dậy sớm', req: (s) => !!s.earlyBird },
+        { id: 't2', cat: 'Khung giờ', icon: '🦉', name: 'Cú đêm', req: (s) => !!s.nightOwl },
+        { id: 'p1', cat: 'Phương pháp', icon: '🧠', name: 'Làm việc sâu 45p+', req: (s) => !!s.deep45 },
+        { id: 'p2', cat: 'Phương pháp', icon: '💎', name: 'Bậc thầy thời gian', req: (s) => s.totalCount >= 40 },
       ];
       const PUBLIC_ROOMS = [
         { id: 'sprint', icon: '⚡', name: 'Chạy nước rút', tag: '15/5', desc: 'Những đợt 15 phút ngắn', focus: 15, short: 5 },
@@ -6061,28 +6068,44 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         { id: 'deep', icon: '🧠', name: 'Làm việc sâu', tag: '50/10', desc: '50 phút tập trung sâu', focus: 50, short: 10 },
         { id: 'marathon', icon: '⛰️', name: 'Marathon', tag: '90/20', desc: 'Phiên 90 phút cho việc lớn', focus: 90, short: 20 },
       ];
+      const SPOTIFY_LIST = [
+        ['🎧 Lofi Beats', 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn'],
+        ['🧠 Deep Focus', 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ'],
+        ['📖 Instrumental Study', 'https://open.spotify.com/playlist/37i9dQZF1DX9sIqqvKsjG8'],
+        ['🎹 Piano for Study', 'https://open.spotify.com/playlist/37i9dQZF1DX7K31D69s4M1'],
+        ['🎷 Jazz Vibes', 'https://open.spotify.com/playlist/37i9dQZF1DX0SM0LYsmbMT'],
+        ['🌳 Lofi Nature', 'https://open.spotify.com/playlist/37i9dQZF1DX4PP3DA4J0N8'],
+      ];
+      const LOFI_RADIOS = [
+        ['📚 Lofi Girl — Hip Hop', 'https://www.youtube.com/watch?v=jfKfPfyJRdk'],
+        ['🎷 Lofi Girl — Jazz', 'https://www.youtube.com/watch?v=HuFYqnbVbzY'],
+        ['🌌 Lofi Girl — Synthwave', 'https://www.youtube.com/watch?v=4xDzrJKXOOY'],
+        ['🐾 Chillhop Radio', 'https://www.youtube.com/watch?v=5yx6BWlEVcY'],
+      ];
       const todayKey = () => vnDayKey();
-      const STORE = `duet_pomo_v2_${me.uid}`;
+      const STORE = `duet_pomo_v3_${me.uid}`;
       let st = {
-        focus: 25, short: 5, long: 15, dailyGoal: 8, autoNext: false,
+        focus: 25, short: 5, long: 15, dailyGoal: 8, autoNext: false, chime: true, syncSound: true,
+        dialStyle: 'circle', bgKey: 'default',
         xp: 0, streak: 0, lastDay: '', totalCount: 0, totalMins: 0,
-        todayDay: todayKey(), todayCount: 0, todayMins: 0,
-        week: {}, tasks: [], activeTask: -1, joinedRoom: ''
+        todayDay: todayKey(), todayCount: 0, todayMins: 0, todayDeep45: false, chestClaimed: '',
+        earlyBird: false, nightOwl: false, deep45: false,
+        week: {}, hours: {}, tasks: [], activeTask: -1, joinedRoom: ''
       };
       try {
         const sv = JSON.parse(localStorage.getItem(STORE) || '{}');
-        st = { ...st, ...sv, week: sv.week || {}, tasks: Array.isArray(sv.tasks) ? sv.tasks : [] };
+        st = { ...st, ...sv, week: sv.week || {}, hours: sv.hours || {}, tasks: Array.isArray(sv.tasks) ? sv.tasks : [] };
       } catch {}
-      if (st.todayDay !== todayKey()) { st.todayDay = todayKey(); st.todayCount = 0; st.todayMins = 0; }
+      if (st.todayDay !== todayKey()) {
+        st.todayDay = todayKey(); st.todayCount = 0; st.todayMins = 0; st.todayDeep45 = false;
+      }
       const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch {} };
 
-      // Render 60 tick marks on SVG dial
       const ticksEl = $('pm-ticks');
       if (ticksEl && !ticksEl.childElementCount) {
         for (let i = 0; i < 60; i++) {
           const ang = (i * 6 - 90) * Math.PI / 180;
-          const major = i % 5 === 0;
-          const r1 = major ? 112 : 114, r2 = 120;
+          const major = i % 5 === 0, r1 = major ? 112 : 114, r2 = 120;
           const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           ln.setAttribute('x1', (130 + r1 * Math.cos(ang)).toFixed(1));
           ln.setAttribute('y1', (130 + r1 * Math.sin(ang)).toFixed(1));
@@ -6094,36 +6117,105 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         }
       }
 
-      let mode = 'focus', cycleIdx = 0, running = false, iv = null, totalSec = st.focus * 60, leftSec = totalSec;
-      let activeDrawer = '', qIdx = 0, ambientCtx = null, ambientNode = null, activeAmb = '', customAu = null;
-      let roomList = [];
+      let mode = 'focus', cycleIdx = 0, running = false, endAt = 0, iv = null;
+      let totalSec = st.focus * 60, leftSec = totalSec;
+      let activeDrawer = '', audioSubTab = 'ambient', statRange = 7, qIdx = 0;
+      let ambientCtx = null, customAu = null, activeWave = null;
+      const mixer = {
+        rain: { icon: '🌧️', name: 'Mưa', vol: 0, node: null },
+        stream: { icon: '🌊', name: 'Suối', vol: 0, node: null },
+        cafe: { icon: '☕', name: 'Quán cà phê', vol: 0, node: null },
+        birds: { icon: '🐦', name: 'Chim hót', vol: 0, node: null },
+        forest: { icon: '🍃', name: 'Rừng', vol: 0, node: null },
+        wind: { icon: '💨', name: 'Gió', vol: 0, node: null },
+      };
 
-      const stopAmb = () => { if (ambientNode) { try { ambientNode.stop(); } catch {} ambientNode = null; } activeAmb = ''; };
-      const startAmb = (kind) => {
-        stopAmb(); if (customAu) customAu.pause();
-        if (!kind) return;
+      const ensureAC = () => {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return toast('Trình duyệt không hỗ trợ âm thanh.');
+        if (!AC) return null;
         if (!ambientCtx) ambientCtx = new AC();
         if (ambientCtx.state === 'suspended') ambientCtx.resume();
-        const len = ambientCtx.sampleRate * 2, buf = ambientCtx.createBuffer(1, len, ambientCtx.sampleRate), out = buf.getChannelData(0);
+        return ambientCtx;
+      };
+      const playChime = () => {
+        if (!st.chime) return;
+        const ac = ensureAC(); if (!ac) return;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(660, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(880, ac.currentTime + 0.18);
+        g.gain.setValueAtTime(0.18, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.7);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.72);
+      };
+      const setMixChannel = (key, vol) => {
+        const ch = mixer[key]; if (!ch) return;
+        ch.vol = vol;
+        if (ch.node) { try { ch.node.src.stop(); } catch {} ch.node = null; }
+        if (vol <= 0) return;
+        const ac = ensureAC(); if (!ac) return;
+        const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), out = buf.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.950 * b2 + w * 0.048;
-          out[i] = (b0 + b1 + b2 + w * 0.02) * (kind === 'rain' ? 0.35 : 0.18);
+          b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048;
+          out[i] = (b0 + b1 + b2 + w * 0.02) * 0.32;
         }
-        const src = ambientCtx.createBufferSource(); src.buffer = buf; src.loop = true;
-        const flt = ambientCtx.createBiquadFilter(); flt.type = 'lowpass';
-        flt.frequency.value = kind === 'rain' ? 1100 : kind === 'lofi' ? 620 : 1800;
-        const g = ambientCtx.createGain(); g.gain.value = 0.25;
-        src.connect(flt); flt.connect(g); g.connect(ambientCtx.destination); src.start();
-        ambientNode = src; activeAmb = kind;
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+        const flt = ac.createBiquadFilter(); flt.type = 'lowpass';
+        flt.frequency.value = { rain: 1200, stream: 1650, cafe: 750, birds: 2400, forest: 980, wind: 520 }[key] || 1000;
+        const gain = ac.createGain(); gain.gain.value = vol * 0.45;
+        src.connect(flt); flt.connect(gain); gain.connect(ac.destination); src.start();
+        ch.node = { src, gain };
+      };
+      const stopAllAudio = () => {
+        Object.keys(mixer).forEach((k) => setMixChannel(k, 0));
+        if (activeWave) { try { activeWave.stop(); } catch {} activeWave = null; }
+        if (customAu) customAu.pause();
+      };
+      const startWave = (kind, hz = 0) => {
+        if (activeWave) { try { activeWave.stop(); } catch {} activeWave = null; }
+        if (!kind) return;
+        const ac = ensureAC(); if (!ac) return;
+        if (hz > 0) {
+          const oL = ac.createOscillator(), oR = ac.createOscillator(), g = ac.createGain();
+          oL.frequency.value = 200; oR.frequency.value = 200 + hz;
+          g.gain.value = 0.08;
+          oL.connect(g); oR.connect(g); g.connect(ac.destination);
+          oL.start(); oR.start();
+          activeWave = { kind, stop: () => { oL.stop(); oR.stop(); } };
+          return;
+        }
+        const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), out = buf.getChannelData(0);
+        let b0 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = kind === 'white' ? w * 0.14 : (0.97 * b0 + w * 0.06);
+          out[i] = b0;
+        }
+        const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+        const flt = ac.createBiquadFilter(); flt.type = 'lowpass';
+        flt.frequency.value = kind === 'brown' ? 380 : kind === 'pink' ? 950 : kind === 'green' ? 680 : 3200;
+        const g = ac.createGain(); g.gain.value = 0.25;
+        src.connect(flt); flt.connect(g); g.connect(ac.destination); src.start();
+        activeWave = { kind, stop: () => src.stop() };
+      };
+      const playExternalLink = (url) => {
+        const u = (url || '').trim(); if (!u) return;
+        if (/open\.spotify\.com\//.test(u) || yid(u)) {
+          $('di-url').value = u; $('di-add-play').click();
+          toast('Đang phát qua Dynamic Island');
+          return;
+        }
+        if (!customAu) customAu = new Audio();
+        customAu.src = u; customAu.loop = true;
+        customAu.play().then(() => toast('Đang phát nhạc tùy chỉnh')).catch(() => toast('Không phát được link này.'));
       };
 
       const levelOf = (xp) => Math.floor(xp / 100) + 1;
       const syncUI = () => {
         root.dataset.mode = mode;
+        const dial = root.querySelector('.pm-dial-box');
+        if (dial) dial.className = `pm-dial-box${st.dialStyle === 'flip' ? ' flip' : st.dialStyle === 'minimal' ? ' minimal' : ''}`;
         const m = String(Math.floor(leftSec / 60)).padStart(2, '0'), s = String(leftSec % 60).padStart(2, '0');
         $('pm-time').textContent = `${m}:${s}`;
         $('pm-phase').textContent = mode === 'focus' ? 'TẬP TRUNG' : mode === 'short' ? 'NGHỈ NGẮN' : 'NGHỈ DÀI';
@@ -6143,47 +6235,50 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         document.querySelectorAll('#pm-modes .pm-mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
       };
 
-      const syncStudyPresence = (active) => {
-        const status = active ? (mode === 'focus' ? 'study' : 'break') : '';
-        const since = active ? Date.now() : 0;
-        F.updateDoc(UD(me.uid), { actStatus: status, actSince: since }).catch(() => {});
-        F.setDoc(F.doc(db, 'profiles', me.uid), { actStatus: status, actSince: since, lastSeen: F.serverTimestamp() }, { merge: true }).catch(() => {});
-      };
-
       const setMode = (m, autoRun = false) => {
         clearInterval(iv); running = false; mode = m;
         totalSec = Math.max(1, Number(st[m]) || 25) * 60; leftSec = totalSec;
         const arr = QUOTES[m] || QUOTES.focus;
         $('pm-quote').textContent = arr[qIdx % arr.length];
-        if (autoRun) { running = true; iv = setInterval(onTick, 1000); syncStudyPresence(true); }
-        syncUI();
+        if (autoRun) startTimer(); else syncUI();
       };
-
-      const onTick = () => {
-        if (leftSec > 0) { leftSec--; syncUI(); return; }
-        clearInterval(iv); running = false;
-        if (mode === 'focus') {
-          const td = todayKey();
-          if (st.lastDay !== td) { st.streak = st.lastDay ? st.streak + 1 : 1; st.lastDay = td; }
-          st.todayDay = td; st.todayCount += 1; st.todayMins += st.focus;
-          st.totalCount += 1; st.totalMins += st.focus; st.xp += 25;
-          st.week[td] = (st.week[td] || 0) + st.focus;
-          save();
-          cycleIdx += 1;
-          toast(`Hoàn thành Pomodoro! +25 XP 🍅`);
-          setMode(cycleIdx % 4 === 0 ? 'long' : 'short', st.autoNext);
-        } else {
-          toast('Hết giờ nghỉ! Quay lại tập trung nhé.');
-          setMode('focus', st.autoNext);
-        }
+      const startTimer = () => {
+        if (running) return;
+        running = true; endAt = Date.now() + leftSec * 1000;
+        iv = setInterval(() => {
+          leftSec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+          if (leftSec > 0) { syncUI(); return; }
+          clearInterval(iv); running = false; playChime();
+          if (mode === 'focus') {
+            const td = todayKey(), hr = new Date().getHours();
+            if (st.lastDay !== td) { st.streak = st.lastDay ? st.streak + 1 : 1; st.lastDay = td; }
+            st.todayDay = td; st.todayCount += 1; st.todayMins += st.focus;
+            st.totalCount += 1; st.totalMins += st.focus; st.xp += 25;
+            st.week[td] = (st.week[td] || 0) + st.focus;
+            st.hours[hr] = (st.hours[hr] || 0) + st.focus;
+            if (hr < 8) st.earlyBird = true;
+            if (hr >= 22 || hr < 4) st.nightOwl = true;
+            if (st.focus >= 45) { st.deep45 = true; st.todayDeep45 = true; }
+            if (st.activeTask >= 0 && st.tasks[st.activeTask]) {
+              st.tasks[st.activeTask].donePomos = (st.tasks[st.activeTask].donePomos || 0) + 1;
+            }
+            save(); renderTasks();
+            cycleIdx += 1;
+            toast('Hoàn thành Pomodoro! +25 XP 🍅');
+            setMode(cycleIdx % 4 === 0 ? 'long' : 'short', st.autoNext);
+          } else {
+            toast('Hết giờ nghỉ! Quay lại tập trung nhé.');
+            setMode('focus', st.autoNext);
+          }
+        }, 250);
+        syncUI();
       };
 
       $('pm-start').onclick = () => {
-        if (running) { clearInterval(iv); running = false; syncStudyPresence(false); }
-        else { running = true; iv = setInterval(onTick, 1000); syncStudyPresence(true); }
-        syncUI();
+        if (running) { clearInterval(iv); running = false; syncUI(); }
+        else startTimer();
       };
-      $('pm-reset').onclick = () => { syncStudyPresence(false); setMode(mode); };
+      $('pm-reset').onclick = () => setMode(mode);
       $('pm-skip').onclick = () => {
         if (mode === 'focus') { cycleIdx += 1; setMode(cycleIdx % 4 === 0 ? 'long' : 'short'); }
         else setMode('focus');
@@ -6194,10 +6289,10 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         const curIdx = PRESETS.findIndex(([f, s]) => f === st.focus && s === st.short);
         const [f, s, l] = PRESETS[(curIdx + 1) % PRESETS.length];
         st.focus = f; st.short = s; st.long = l; save(); setMode(mode);
-        toast(`Đã chuyển: ${f}/${s}/${l} phút`);
+        toast(`Đã chọn: ${f}/${s}/${l} phút`);
       };
 
-      // Tasks
+      // Tasks (#dựán + xN estimate)
       const renderTasks = () => {
         const L = $('pm-task-list'); if (!L) return;
         L.replaceChildren();
@@ -6205,28 +6300,40 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         $('pm-active-task').textContent = act ? `Đang làm: ${act.text}` : 'Chưa chọn việc';
         st.tasks.forEach((t, i) => {
           const row = mk('div', `pm-task-item${t.done ? ' done' : ''}`);
+          if (i === st.activeTask) row.style.border = '1px solid var(--pm-ac)';
           const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!t.done;
           ck.onchange = () => { t.done = ck.checked; save(); renderTasks(); };
           const sp = mk('span', 'grow', t.text); sp.style.cursor = 'pointer';
           sp.onclick = () => { st.activeTask = i; save(); renderTasks(); };
+          const tagEl = t.tag ? mk('span', 'pm-task-tag', t.tag) : null;
+          const estEl = mk('small', '', `${t.donePomos || 0}/${t.est || 1} 🍅`);
           const rm = mk('button', 'pm-pill', '×'); rm.type = 'button';
           rm.onclick = () => { st.tasks.splice(i, 1); if (st.activeTask === i) st.activeTask = -1; save(); renderTasks(); };
-          row.append(ck, sp, rm); L.append(row);
+          row.append(ck, sp);
+          if (tagEl) row.append(tagEl);
+          row.append(estEl, rm); L.append(row);
         });
       };
       $('pm-task-add').onclick = () => {
-        const v = $('pm-task-in').value.trim(); if (!v) return;
-        st.tasks.push({ text: v, done: false }); $('pm-task-in').value = ''; save(); renderTasks();
+        let v = $('pm-task-in').value.trim(); if (!v) return;
+        const tagM = v.match(/#([^\s]+)/);
+        const estM = v.match(/x(\d+)/i);
+        const tag = tagM ? `#${tagM[1]}` : '';
+        const est = estM ? Math.min(20, Math.max(1, parseInt(estM[1], 10))) : 1;
+        v = v.replace(/#[^\s]+/g, '').replace(/x\d+/gi, '').trim() || 'Công việc mới';
+        st.tasks.push({ text: v, tag, est, donePomos: 0, done: false });
+        if (st.activeTask < 0) st.activeTask = st.tasks.length - 1;
+        $('pm-task-in').value = ''; save(); renderTasks();
       };
       $('pm-task-in').onkeydown = (e) => { if (e.key === 'Enter') $('pm-task-add').click(); };
       $('pm-tasks-toggle').onclick = () => { $('pm-tasks-sec').hidden = !$('pm-tasks-sec').hidden; };
 
-      // Study rooms realtime listener
+      // Study rooms
+      let roomList = [];
       F.onSnapshot(C('studyRooms'), (s) => {
         roomList = s.docs.map((d) => ({ id: d.id, ...d.data() }));
         if (activeDrawer === 'rooms' && !drawer.hidden) { activeDrawer = ''; openDrawer('rooms'); }
       }, () => {});
-
       const joinStudyRoom = async (r) => {
         st.focus = r.focus; st.short = r.short; st.joinedRoom = r.id; save(); setMode('focus');
         try {
@@ -6243,15 +6350,15 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         activeDrawer = kind; drawer.hidden = false; drawer.replaceChildren();
         document.querySelectorAll('#pm-dock button[data-pmd]').forEach((b) => b.classList.toggle('on', b.dataset.pmd === kind));
         const head = mk('div', 'row'); head.style.justifyContent = 'space-between';
-        const titles = { timers: 'Các bộ hẹn giờ', stats: 'Sự tập trung của bạn', ach: 'Thành tích', rooms: 'Phòng học', music: 'Âm thanh & Nhạc', bg: 'Khung cảnh & Giao diện', settings: 'Cài đặt Pomodoro' };
+        const titles = { timers: 'Các bộ hẹn giờ', stats: 'Sự tập trung của bạn', ach: 'Thành tích', rooms: 'Phòng học', music: 'Âm thanh & Spotify', bg: 'Khung cảnh & Đồng hồ', settings: 'Cài đặt Pomodoro' };
         const xBtn = mk('button', 'pm-pill', '✕'); xBtn.onclick = () => { drawer.hidden = true; activeDrawer = ''; };
         head.append(mk('b', '', titles[kind] || 'Pomodoro'), xBtn);
         drawer.append(head);
 
         if (kind === 'timers') {
-          drawer.append(mk('small', '', 'Phương pháp phổ biến:'));
+          drawer.append(mk('small', '', 'Phương pháp:'));
           [['Pomodoro 25/5',25,5,15],['Pomodoro 50/10',50,10,20],['Pomodoro 52/17',52,17,25],['Deep Work 90/20',90,20,30],['Animedoro 40/20',40,20,30]].forEach(([nm,f,s,l]) => {
-            const b = mk('button', 'pm-room-card', ''); b.style.cursor='pointer'; b.style.width='100%';
+            const b = mk('button', 'pm-room-card'); b.style.cursor='pointer'; b.style.width='100%';
             b.innerHTML = `<b>⏱️ ${nm}</b><small style="opacity:.7">${f}p / ${s}p</small>`;
             b.onclick = () => { st.focus=f; st.short=s; st.long=l; save(); setMode('focus'); drawer.hidden=true; activeDrawer=''; toast(`Đã chọn ${nm}`); };
             drawer.append(b);
@@ -6264,107 +6371,149 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             qRow.append(b);
           });
           drawer.append(qRow);
+        } else if (kind === 'music') {
+          const tabs = mk('div', 'row');
+          [['ambient', 'Âm thanh nền'], ['waves', 'Tiếng ồn & Sóng'], ['radio', 'Radio Lofi & Spotify']].forEach(([k, lb]) => {
+            const b = mk('button', 'pm-pill', lb);
+            if (audioSubTab === k) b.style.borderColor = 'var(--pm-ac)';
+            b.onclick = () => { audioSubTab = k; activeDrawer = ''; openDrawer('music'); };
+            tabs.append(b);
+          });
+          drawer.append(tabs);
+
+          if (audioSubTab === 'ambient') {
+            const quickRow = mk('div', 'row');
+            [['☕ Cà phê ngày mưa', { rain: 0.6, cafe: 0.4 }], ['🌲 Sáng trong rừng', { forest: 0.6, birds: 0.45 }], ['📚 Thư viện', { rain: 0.3, wind: 0.25 }], ['🔇 Tắt hết', {}]].forEach(([lb, cfg]) => {
+              const b = mk('button', 'pm-pill', lb);
+              b.onclick = () => { stopAllAudio(); Object.entries(cfg).forEach(([k, v]) => setMixChannel(k, v)); activeDrawer = ''; openDrawer('music'); };
+              quickRow.append(b);
+            });
+            drawer.append(mk('small', '', 'Bản phối nhanh:'), quickRow, mk('small', '', 'Chạm để phối âm thanh:'));
+            Object.entries(mixer).forEach(([k, ch]) => {
+              const row = mk('div', 'pm-mix-row');
+              const rng = document.createElement('input'); rng.type = 'range'; rng.min = 0; rng.max = 100; rng.value = Math.round(ch.vol * 100);
+              rng.oninput = () => setMixChannel(k, Number(rng.value) / 100);
+              row.append(mk('span', '', `${ch.icon} ${ch.name}`), rng);
+              drawer.append(row);
+            });
+          } else if (audioSubTab === 'waves') {
+            const wRow = mk('div', 'row');
+            [['Tiếng ồn trắng', 'white', 0], ['Tiếng ồn hồng', 'pink', 0], ['Tiếng ồn nâu', 'brown', 0], ['Tiếng ồn xanh lá', 'green', 0], ['40 Hz tập trung', 'b40', 40], ['18 Hz tỉnh táo', 'b18', 18], ['10 Hz thư giãn', 'b10', 10], ['2 Hz ngủ ngon', 'b2', 2], ['🔇 Tắt', '', 0]].forEach(([lb, k, hz]) => {
+              const b = mk('button', 'pm-pill', lb);
+              if (activeWave && activeWave.kind === k && k) b.style.borderColor = 'var(--pm-ac)';
+              b.onclick = () => { startWave(k, hz); activeDrawer = ''; openDrawer('music'); };
+              wRow.append(b);
+            });
+            drawer.append(mk('small', '', 'Tạo trực tiếp trên trình duyệt (sóng binaural nên đeo tai nghe):'), wRow);
+          } else {
+            const uRow = mk('div', 'row'), uIn = mk('input'), uBt = mk('button', 'pm-pill', 'Phát');
+            uIn.placeholder = 'Dán link Spotify / YouTube / MP3…'; uIn.style.flex = '1';
+            uBt.onclick = () => playExternalLink(uIn.value);
+            uRow.append(uIn, uBt);
+            drawer.append(uRow, mk('small', '', 'Spotify Tập trung (phát trên Dynamic Island):'));
+            const spRow = mk('div', 'row');
+            SPOTIFY_LIST.forEach(([lb, u]) => { const b = mk('button', 'pm-pill', lb); b.onclick = () => playExternalLink(u); spRow.append(b); });
+            drawer.append(spRow, mk('small', '', 'Radio Lofi (YouTube):'));
+            const ytRow = mk('div', 'row');
+            LOFI_RADIOS.forEach(([lb, u]) => { const b = mk('button', 'pm-pill', lb); b.onclick = () => playExternalLink(u); ytRow.append(b); });
+            drawer.append(ytRow);
+          }
+        } else if (kind === 'rooms') {
+          drawer.append(mk('small', '', 'Phòng công khai — cùng tập trung:'));
+          PUBLIC_ROOMS.forEach((r) => {
+            const liveDoc = roomList.find((x) => x.id === r.id);
+            const cnt = liveDoc && Array.isArray(liveDoc.members) ? liveDoc.members.length : 0;
+            const rc = mk('div', 'pm-room-card');
+            rc.innerHTML = `<div><b>${r.icon} ${r.name} <small style="opacity:.7">${r.tag}</small></b><div style="font-size:.76rem;opacity:.75">${r.desc} · ${cnt} đang ở đây</div></div>`;
+            const jb = mk('button', 'pm-pill', st.joinedRoom === r.id ? '✓ Đang ở phòng' : 'Vào phòng');
+            jb.onclick = () => joinStudyRoom(r);
+            rc.append(jb); drawer.append(rc);
+          });
+          const cRow = mk('div', 'row'), cIn = mk('input'), cBt = mk('button', 'pm-pill', 'Tạo phòng');
+          cIn.placeholder = 'Tên phòng học nhóm…'; cIn.style.flex = '1';
+          cBt.onclick = () => {
+            const nm = cIn.value.trim(); if (!nm) return;
+            joinStudyRoom({ id: 'r_' + Date.now().toString(36), name: nm, focus: st.focus, short: st.short });
+            cIn.value = '';
+          };
+          cRow.append(cIn, cBt); drawer.append(mk('small', '', 'Hoặc tạo phòng học mới cho nhóm:'), cRow);
+        } else if (kind === 'ach') {
+          const lv = levelOf(st.xp), rem = 100 - (st.xp % 100), plant = Math.min(7, st.todayCount);
+          const q1 = Math.min(60, st.todayMins), q2 = Math.min(2, st.todayCount), q3 = st.todayDeep45 ? 1 : 0;
+          const allDone = q1 >= 60 && q2 >= 2 && q3 >= 1;
+          drawer.append(
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🌱 Cấp độ ${lv} · ${st.xp} XP</b><small style="opacity:.75">Còn ${rem} XP để lên cấp ${lv + 1}</small>` }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🕯️ Ánh sáng Mùa Vọng · ${Math.min(40, st.totalCount)}/40 pomodoro</b><small style="opacity:.75">🔥 Chuỗi ${st.streak} ngày · 🌷 Cây tập trung ${plant}/7</small>` }),
+            mk('b', '', 'Nhiệm vụ hằng ngày:'),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<div>• Tập trung 60 phút (${q1}/60) <b>+40 XP</b></div><div>• Hoàn thành 2 pomodoro (${q2}/2) <b>+35 XP</b></div><div>• Hoàn thành 1 phiên ≥45p (${q3}/1) <b>+45 XP</b></div>` })
+          );
+          if (allDone && st.chestClaimed !== todayKey()) {
+            const claim = mk('button', 'pm-start-btn', '🎁 Mở rương hằng ngày (+50 XP)');
+            claim.onclick = () => { st.xp += 50; st.chestClaimed = todayKey(); save(); syncUI(); activeDrawer = ''; openDrawer('ach'); toast('+50 XP từ rương hằng ngày!'); };
+            drawer.append(claim);
+          }
+          drawer.append(mk('b', '', `Bộ sưu tập huy hiệu (${BADGES.filter((b) => b.req(st)).length}/${BADGES.length})`));
+          const bg = mk('div', 'pm-badge-grid');
+          BADGES.forEach((b) => {
+            const c = mk('div', `pm-badge-card${b.req(st) ? ' unlocked' : ''}`);
+            c.innerHTML = `<div style="font-size:1.3rem">${b.icon}</div><div>${b.name}</div>`;
+            bg.append(c);
+          });
+          drawer.append(bg);
         } else if (kind === 'stats') {
-          const daysActive = Object.keys(st.week).length;
-          const avg = daysActive ? Math.round(st.totalMins / daysActive) : 0;
+          const daysActive = Object.keys(st.week).length, avg = daysActive ? Math.round(st.totalMins / daysActive) : 0;
           const g = mk('div', 'pm-stat-grid');
           g.append(
             Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Ngày hoạt động</small><b>${daysActive}</b>` }),
             Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Trung bình mỗi ngày</small><b>${avg}m</b>` }),
             Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Hôm nay</small><b>${st.todayCount} phiên</b>` }),
-            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Tổng thời gian</small><b>${st.totalMins}m</b>` })
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<small style="opacity:.7">Tổng tập trung</small><b>${st.totalMins}m</b>` })
           );
+          const rRow = mk('div', 'row');
+          [7, 30].forEach((n) => {
+            const b = mk('button', 'pm-pill', `${n} ngày`);
+            if (statRange === n) b.style.borderColor = 'var(--pm-ac)';
+            b.onclick = () => { statRange = n; activeDrawer = ''; openDrawer('stats'); };
+            rRow.append(b);
+          });
           const bars = mk('div', 'pm-bars');
-          for (let i = 6; i >= 0; i--) {
-            const dk = vnDayKey(Date.now() - i * 86400000);
-            const mins = st.week[dk] || 0;
-            const col = mk('div', 'pm-bar-col');
-            const fill = mk('div', 'pm-bar-fill'); fill.style.height = `${Math.min(100, Math.max(6, mins))}%`;
-            col.append(fill, mk('small', '', dk.slice(8)));
+          for (let i = statRange - 1; i >= 0; i--) {
+            const dk = vnDayKey(Date.now() - i * 86400000), mins = st.week[dk] || 0;
+            const col = mk('div', 'pm-bar-col'), fill = mk('div', 'pm-bar-fill');
+            fill.style.height = `${Math.min(100, Math.max(6, mins))}%`;
+            col.append(fill);
+            if (statRange === 7) col.append(mk('small', '', dk.slice(8)));
             bars.append(col);
           }
           const heat = mk('div', 'pm-heat');
           for (let i = 55; i >= 0; i--) {
-            const dk = vnDayKey(Date.now() - i * 86400000);
-            const mins = st.week[dk] || 0;
-            const cell = document.createElement('i');
+            const dk = vnDayKey(Date.now() - i * 86400000), mins = st.week[dk] || 0, cell = document.createElement('i');
             if (mins > 0) cell.style.background = mins >= 60 ? 'var(--pm-ac)' : 'rgba(255,255,255,0.35)';
-            cell.title = `${dk}: ${mins} phút`;
-            heat.append(cell);
+            cell.title = `${dk}: ${mins} phút`; heat.append(cell);
           }
-          const csvBtn = mk('button', 'pm-pill', '⬇ Xuất thống kê CSV');
-          csvBtn.onclick = () => {
+          const expBtn = mk('button', 'pm-pill', '⬇ Xuất CSV');
+          expBtn.onclick = () => {
             const rows = ['Ngay,SoPhut', ...Object.entries(st.week).map(([k, v]) => `${k},${v}`)].join('\n');
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([rows], { type: 'text/csv;charset=utf-8' }));
-            a.download = 'pomodoro-stats.csv';
-            a.click();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows], { type: 'text/csv;charset=utf-8' }));
+            a.download = 'pomodoro-stats.csv'; a.click();
           };
-          drawer.append(g, mk('small', '', 'Hoạt động 7 ngày gần đây (phút):'), bars, mk('small', '', 'Bản đồ nhiệt 8 tuần gần nhất:'), heat, csvBtn);
-        } else if (kind === 'ach') {
-          const lv = levelOf(st.xp), rem = 100 - (st.xp % 100);
-          const plantStage = Math.min(7, st.todayCount);
-          drawer.append(
-            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🌱 Cấp độ ${lv} · ${st.xp} XP</b><small style="opacity:.75">Còn ${rem} XP để lên cấp ${lv + 1}</small>` }),
-            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: `<b>🔥 Chuỗi ${st.streak} ngày</b><small style="opacity:.75">🌷 Cây tập trung: Giai đoạn ${plantStage}/7</small>` }),
-            mk('b', '', `Bộ sưu tập huy hiệu (${BADGES.filter((b) => b.req(st)).length}/${BADGES.length})`)
-          );
-          const bg = mk('div', 'pm-badge-grid');
-          BADGES.forEach((b) => {
-            const ok = b.req(st);
-            const c = mk('div', `pm-badge-card${ok ? ' unlocked' : ''}`);
-            c.innerHTML = `<div style="font-size:1.35rem">${b.icon}</div><div>${b.name}</div>`;
-            bg.append(c);
-          });
-          drawer.append(bg);
-        } else if (kind === 'rooms') {
-          drawer.append(mk('small', '', 'Tập trung cùng mọi người hoặc nhóm bạn thân:'));
-          PUBLIC_ROOMS.forEach((r) => {
-            const liveDoc = roomList.find((x) => x.id === r.id);
-            const cnt = liveDoc && Array.isArray(liveDoc.members) ? liveDoc.members.length : 0;
-            const rc = mk('div', 'pm-room-card');
-            rc.innerHTML = `<div><b>${r.icon} ${r.name} <small style="opacity:.7">${r.tag}</small></b><div style="font-size:.76rem;opacity:.75">${r.desc} · ${cnt} người đang ở đây</div></div>`;
-            const jb = mk('button', 'pm-pill', st.joinedRoom === r.id ? '✓ Đang ở phòng' : 'Vào phòng');
-            jb.onclick = () => joinStudyRoom(r);
-            rc.append(jb);
-            drawer.append(rc);
-          });
-        } else if (kind === 'music') {
-          const r = mk('div', 'row');
-          [['rain', '🌧️ Tiếng mưa'], ['lofi', '🎹 Lofi ấm'], ['white', '🌊 Tiếng ồn trắng'], ['', '🔇 Tắt']].forEach(([k, lb]) => {
-            const b = mk('button', 'pm-pill', lb); b.onclick = () => { startAmb(k); activeDrawer = ''; openDrawer('music'); };
-            if (activeAmb === k && k) b.style.borderColor = 'var(--pm-ac)';
-            r.append(b);
-          });
-          drawer.append(r);
-          const uRow = mk('div', 'row'), uIn = mk('input'), uBt = mk('button', 'pm-pill', 'Phát');
-          uIn.placeholder = 'Dán link MP3 hoặc YouTube…'; uIn.style.flex = '1';
-          uBt.onclick = () => {
-            const u = uIn.value.trim(); if (!u) return;
-            if (yid(u)) { $('di-url').value = u; $('di-add-play').click(); toast('Đang phát qua Dynamic Island'); return; }
-            stopAmb(); if (!customAu) customAu = new Audio(); customAu.src = u; customAu.loop = true;
-            customAu.play().then(() => toast('Đang phát nhạc tùy chỉnh')).catch(() => toast('Không phát được link này.'));
-          };
-          uRow.append(uIn, uBt); drawer.append(uRow);
-          const sugs = Array.isArray(window.DuetSuggestedSongs) ? window.DuetSuggestedSongs.slice(0, 6) : [];
-          if (sugs.length) {
-            drawer.append(mk('small', '', 'Nhạc gợi ý có sẵn:'));
-            sugs.forEach((s, i) => {
-              const sb = mk('button', 'pm-pill', `♪ ${s.title || `Bài gợi ý ${i + 1}`}`);
-              sb.onclick = () => { stopAmb(); $('di-url').value = yurl(s.id); $('di-add-play').click(); };
-              drawer.append(sb);
-            });
-          }
+          drawer.append(g, rRow, bars, mk('small', '', 'Bản đồ nhiệt 8 tuần:'), heat, expBtn);
         } else if (kind === 'bg') {
+          drawer.append(mk('small', '', 'Kiểu đồng hồ:'));
+          const dRow = mk('div', 'row');
+          [['circle', 'Mặt tròn'], ['flip', 'Đồng hồ lật'], ['minimal', 'Tối giản']].forEach(([k, lb]) => {
+            const b = mk('button', 'pm-pill', lb);
+            if (st.dialStyle === k) b.style.borderColor = 'var(--pm-ac)';
+            b.onclick = () => { st.dialStyle = k; save(); syncUI(); activeDrawer = ''; openDrawer('bg'); };
+            dRow.append(b);
+          });
+          drawer.append(dRow, mk('small', '', 'Khung cảnh nền:'));
           const r = mk('div', 'row');
-          [['default', 'Mặc định theo chế độ'], ['rain', '🌧️ Đêm mưa'], ['cafe', '☕ Cà phê'], ['starlight', '✨ Trời sao']].forEach(([k, lb]) => {
+          [['default', 'Theo chế độ'], ['rain', '🌧️ Đêm mưa'], ['cafe', '☕ Cà phê'], ['starlight', '✨ Trời sao'], ['forest', '🌲 Rừng xanh']].forEach(([k, lb]) => {
             const b = mk('button', 'pm-pill', lb);
             b.onclick = () => {
               $('pm-bg-img').hidden = true; $('pm-bg-vid').hidden = true;
-              if (k === 'default') root.style.background = '';
-              else if (k === 'rain') root.style.background = 'radial-gradient(circle at 30% 25%, #1e293b, #090d16)';
-              else if (k === 'cafe') root.style.background = 'radial-gradient(circle at 60% 25%, #452414, #120b08)';
-              else root.style.background = 'radial-gradient(circle at 50% 20%, #1e1b4b, #020617)';
+              root.style.background = k === 'default' ? '' : k === 'rain' ? 'radial-gradient(circle at 30% 25%, #1e293b, #090d16)' : k === 'cafe' ? 'radial-gradient(circle at 60% 25%, #452414, #120b08)' : k === 'forest' ? 'radial-gradient(circle at 40% 25%, #133325, #07110c)' : 'radial-gradient(circle at 50% 20%, #1e1b4b, #020617)';
             };
             r.append(b);
           });
@@ -6375,7 +6524,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             if (f.type.startsWith('video/')) { im.hidden = true; vd.src = u; vd.hidden = false; vd.play().catch(() => {}); }
             else { vd.hidden = true; im.src = u; im.hidden = false; }
           };
-          drawer.append(r, mk('small', '', 'Hoặc tải ảnh / video từ máy làm nền:'), fIn);
+          drawer.append(r, mk('small', '', 'Tải ảnh / video từ thiết bị:'), fIn);
         } else if (kind === 'settings') {
           const mkNum = (lb, key, min, max) => {
             const r = mk('label', 'row'); r.style.justifyContent = 'space-between';
@@ -6384,11 +6533,13 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             r.append(mk('span', '', lb), i); return r;
           };
           drawer.append(mkNum('Pomodoro (phút)', 'focus', 1, 180), mkNum('Nghỉ ngắn (phút)', 'short', 1, 60), mkNum('Nghỉ dài (phút)', 'long', 1, 90), mkNum('Mục tiêu mỗi ngày', 'dailyGoal', 1, 20));
-          const autoRow = mk('label', 'row'); autoRow.style.justifyContent = 'space-between';
-          const chk = mk('input'); chk.type = 'checkbox'; chk.checked = !!st.autoNext;
-          chk.onchange = () => { st.autoNext = chk.checked; save(); };
-          autoRow.append(mk('span', '', 'Tự động chuyển lượt'), chk);
-          drawer.append(autoRow);
+          [['autoNext', 'Tự động chuyển lượt'], ['chime', 'Chuông báo hết giờ']].forEach(([k, lb]) => {
+            const row = mk('label', 'row'); row.style.justifyContent = 'space-between';
+            const chk = mk('input'); chk.type = 'checkbox'; chk.checked = !!st[k];
+            chk.onchange = () => { st[k] = chk.checked; save(); };
+            row.append(mk('span', '', lb), chk); drawer.append(row);
+          });
+          drawer.append(mk('small', '', 'Phím tắt: Space (Bắt đầu/Dừng) · R (Đặt lại) · S (Bỏ qua) · Z (Zen) · F (Toàn màn hình) · M (Nhạc)'));
         }
       };
 
@@ -6398,29 +6549,24 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         if (!root.classList.contains('zen')) return;
         root.classList.add('zen-peek');
         clearTimeout(zenPeekT);
-        zenPeekT = setTimeout(() => {
-          if (!$('pm-dock').matches(':hover')) root.classList.remove('zen-peek');
-        }, 3200);
+        zenPeekT = setTimeout(() => { if (!$('pm-dock').matches(':hover')) root.classList.remove('zen-peek'); }, 3200);
       };
       root.addEventListener('pointermove', (e) => {
         if (!root.classList.contains('zen')) return;
-        const r = root.getBoundingClientRect();
-        if (e.clientY >= r.bottom - 95) showZenPeek();
+        if (e.clientY >= root.getBoundingClientRect().bottom - 95) showZenPeek();
       });
       if ($('pm-zen-edge')) {
         $('pm-zen-edge').addEventListener('pointerdown', (e) => { e.stopPropagation(); showZenPeek(); });
         $('pm-zen-edge').addEventListener('mouseenter', showZenPeek);
       }
-      $('pm-dock').addEventListener('mouseenter', () => { clearTimeout(zenPeekT); });
+      $('pm-dock').addEventListener('mouseenter', () => clearTimeout(zenPeekT));
       $('pm-dock').addEventListener('mouseleave', () => {
         if (root.classList.contains('zen')) zenPeekT = setTimeout(() => root.classList.remove('zen-peek'), 1200);
       });
 
-      // "Các bộ hẹn giờ" drawer/menu
       if ($('pm-timers-btn')) $('pm-timers-btn').onclick = () => openDrawer('timers');
-
       document.querySelectorAll('[data-pmd]').forEach((b) => { b.onclick = () => openDrawer(b.dataset.pmd); });
-      $('pm-zen').onclick = () => root.classList.toggle('zen');
+      $('pm-zen').onclick = () => { root.classList.toggle('zen'); root.classList.remove('zen-peek'); };
       $('pm-fs').onclick = () => {
         if (!document.fullscreenElement) (root.requestFullscreen || document.documentElement.requestFullscreen).call(root).catch(() => {});
         else document.exitFullscreen().catch(() => {});
@@ -6431,19 +6577,24 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             const pip = await window.documentPictureInPicture.requestWindow({ width: 260, height: 150 });
             pip.document.body.style.cssText = 'margin:0;display:grid;place-items:center;background:#0b0f17;color:#fff;font-family:system-ui,sans-serif;text-align:center';
             const d = pip.document.createElement('div');
-            const updatePip = () => { d.innerHTML = `<div style="font-size:11px;opacity:.7">${$('pm-phase').textContent}</div><div style="font-size:38px;font-weight:900">${$('pm-time').textContent}</div>`; };
-            updatePip(); const pIv = setInterval(updatePip, 500);
+            const up = () => { d.innerHTML = `<div style="font-size:11px;opacity:.7">${$('pm-phase').textContent}</div><div style="font-size:38px;font-weight:900">${$('pm-time').textContent}</div>`; };
+            up(); const pIv = setInterval(up, 500);
             pip.addEventListener('pagehide', () => clearInterval(pIv));
-            pip.document.body.append(d);
-            return;
+            pip.document.body.append(d); return;
           } catch {}
         }
         toast('Trình duyệt không hỗ trợ PiP — hãy dùng Toàn màn hình ⛶');
       };
       document.addEventListener('keydown', (e) => {
-        if (root.classList.contains('on') && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
-          root.classList.toggle('zen');
-        }
+        if (!root.classList.contains('on') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+        const k = e.key.toLowerCase();
+        if (e.code === 'Space') { e.preventDefault(); $('pm-start').click(); }
+        else if (k === 'r') $('pm-reset').click();
+        else if (k === 's') $('pm-skip').click();
+        else if (k === 'z') $('pm-zen').click();
+        else if (k === 'f') $('pm-fs').click();
+        else if (k === 'm') openDrawer('music');
+        else if (k === 't') $('pm-tasks-toggle').click();
       });
       renderTasks();
       syncUI();
