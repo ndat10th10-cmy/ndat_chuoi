@@ -1700,7 +1700,6 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
 /* Zen / Minimal Mode: hide chrome, reveal dock when hovering/tapping bottom edge */
 .pm-zen-edge { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 84px; z-index: 6; cursor: pointer; }
 #v-pomo.zen { justify-content: center; }
-#v-pomo.zen .pm-top-bar, #v-pomo.zen .pm-pills, #v-pomo.zen .pm-tasks-sec { display: none !important; }
 #v-pomo.zen .pm-zen-edge { display: block; }
 #v-pomo.zen:not(.zen-peek) .pm-dock {
   opacity: 0; pointer-events: none; transform: translateY(18px);
@@ -1812,6 +1811,48 @@ body.in:has(#v-pomo.on) .notif-corner { display: none !important; }
 @media (max-width: 720px) {
   .pm-dial-box { width: 286px !important; height: 286px !important; }
   .pm-time { font-size: 3.7rem !important; }
+}
+
+/* Zen Mode Fix: smooth reveal of tools when hovering top/bottom edge, tapping, or scrolling */
+#v-pomo.zen .pm-top-bar, #v-pomo.zen .pm-pills, #v-pomo.zen .pm-tasks-sec {
+  transition: opacity .25s ease, transform .25s ease;
+}
+#v-pomo.zen:not(.zen-peek) .pm-top-bar,
+#v-pomo.zen:not(.zen-peek) .pm-pills,
+#v-pomo.zen:not(.zen-peek) .pm-tasks-sec {
+  opacity: 0; pointer-events: none; transform: translateY(10px);
+}
+#v-pomo.zen.zen-peek .pm-top-bar,
+#v-pomo.zen.zen-peek .pm-pills,
+#v-pomo.zen.zen-peek .pm-tasks-sec,
+#v-pomo.zen.zen-peek .pm-dock {
+  opacity: 1 !important; pointer-events: auto !important; transform: translateY(0) !important;
+}
+
+/* Desktop Auto-Hide Toolbar when inside a tab (same as mobile: hover top or click ☰) */
+@media (min-width: 721px) {
+  body.in.desktop-nav-collapsed .top {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 80;
+    transform: translateY(-100%); opacity: 0; pointer-events: none;
+    transition: transform .22s ease, opacity .2s ease;
+  }
+  body.in.desktop-nav-collapsed.desktop-nav-peek .top {
+    transform: translateY(0); opacity: 1; pointer-events: auto;
+  }
+  body.in.desktop-nav-collapsed main {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+  }
+  body.in.desktop-nav-collapsed .mobile-nav-toggle:not([hidden]) {
+    display: inline-flex !important; position: fixed; z-index: 86;
+    top: calc(env(safe-area-inset-top, 0px) + 10px); left: 12px;
+    width: 40px; height: 40px; align-items: center; justify-content: center;
+    border-radius: 12px; border: 1px solid var(--bd); background: var(--sf);
+    color: var(--ink); font-size: 1.15rem; cursor: pointer;
+    box-shadow: 0 8px 20px -10px var(--shc);
+  }
+  body.in.desktop-nav-collapsed.desktop-nav-peek .mobile-nav-toggle {
+    display: none !important;
+  }
 }
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
@@ -2231,7 +2272,7 @@ body.in:has(#v-pomo.on) .notif-corner { display: none !important; }
             <small style="opacity:.7" id="pm-active-task">Chưa chọn việc</small>
           </div>
           <div class="row">
-            <input id="pm-task-in" placeholder="Thêm việc cần tập trung…" style="flex:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)">
+            <input id="pm-task-in" placeholder="#dựán để xếp vào dự án · x2 để ước tính — Gõ việc rồi nhấn Enter" style="flex:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)">
             <button type="button" class="pm-pill" id="pm-task-add">+ Thêm</button>
           </div>
           <div id="pm-task-list"></div>
@@ -3585,7 +3626,25 @@ function initNavigation() {
   navToggle.hidden = true;
   navToggle.setAttribute('aria-label', 'Mở thanh chức năng');
   navToggle.title = 'Mở thanh chức năng';
-  navToggle.onclick = () => { document.body.classList.remove('mobile-nav-collapsed'); syncMobileNavigation(); };
+  navToggle.onclick = () => {
+    if (matchMedia('(max-width: 720px)').matches) {
+      document.body.classList.remove('mobile-nav-collapsed');
+    } else {
+      document.body.classList.add('desktop-nav-peek');
+    }
+    syncMobileNavigation();
+  };
+  let dPeekT = null;
+  document.addEventListener('pointermove', (e) => {
+    if (matchMedia('(max-width: 720px)').matches || !document.body.classList.contains('desktop-nav-collapsed')) return;
+    if (e.clientY <= 36) {
+      document.body.classList.add('desktop-nav-peek');
+      clearTimeout(dPeekT);
+    } else if (e.clientY > 125 && document.body.classList.contains('desktop-nav-peek')) {
+      clearTimeout(dPeekT);
+      dPeekT = setTimeout(() => document.body.classList.remove('desktop-nav-peek'), 350);
+    }
+  }, { passive: true });
   const phone = matchMedia('(max-width: 720px)');
   const closeRail = () => {
     if (!phone.matches || !document.body.classList.contains('in') || document.body.classList.contains('mobile-nav-collapsed')) return;
@@ -3710,7 +3769,12 @@ function go(id, tab) {
   if (selectNav) selectNav();
   else document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === id));
   document.querySelectorAll('main>section').forEach((s) => s.classList.toggle('on', s.id === `v-${id}`));
-  if (matchMedia('(max-width: 720px)').matches) document.body.classList.add('mobile-nav-collapsed');
+  if (matchMedia('(max-width: 720px)').matches) {
+    document.body.classList.add('mobile-nav-collapsed');
+  } else {
+    document.body.classList.toggle('desktop-nav-collapsed', id !== 'home');
+    document.body.classList.remove('desktop-nav-peek');
+  }
   syncMobileNavigation();
   window.scrollTo(0, 0);
   if (window.onTab) window.onTab(id, tab);
@@ -3729,8 +3793,9 @@ function syncMobileNavigation() {
   document.body.classList.toggle('mobile-nav-hidden', !!focused);
   const back = document.querySelector('.mobile-focus-back');
   if (back) back.hidden = !focused || !collapsed || !!document.querySelector('.tt-full');
+  const dCollapsed = !matchMedia('(max-width: 720px)').matches && document.body.classList.contains('desktop-nav-collapsed');
   const toggle = document.querySelector('.mobile-nav-toggle');
-  if (toggle) toggle.hidden = !collapsed || !!document.querySelector('.tt-full');
+  if (toggle) toggle.hidden = (!collapsed && !dCollapsed) || !!document.querySelector('.tt-full');
 }
 
 async function startApp({ streakFlow, dynamicIsland, introReplay }) {
@@ -6357,12 +6422,16 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const playChime = () => {
         if (!st.chime) return;
         const ac = ensureAC(); if (!ac) return;
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.setValueAtTime(660, ac.currentTime);
-        o.frequency.exponentialRampToValueAtTime(880, ac.currentTime + 0.18);
-        g.gain.setValueAtTime(0.18, ac.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.7);
-        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.72);
+        const now = ac.currentTime;
+        [[528, 0.22], [1056, 0.1]].forEach(([freq, amp]) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(amp, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 1.45);
+          o.connect(g); g.connect(ac.destination);
+          o.start(now); o.stop(now + 1.5);
+        });
       };
       const setMixChannel = (key, vol) => {
         const ch = mixer[key]; if (!ch) return;
@@ -6508,7 +6577,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
           if (st.syncSound && ambientCtx && ambientCtx.state === 'running') ambientCtx.suspend();
           syncUI(); syncRoomMemberState();
         }
-        else { startTimer(); syncRoomMemberState(); }
+        else { ensureAC(); startTimer(); syncRoomMemberState(); }
       };
       $('pm-reset').onclick = () => setMode(mode);
       $('pm-skip').onclick = () => {
@@ -6901,8 +6970,11 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       };
       root.addEventListener('pointermove', (e) => {
         if (!root.classList.contains('zen')) return;
-        if (e.clientY >= root.getBoundingClientRect().bottom - 95) showZenPeek();
+        const r = root.getBoundingClientRect();
+        if (e.clientY >= r.bottom - 95 || e.clientY <= r.top + 70) showZenPeek();
       });
+      root.addEventListener('wheel', () => { if (root.classList.contains('zen')) showZenPeek(); }, { passive: true });
+      window.addEventListener('scroll', () => { if (root.classList.contains('zen') && root.classList.contains('on')) showZenPeek(); }, { passive: true });
       if ($('pm-zen-edge')) {
         $('pm-zen-edge').addEventListener('pointerdown', (e) => { e.stopPropagation(); showZenPeek(); });
         $('pm-zen-edge').addEventListener('mouseenter', showZenPeek);
