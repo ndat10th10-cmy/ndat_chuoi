@@ -1437,18 +1437,32 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
     <h1 class="wm">Duet</h1>
     <p class="mut auth-sub">Locket, tường note, trò chuyện &amp; mini game cho nhóm bạn thân.</p>
 
+    <div class="auth-switch" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
+      <button type="button" class="auth-tab on" id="tab-login" role="tab" aria-selected="true">Đăng nhập</button>
+      <button type="button" class="auth-tab" id="tab-reg" role="tab" aria-selected="false">Đăng ký</button>
+    </div>
+
     <div class="auth-fields">
       <input id="name" maxlength="20" placeholder="Tên tài khoản" autocomplete="username">
       <input id="pw" type="password" maxlength="40" placeholder="Mật khẩu" autocomplete="current-password">
+      <input id="pw2" type="password" maxlength="40" placeholder="Nhập lại mật khẩu" autocomplete="new-password" hidden>
+      <div class="bday-box" id="reg-bday-box" hidden>
+        <label class="bday-label">🎂 Ngày sinh (Ngày / Tháng)</label>
+        <div class="bday-inputs">
+          <select id="reg-day" aria-label="Ngày sinh"></select>
+          <select id="reg-month" aria-label="Tháng sinh"></select>
+        </div>
+        <label class="check-row"><input type="checkbox" id="reg-bday-pub"><span>Cho phép bạn bè xem ngày sinh trên hồ sơ</span></label>
+      </div>
     </div>
 
     <p id="err" role="alert"></p>
     <div class="row" style="justify-content:center">
       <button type="button" class="b auth-submit" id="li">Đăng nhập</button>
+      <button type="button" class="b auth-submit" id="reg" hidden>Đăng ký tài khoản</button>
     </div>
     <div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="b s sm" id="net-retry" hidden>Thử lại kết nối</button></div>
     <small class="mut" id="netmsg">Đang khởi động…</small>
-    <p class="mut auth-note">Đăng ký tài khoản đã bị tắt. Nhờ admin cấp quyền nếu cần.</p>
   </div>
 </section>
 
@@ -1681,11 +1695,17 @@ body.player-open #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 1
         <p id="pw-status" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="card" id="st-boot" hidden style="margin-top:14px">
-        <h2>Thiết lập admin lần đầu</h2>
-        <p class="mut" style="margin-top:0">Chỉ dành cho chủ dự án và chỉ chạy một lần. Nhập <b>ID gốc</b> (UID Firebase của tài khoản đang đăng nhập, xem trong Firebase Console → Authentication). Máy chủ sẽ xác minh quyền sở hữu, đổi tài khoản thành <b>ndt</b> / ID <b>10TH10TD</b> rồi cấp quyền admin và khóa chức năng này.</p>
-        <div class="pw-row"><input id="boot-id" autocomplete="off" spellcheck="false" placeholder="ID gốc (UID Firebase)" maxlength="64"></div>
-        <button type="button" class="b" id="boot-btn">Xác minh và thiết lập</button>
+      <div class="card" id="st-admin-cfg" style="margin-top:14px">
+        <h2>Cấu hình ID Admin</h2>
+        <p class="mut" style="margin-top:0">Ô ID Admin mặc định được để trống. Khi để trống, <b>không ai là admin</b> và không ai có quyền admin. Khi nhập một UID Firebase vào đây (và dán cùng UID đó vào <code>adminUid()</code> trong Firestore Rules), chỉ tài khoản có UID khớp đúng mới có quyền admin.</p>
+        <div class="row" style="margin-bottom:8px">
+          <span class="mut">UID của bạn: <b id="my-uid-val"></b></span>
+          <button type="button" class="b s sm" id="copy-my-uid">Sao chép UID</button>
+        </div>
+        <div class="pw-row">
+          <input id="admin-uid-input" autocomplete="off" spellcheck="false" placeholder="Dán UID Admin vào đây (để trống = không ai là admin)" maxlength="128">
+          <button type="button" class="b sm" id="admin-uid-save">Lưu</button>
+        </div>
         <p id="boot-status" role="status" aria-live="polite"></p>
       </div>
 
@@ -2734,12 +2754,20 @@ const FirebaseEngine = (() => {
     measurementId: 'G-ZZME71GJYL',
   };
   const SDK = '10.12.0';
-  const REGION = 'us-central1';
-  const ADMIN_ID = '10TH10TD';
+  // Để trống mặc định: khi để trống không ai là admin. Dán UID Firebase vào đây hoặc vào ô nhập trong Cài đặt.
+  const ADMIN_UID = '';
+  const ADMIN_LS_KEY = 'duet_admin_uid';
+  const getAdminUid = () => {
+    const fixed = String(ADMIN_UID || '').trim();
+    if (fixed) return fixed;
+    try { return String(localStorage.getItem(ADMIN_LS_KEY) || '').trim(); } catch { return ''; }
+  };
+  const isAdminUid = (uid) => {
+    const a = getAdminUid();
+    return Boolean(a && uid && uid === a);
+  };
   const base = `https://www.gstatic.com/firebasejs/${SDK}/`;
-  const mkErr = (code, message) => { const e = new Error(message || code); e.code = code; return e; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' };
 
   /* thử lại khi lỗi mạng tạm thời */
   const retry = async (fn, tries = 3, wait = 600) => {
@@ -2759,12 +2787,10 @@ const FirebaseEngine = (() => {
   const init = () => {
     if (ready) return ready;
     ready = (async () => {
-      const [appM, authM, fsM, stM, fnM] = await Promise.all([
+      const [appM, authM, fsM] = await Promise.all([
         import(`${base}firebase-app.js`),
         import(`${base}firebase-auth.js`),
         import(`${base}firebase-firestore.js`),
-        import(`${base}firebase-storage.js`),
-        import(`${base}firebase-functions.js`),
       ]);
       const app = appM.initializeApp(CONFIG);
       const auth = authM.getAuth(app);
@@ -2777,8 +2803,6 @@ const FirebaseEngine = (() => {
           ignoreUndefinedProperties: true,
         });
       } catch { db = fsM.getFirestore(app); }
-      const storage = stM.getStorage(app);
-      const functions = fnM.getFunctions(app, REGION);
       // Analytics tải nền, không chặn đăng nhập
       import(`${base}firebase-analytics.js`).then((a) => a.isSupported().then((ok) => { if (ok) a.getAnalytics(app); })).catch(() => {});
 
@@ -2793,54 +2817,27 @@ const FirebaseEngine = (() => {
       const Au = {
         onAuthStateChanged: authM.onAuthStateChanged,
         signInWithEmailAndPassword: authM.signInWithEmailAndPassword,
+        createUserWithEmailAndPassword: authM.createUserWithEmailAndPassword,
         signOut: authM.signOut,
-        // Đăng ký đã bị vô hiệu hóa hoàn toàn
-        createUserWithEmailAndPassword: async () => { throw mkErr('auth/operation-not-allowed', 'Đăng ký tài khoản đã bị tắt.'); },
-        // Đổi mật khẩu: xác thực lại trước khi đổi, không lưu mật khẩu ở bất kỳ đâu
+        deleteUser: (user) => authM.deleteUser(user),
         changePassword: async (user, currentPw, newPw) => {
           const cred = authM.EmailAuthProvider.credential(user.email, currentPw);
           await authM.reauthenticateWithCredential(user, cred);
           await authM.updatePassword(user, newPw);
         },
-        getIdTokenResult: (user, force) => authM.getIdTokenResult(user, !!force),
       };
-      const callFn = (name) => async (data) => {
-        if (!auth.currentUser) throw mkErr('unauthenticated', 'Bạn cần đăng nhập.');
-        return retry(() => fnM.httpsCallable(functions, name)(data || {}), 2);
+      // Lưu media gọn nhẹ dưới dạng Data URL trực tiếp trong Firestore (không cần Storage / Blaze)
+      const toDataStore = async (_path, value) => {
+        if (typeof value === 'string') return { url: value, path: '' };
+        const dataUrl = await blobToDataUrl(value);
+        return { url: dataUrl, path: '' };
       };
-      const callPublic = (name) => async (data) => fnM.httpsCallable(functions, name)(data || {});
-
-      /* ---------- Storage ---------- */
-      const toBlob = async (src) => (typeof src === 'string' ? (await fetch(src)).blob() : src);
-      const upload = async (path, src, { onProgress, signal } = {}) => {
-        const blob = await toBlob(src);
-        const type = blob.type || 'application/octet-stream';
-        const full = /\.[a-z0-9]{2,4}$/i.test(path) ? path : `${path}.${EXT[type] || 'bin'}`;
-        const r = stM.ref(storage, full);
-        const task = stM.uploadBytesResumable(r, blob, { contentType: type, cacheControl: 'public,max-age=31536000' });
-        if (signal) signal.addEventListener('abort', () => task.cancel(), { once: true });
-        await new Promise((res, rej) => {
-          task.on('state_changed',
-            (s) => { if (onProgress) onProgress(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); },
-            rej, res);
-        });
-        return { url: await stM.getDownloadURL(r), path: full };
-      };
-      const removeFile = async (path) => { try { await stM.deleteObject(stM.ref(storage, path)); } catch {} };
-      // Nếu là data URL thì đẩy lên Storage; lỗi Storage thì giữ nguyên data URL (đủ nhỏ để lưu trong Firestore)
-      const toStorage = async (path, value, opts) => {
-        if (typeof value !== 'string' || !value.startsWith('data:')) return { url: value, path: '' };
-        try { return await upload(path, value, opts); } catch (e) {
-          if (e && e.code === 'storage/canceled') throw e;
-          console.warn('[Duet] Storage lỗi, lưu tạm trong Firestore.', e);
-          return { url: value, path: '' };
-        }
-      };
-      return { F, Au, auth, db, callFn, callPublic, adminId: ADMIN_ID, upload, toStorage, removeFile, retry, CONFIG };
+      const noop = async () => {};
+      return { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, ADMIN_LS_KEY, upload: toDataStore, toStorage: toDataStore, removeFile: noop, retry, CONFIG };
     })().catch((e) => { ready = null; throw e; });
     return ready;
   };
-  return { init, ADMIN_ID, retry };
+  return { init, ADMIN_UID, getAdminUid, isAdminUid, retry };
 })();
 
 let navKey = 'home';
@@ -3087,10 +3084,38 @@ function syncMobileNavigation() {
 
 async function startApp({ streakFlow, dynamicIsland, introReplay }) {
   const btnLi = $('li');
+  const btnReg = $('reg');
+  const tabLogin = $('tab-login');
+  const tabReg = $('tab-reg');
   const pwInput = $('pw');
+  const pw2Input = $('pw2');
+  const regBdayBox = $('reg-bday-box');
+  const regDay = $('reg-day');
+  const regMonth = $('reg-month');
+  const regBdayPub = $('reg-bday-pub');
   const netEl = $('netmsg');
   const setNet = (msg) => { if (netEl) netEl.textContent = msg; };
   const err = (m) => { $('err').textContent = m; };
+  let authMode = 'login';
+  let isRegistering = false;
+
+  populateBirthdaySelects(regDay, regMonth);
+  const switchAuthMode = (mode) => {
+    authMode = mode;
+    const isReg = mode === 'reg';
+    tabLogin.classList.toggle('on', !isReg);
+    tabReg.classList.toggle('on', isReg);
+    tabLogin.setAttribute('aria-selected', String(!isReg));
+    tabReg.setAttribute('aria-selected', String(isReg));
+    pwInput.autocomplete = isReg ? 'new-password' : 'current-password';
+    pw2Input.hidden = !isReg;
+    regBdayBox.hidden = !isReg;
+    btnLi.hidden = isReg;
+    btnReg.hidden = !isReg;
+    err('');
+  };
+  tabLogin.onclick = () => switchAuthMode('login');
+  tabReg.onclick = () => switchAuthMode('reg');
 
   // Kết nối Firebase (có nút thử lại khi lỗi mạng)
   const connect = () => new Promise((resolve) => {
@@ -3099,7 +3124,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       setNet('Đang kết nối Firebase…');
       if (retryBtn) retryBtn.hidden = true;
       btnLi.disabled = true;
-      try { const e = await FirebaseEngine.init(); btnLi.disabled = false; setNet('Đã kết nối máy chủ.'); resolve(e); }
+      btnReg.disabled = true;
+      try { const e = await FirebaseEngine.init(); btnLi.disabled = false; btnReg.disabled = false; setNet('Đã kết nối Firebase.'); resolve(e); }
       catch (e) {
         console.warn('[Duet] Firebase init lỗi', e);
         setNet('Không kết nối được máy chủ. Kiểm tra mạng rồi bấm "Thử lại kết nối".');
@@ -3108,18 +3134,9 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
     attempt();
   });
-  const { F, Au, auth, db, callFn, toStorage, upload, removeFile, retry } = await connect();
+  const { F, Au, auth, db, getAdminUid, isAdminUid, ADMIN_UID, ADMIN_LS_KEY, toStorage, upload, removeFile, retry } = await connect();
   window.DuetStorage = { toStorage, upload, removeFile };
-  const pathFromUrl = (u) => { try { const m = /\/o\/([^?]+)/.exec(String(u || '')); return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; } };
-  const commitStreak = callFn('commitStreak');
-  const deleteGroupServer = callFn('deleteGroup');
-  const deleteLocketCommentServer = callFn('deleteLocketComment');
-  const sendAnonymousCardServer = callFn('sendAnonymousCard');
-  const syncOwnPublicProfileServer = callFn('syncOwnPublicProfile');
-  const getFriendBirthdayServer = callFn('getFriendBirthday');
-  const createFriendNoteServer = callFn('createFriendNote');
-  const selfDeleteAccountServer = callFn('selfDeleteAccount');
-  const adminDeleteUserServer = callFn('adminDeleteUser');
+  const pathFromUrl = () => '';
 
   let netWasOff = !navigator.onLine;
   addEventListener('offline', () => { netWasOff = true; Utils.toast('Mất kết nối mạng. Dữ liệu sẽ đồng bộ lại khi có mạng.'); });
@@ -3129,7 +3146,156 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
   const UD = (id) => F.doc(db, 'users', id);
   const C = (n) => F.collection(db, n);
 
-  // Chỉ còn đăng nhập. Đăng ký đã bị vô hiệu hóa ở cả giao diện, Rules và Auth.
+  // Các thao tác chạy trực tiếp trên Cloud Firestore
+  const commitStreak = async ({ type, days }) => {
+    const today = vnDayKey();
+    const uRef = UD(me.uid);
+    const pRef = F.doc(db, 'profiles', me.uid);
+    let result = { today, days: Number(days) || 0 };
+    await F.runTransaction(db, async (tx) => {
+      const snap = await tx.get(uRef);
+      const curData = snap.exists() ? snap.data() : {};
+      const patch = {};
+      if (type === 'open') {
+        patch.giftDay = today;
+        result.days = curData.days || 0;
+      } else if (type === 'intro') {
+        const d = Math.max(0, Math.min(9999, parseInt(days, 10) || 0));
+        patch.days = d;
+        patch.streakDay = today;
+        patch.introDay = today;
+        result.days = d;
+      } else if (type === 'lit') {
+        const d = Math.max(0, Math.min(9999, parseInt(days, 10) || 0));
+        patch.days = d;
+        patch.streakDay = today;
+        patch.introDay = today;
+        patch.litAt = F.serverTimestamp();
+        result.days = d;
+      }
+      tx.update(uRef, patch);
+      tx.set(pRef, patch, { merge: true });
+    });
+    return { data: result };
+  };
+
+  const deleteGroupServer = async ({ chatId }) => {
+    const msgsRef = F.collection(db, 'chats', chatId, 'msgs');
+    while (true) {
+      const snap = await F.getDocs(F.query(msgsRef, F.limit(100)));
+      if (snap.empty) break;
+      await Promise.all(snap.docs.map((d) => F.deleteDoc(d.ref).catch(() => {})));
+      if (snap.size < 100) break;
+    }
+    await F.deleteDoc(F.doc(db, 'chats', chatId));
+  };
+
+  const deleteLocketCommentServer = async ({ postId, commentId }) => {
+    const ref = F.doc(db, 'locket', postId);
+    await F.runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) return;
+      const cm = Array.isArray(snap.data().cm) ? snap.data().cm : [];
+      tx.update(ref, { cm: cm.filter((c) => c && c.id !== commentId) });
+    });
+  };
+
+  const sendAnonymousCardServer = async ({ to, msg, theme, stk }) => {
+    await F.addDoc(C('cards'), {
+      to,
+      msg: String(msg || '').slice(0, 280),
+      theme: String(theme || 'rose'),
+      stk: String(stk || '💌'),
+      seen: false,
+      t: F.serverTimestamp(),
+    });
+    await F.addDoc(F.collection(db, 'users', me.uid, 'sentcards'), {
+      to,
+      t: F.serverTimestamp(),
+    }).catch(() => {});
+  };
+
+  const createFriendNoteServer = async ({ text, style, durationMs }) => {
+    const exp = Date.now() + Math.max(60000, Number(durationMs) || 86400000);
+    // Lấy danh sách bạn bè hiện tại để cấp quyền xem
+    const [q1, q2, allProfiles] = await Promise.all([
+      F.getDocs(F.query(C('friends'), F.where('toKey', '==', me.key), F.where('status', '==', 'accepted'))),
+      F.getDocs(F.query(C('friends'), F.where('fromUid', '==', me.uid), F.where('status', '==', 'accepted'))),
+      F.getDocs(C('profiles')),
+    ]);
+    const byKey = {};
+    allProfiles.docs.forEach((d) => { const x = d.data(); if (x.key) byKey[x.key] = d.id; });
+    const audienceSet = new Set();
+    q1.docs.forEach((d) => { const x = d.data(); if (x.fromUid) audienceSet.add(x.fromUid); });
+    q2.docs.forEach((d) => { const x = d.data(); if (x.toKey && byKey[x.toKey]) audienceSet.add(byKey[x.toKey]); });
+    await F.addDoc(C('notes'), {
+      uid: me.uid,
+      name: me.name,
+      audience: [...audienceSet],
+      text: String(text || '').slice(0, 120),
+      style: Number(style) || 0,
+      exp,
+      t: F.serverTimestamp(),
+    });
+  };
+
+  const getFriendBirthdayServer = async ({ targetUid }) => {
+    try {
+      const snap = await F.getDoc(F.doc(db, 'profiles', targetUid));
+      if (!snap.exists()) return { data: { birthday: null } };
+      const d = snap.data();
+      return { data: { birthday: d.bdayPublic ? (d.bday || null) : null } };
+    } catch {
+      return { data: { birthday: null } };
+    }
+  };
+
+  const cascadeDeleteUser = async (targetUid, targetKey, isSelf) => {
+    const delQuery = async (q) => {
+      const snap = await F.getDocs(q).catch(() => null);
+      if (!snap || snap.empty) return;
+      await Promise.all(snap.docs.map((d) => F.deleteDoc(d.ref).catch(() => {})));
+    };
+    await Promise.all([
+      delQuery(F.query(C('notes'), F.where('uid', '==', targetUid))),
+      delQuery(F.query(C('locket'), F.where('uid', '==', targetUid))),
+      delQuery(F.query(C('memes'), F.where('uid', '==', targetUid))),
+      delQuery(F.query(C('msaved'), F.where('uid', '==', targetUid))),
+      delQuery(F.query(C('follows'), F.where('from', '==', targetUid))),
+      delQuery(F.query(C('wishes'), F.where('from', '==', targetUid))),
+      delQuery(F.query(C('wishes'), F.where('to', '==', targetUid))),
+      delQuery(F.query(C('homework'), F.where('uid', '==', targetUid))),
+      delQuery(F.query(C('friends'), F.where('fromUid', '==', targetUid))),
+      targetKey ? delQuery(F.query(C('friends'), F.where('toKey', '==', targetKey))) : Promise.resolve(),
+      delQuery(F.query(C('media'), F.where('uid', '==', targetUid))),
+      delQuery(F.collection(db, 'users', targetUid, 'starred')),
+      delQuery(F.collection(db, 'users', targetUid, 'sentcards')),
+    ]);
+    // Xóa DM hoặc rời nhóm
+    const chatsSnap = await F.getDocs(F.query(C('chats'), F.where('members', 'array-contains', targetUid))).catch(() => null);
+    if (chatsSnap && !chatsSnap.empty) {
+      await Promise.all(chatsSnap.docs.map(async (cDoc) => {
+        const cData = cDoc.data();
+        if (cData.type === 'dm' || cData.owner === targetUid) {
+          await deleteGroupServer({ chatId: cDoc.id }).catch(() => {});
+        } else {
+          await F.updateDoc(cDoc.ref, { members: F.arrayRemove(targetUid) }).catch(() => {});
+        }
+      }));
+    }
+    await F.deleteDoc(F.doc(db, 'profiles', targetUid)).catch(() => {});
+    await F.deleteDoc(UD(targetUid));
+    if (isSelf && auth.currentUser) {
+      await Au.deleteUser(auth.currentUser).catch(() => {});
+    }
+  };
+
+  const selfDeleteAccountServer = async () => cascadeDeleteUser(me.uid, me.key, true);
+  const adminDeleteUserServer = async ({ targetUid, targetKey }) => {
+    if (!me.admin) throw new Error('permission-denied');
+    await cascadeDeleteUser(targetUid, targetKey || '', false);
+  };
+
   async function sign() {
     const n = $('name').value.trim();
     const p = $('pw').value;
@@ -3152,8 +3318,74 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       );
     } finally { btnLi.disabled = false; }
   }
+
+  async function register() {
+    const n = $('name').value.trim();
+    const k = key(n);
+    const p = $('pw').value;
+    const p2 = $('pw2').value;
+    if (k.length < 3) return err('Tên tài khoản cần ít nhất 3 chữ cái hoặc số.');
+    if (p.length < 6) return err('Mật khẩu cần ít nhất 6 ký tự.');
+    if (p !== p2) return err('Mật khẩu nhập lại chưa khớp.');
+    const d = parseInt(regDay.value, 10);
+    const m = parseInt(regMonth.value, 10);
+    if (!isValidBirthday(d, m)) return err('Vui lòng chọn Ngày và Tháng sinh hợp lệ.');
+    const bday = { day: d, month: m };
+    const bdayPublic = Boolean(regBdayPub.checked);
+
+    err('Đang tạo tài khoản…');
+    btnReg.disabled = true;
+    isRegistering = true;
+    try {
+      const cred = await Au.createUserWithEmailAndPassword(auth, mail(n), p);
+      const u = cred.user;
+      const userData = {
+        name: n.slice(0, 24),
+        key: k,
+        days: 0,
+        streakDay: '',
+        introDay: '',
+        giftDay: '',
+        bday,
+        bdayPublic,
+        notifEnabled: true,
+        createdAt: F.serverTimestamp(),
+        lastSeen: F.serverTimestamp(),
+      };
+      await F.setDoc(UD(u.uid), userData);
+      await F.setDoc(F.doc(db, 'profiles', u.uid), {
+        name: userData.name,
+        key: k,
+        days: 0,
+        streakDay: '',
+        introDay: '',
+        giftDay: '',
+        bday: bdayPublic ? bday : null,
+        bdayPublic,
+        lastSeen: F.serverTimestamp(),
+      });
+      err('');
+      isRegistering = false;
+      await enterSession(u, userData);
+    } catch (e) {
+      isRegistering = false;
+      const c = e.code;
+      err(
+        c === 'auth/email-already-in-use' ? 'Tên tài khoản này đã có người sử dụng.'
+        : c === 'auth/weak-password' ? 'Mật khẩu quá yếu (tối thiểu 6 ký tự).'
+        : c === 'auth/network-request-failed' ? 'Lỗi mạng. Kiểm tra kết nối rồi thử lại.'
+        : `Không đăng ký được (${c || e.message})`
+      );
+    } finally {
+      isRegistering = false;
+      btnReg.disabled = false;
+    }
+  }
+
   btnLi.onclick = sign;
-  pwInput.onkeydown = (e) => { if (e.key === 'Enter') sign(); };
+  btnReg.onclick = register;
+  pwInput.onkeydown = (e) => { if (e.key === 'Enter') (authMode === 'reg' ? register : sign)(); };
+  pw2Input.onkeydown = (e) => { if (e.key === 'Enter' && authMode === 'reg') register(); };
 
   /* ---------- Đổi mật khẩu (xác thực lại trước khi đổi) ---------- */
   const initPasswordChange = () => {
@@ -3199,72 +3431,92 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     };
   };
 
-  /* ---------- Thiết lập admin lần đầu (chạy qua Cloud Function, khóa sau khi xong) ---------- */
-  const initAdminBootstrap = async (meNow) => {
-    const box = $('st-boot');
+  /* ---------- Cấu hình ID Admin (mặc định để trống) ---------- */
+  const initAdminConfig = (meNow) => {
+    const box = $('st-admin-cfg');
     if (!box) return;
-    let done = true;
-    try { const s = await F.getDoc(F.doc(db, 'system', 'bootstrap')); done = s.exists() && s.data().done === true; } catch { done = true; }
-    box.hidden = done || meNow.admin;
-    if (box.hidden) return;
-    const idIn = $('boot-id'), btn = $('boot-btn'), st = $('boot-status');
-    btn.onclick = async () => {
-      const v = idIn.value.trim();
-      st.dataset.kind = '';
-      if (!v) { st.textContent = 'Hãy nhập ID gốc của tài khoản.'; st.dataset.kind = 'bad'; return; }
-      btn.disabled = true;
-      st.textContent = 'Đang xác minh tài khoản và quyền sở hữu…';
-      try {
-        const r = await callFn('bootstrapAdmin')({ rootId: v });
-        st.textContent = `${(r.data.steps || []).join('\n')}\n${r.data.message || 'Hoàn tất.'}`;
+    const myUidEl = $('my-uid-val');
+    const copyUidBtn = $('copy-my-uid');
+    const idIn = $('admin-uid-input');
+    const saveBtn = $('admin-uid-save');
+    const st = $('boot-status');
+    if (myUidEl) myUidEl.textContent = meNow.uid;
+    if (copyUidBtn) {
+      copyUidBtn.onclick = () => navigator.clipboard.writeText(meNow.uid).then(() => toast('Đã sao chép UID của bạn')).catch(() => {});
+    }
+    const fixed = String(ADMIN_UID || '').trim();
+    if (idIn) {
+      idIn.value = getAdminUid();
+      idIn.readOnly = Boolean(fixed);
+    }
+    const renderStatus = () => {
+      const curId = getAdminUid();
+      if (!curId) {
+        st.textContent = 'Ô ID Admin đang để trống: hiện KHÔNG ai là admin và KHÔNG ai có quyền admin.';
+        st.dataset.kind = '';
+      } else if (meNow.uid === curId) {
+        st.textContent = 'UID của bạn khớp với ID Admin. Bạn đang có quyền admin trên giao diện (nhớ dán cùng UID vào adminUid() trong Firestore Rules).';
         st.dataset.kind = 'ok';
-        setTimeout(() => Au.signOut(auth).then(() => location.reload()), 4500);
-      } catch (e) {
-        st.textContent = (e && e.message) ? e.message : 'Không thiết lập được admin.';
+      } else {
+        st.textContent = 'ID Admin đã được đặt cho một UID khác. Tài khoản của bạn không có quyền admin.';
         st.dataset.kind = 'bad';
-        btn.disabled = false;
       }
     };
+    renderStatus();
+    if (saveBtn) {
+      saveBtn.disabled = Boolean(fixed);
+      saveBtn.onclick = () => {
+        if (fixed) return;
+        const val = (idIn.value || '').trim();
+        try {
+          if (val) localStorage.setItem(ADMIN_LS_KEY, val);
+          else localStorage.removeItem(ADMIN_LS_KEY);
+        } catch {}
+        me.admin = isAdminUid(me.uid);
+        $('di-sug-add').hidden = !me.admin;
+        renderStatus();
+        if (typeof window.DuetRefreshAdminUi === 'function') window.DuetRefreshAdminUi();
+        toast(me.admin ? 'Đã kích hoạt quyền Admin cho UID này' : (val ? 'Đã lưu ID Admin (tài khoản hiện tại không phải admin)' : 'Đã xóa ID Admin: không ai là admin'));
+      };
+    }
   };
 
-  Au.onAuthStateChanged(auth, async (u) => {
-    if (!u) { setNet('Vui lòng đăng nhập.'); return; }
+  async function enterSession(u, prefetchedData = null) {
     if (me) return;
-    try {
+    let data = prefetchedData;
+    if (!data) {
       const s = await retry(() => F.getDoc(UD(u.uid)));
       if (!s.exists()) {
         await Au.signOut(auth);
-        return err('Tài khoản này chưa được cấp quyền hoặc đã bị xóa. Đăng ký tài khoản đã bị tắt.');
+        return err('Tài khoản này chưa có hồ sơ hoặc đã bị xóa. Vui lòng đăng ký tài khoản mới.');
       }
-      const data = s.data();
-      try {
-        const r = await syncOwnPublicProfileServer();
-        if (r && r.data && r.data.now) Utils.setServerClockOffset(r.data.now);
-      } catch (profileError) { console.warn('Chưa đồng bộ được hồ sơ công khai', profileError); }
-      // Admin = custom claim (do Cloud Function cấp) + handle cố định trỏ đúng UID
-      let isAd = false;
-      try {
-        const tok = await Au.getIdTokenResult(u, true);
-        const hd = await F.getDoc(F.doc(db, 'handles', '10TH10TD'));
-        isAd = tok.claims.admin === true && hd.exists() && hd.data().uid === u.uid;
-      } catch {}
-      me = {
-        uid: u.uid,
-        name: data.name,
-        key: data.key || key(data.name),
-        introDay: data.introDay || '',
-        admin: isAd,
-      };
-      document.body.classList.add('in');
-      dynamicIsland.show();
-      streakFlow.setName(me.name);
-      live(data);
-      initPasswordChange();
-      initAdminBootstrap(me);
+      data = s.data();
+    }
+    const isAd = isAdminUid(u.uid);
+    me = {
+      uid: u.uid,
+      name: data.name,
+      key: data.key || key(data.name),
+      introDay: data.introDay || '',
+      admin: isAd,
+    };
+    document.body.classList.add('in');
+    dynamicIsland.show();
+    streakFlow.setName(me.name);
+    live(data);
+    initPasswordChange();
+    initAdminConfig(me);
+  }
+
+  Au.onAuthStateChanged(auth, async (u) => {
+    if (!u) { setNet('Vui lòng đăng nhập hoặc đăng ký.'); return; }
+    if (me || isRegistering) return;
+    try {
+      await enterSession(u);
     } catch (e) {
       const c = (e && e.code) || '';
       const msg = c === 'permission-denied'
-        ? 'Tài khoản này chưa được cấp quyền truy cập dữ liệu.'
+        ? 'Không có quyền truy cập dữ liệu (kiểm tra Firestore Rules).'
         : `Chưa đọc được dữ liệu (${c || (e && e.message) || 'lỗi không xác định'}).`;
       setNet(msg);
       await Au.signOut(auth);
@@ -3654,6 +3906,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       ['pid', 'cap', 'tt'].forEach((k) => { if (typeof d[k] === 'string') data[k] = d[k]; });
       if (typeof d.av === 'string' && /^(data:image\/|https:\/\/)/.test(d.av)) data.av = d.av;
       if (d.priv && typeof d.priv === 'object') data.priv = d.priv;
+      data.bdayPublic = Boolean(d.bdayPublic);
+      data.bday = (d.bdayPublic && d.bday) ? d.bday : null;
       const sig = JSON.stringify(data);
       if (sig === lastPub) return;
       lastPub = sig;
@@ -4439,8 +4693,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       e.target.value = '';
       if (!f) return;
       try {
-        const d = await shrink(f, 1280, 0.75);
-        if (d.length > 4000000) return toast('Ảnh quá nặng, chọn ảnh khác nhé.');
+        const d = await shrink(f, 1080, 0.72);
+        if (d.length > 850000) return toast('Ảnh quá nặng, chọn ảnh khác nhé.');
         sendMsg({ img: d });
       } catch {
         toast('Không đọc được ảnh.');
@@ -5298,8 +5552,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
         if (!isVideo && !f.type.startsWith('image/')) return toast('Hãy chọn ảnh hoặc video.');
         if (f.size > 300000000) return toast('Tệp gốc tối đa 300 MB.');
         const r = isVideo
-          ? await Utils.MediaEditor.video(f, { title: 'Chỉnh sửa video meme', maxDuration: 8, targetBytes: 3 * 1048576, okLabel: 'Cắt & đăng' })
-          : await Utils.MediaEditor.image(f, { title: 'Chỉnh sửa ảnh meme', outSize: 1080, maxBytes: 1800000, okLabel: 'Đăng meme' });
+          ? await Utils.MediaEditor.video(f, { title: 'Chỉnh sửa video meme', maxDuration: 6, targetBytes: 550000, hardMax: 650000, okLabel: 'Cắt & đăng' })
+          : await Utils.MediaEditor.image(f, { title: 'Chỉnh sửa ảnh meme', outSize: 800, maxBytes: 550000, okLabel: 'Đăng meme' });
         if (!r) return;
         toast('Đang tải lên…');
         const up = await upload(`u/${me.uid}/memes/${Date.now()}`, r.blob);
@@ -5905,13 +6159,13 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       });
       const a2 = mkb(' Ảnh/video bìa (video tối đa 8 giây)', 'i-img', async (f) => {
         if (f.type.startsWith('video/')) {
-          const r = await Utils.MediaEditor.video(f, { title: 'Video bìa', maxDuration: 8, defaultAspect: 16 / 9, targetBytes: 4 * 1048576, okLabel: 'Đặt làm ảnh bìa' });
+          const r = await Utils.MediaEditor.video(f, { title: 'Video bìa', maxDuration: 6, defaultAspect: 16 / 9, targetBytes: 550000, hardMax: 650000, okLabel: 'Đặt làm ảnh bìa' });
           if (!r) return false;
           toast('Đang tải video lên…');
           const up = await upload(`u/${me.uid}/cover/${Date.now()}`, r.blob);
           await setMedia('cv', 'vid', up.url, up.path); return;
         }
-        const r = await Utils.MediaEditor.image(f, { title: 'Ảnh bìa', aspect: 16 / 9, outSize: 1280, maxBytes: 600000, okLabel: 'Đặt làm ảnh bìa' });
+        const r = await Utils.MediaEditor.image(f, { title: 'Ảnh bìa', aspect: 16 / 9, outSize: 1024, maxBytes: 550000, okLabel: 'Đặt làm ảnh bìa' });
         if (!r) return false;
         toast('Đang tải ảnh lên…');
         const up = await upload(`u/${me.uid}/cover/${Date.now()}`, r.blob);
@@ -5976,7 +6230,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       );
       if (!ok) return;
       try {
-        await adminDeleteUserServer({ targetUid: u.id });
+        await adminDeleteUserServer({ targetUid: u.id, targetKey: u.key || '' });
         if (pfUid === u.id) { pfUid = me.uid; loadPf(); }
         toast(`Đã xóa sạch tài khoản ${u.name}`);
       } catch (e) {
@@ -6018,7 +6272,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const t = mk('h2', '', dn(id));
       t.style.margin = '0';
       nb.style.margin = '0';
-      if (u.pid === '10TH10TD') t.append(' ', mi('span', 'pill', 'i-shield', ' Admin'));
+      if (isAdminUid(u.id)) t.append(' ', mi('span', 'pill', 'i-shield', ' Admin'));
 
       const bdayStr = mine ? formatBirthday(u.bday) : '';
       const st = getEffectiveStreak(u);
@@ -6277,6 +6531,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       dAd();
     };
     stBuild();
+    window.DuetRefreshAdminUi = () => { dAd(); dPf(); dNt(); lkRefresh(); dMe(); };
 
     /* ================= ACCOUNT MENU & SELF-DELETE ================= */
     $('menu').onclick = () => {
