@@ -1714,6 +1714,35 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
   .pm-time { font-size: 2.8rem; }
   .pm-drawer { left: 10px; right: 10px; width: auto; top: calc(env(safe-area-inset-top,0px) + 56px); bottom: 10px; }
 }
+
+/* Dynamic Island compact scroll & non-overlapping embed */
+.di-expanded { max-height: min(76dvh, 540px); overflow-y: auto; overscroll-behavior: contain; }
+.di-embed-wrap iframe { max-height: 175px; }
+.di-sug { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.di-sug .sg { display: flex; align-items: center; gap: 6px; }
+.di-sug .sgp { flex: 1; text-align: left; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; font-size: .82rem; cursor: pointer; }
+.di-sug .sgp:hover { background: rgba(255,255,255,.18); }
+.di-sug .sgd { padding: 5px 9px; border-radius: 9px; border: 0; background: rgba(239,68,68,.24); color: #fecaca; font-size: .75rem; cursor: pointer; }
+
+/* Pomodoro refined buttons & compact 2-col music grid */
+#v-pomo button, .pm-drawer button { font-family: inherit; outline: none; }
+.pm-pill { min-height: 32px; font-weight: 600; transition: background .15s, border-color .15s, transform .1s; }
+.pm-pill:active, .pm-dock button:active, .pm-ico-btn:active, .pm-start-btn:active { transform: scale(0.96); }
+.pm-pill.active { background: rgba(255,255,255,0.18); border-color: var(--pm-ac); color: #fff; }
+.pm-sound-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pm-sound-chip {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.13);
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9);
+  font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left;
+  transition: background .15s, border-color .15s;
+}
+.pm-sound-chip:hover { background: rgba(255,255,255,0.14); }
+.pm-sound-chip.on { border-color: var(--pm-ac); background: color-mix(in srgb, var(--pm-ac) 18%, rgba(255,255,255,0.08)); color: #fff; }
+.pm-drawer-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+.pm-drawer-tabs button { flex: 1; padding: 6px 8px; border-radius: 9px; border: 0; background: transparent; color: rgba(255,255,255,0.72); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.pm-drawer-tabs button.on { background: rgba(255,255,255,0.16); color: #fff; }
+.pm-search { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-size: 0.84rem; }
 </style>
 <meta name="description" content="Duet — không gian riêng cho nhóm bạn thân: chat, Locket, note, meme và mini game.">
 <meta name="theme-color" content="#1B2A4A">
@@ -1833,7 +1862,7 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
       </div>
       <div id="di-embed-wrap" class="di-embed-wrap" hidden></div>
       <p class="di-status" id="di-status" role="status"></p>
-      <details class="di-more"><summary>Bài hát gợi ý</summary><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
+      <details class="di-more"><summary>Bài hát gợi ý</summary><input id="di-sug-search" type="search" placeholder="🔍 Tìm bài hát gợi ý..." style="width:100%;margin:4px 0 6px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:.82rem"><div class="di-sug" id="di-sug"></div><div class="di-sug-add" id="di-sug-add" hidden><input id="di-sg-url" placeholder="Admin: dán link YouTube để thêm gợi ý" aria-label="Thêm nhạc gợi ý"><button type="button" class="b sm" id="di-sg-add">Thêm</button></div>
       </details><details class="di-more"><summary>Danh sách đã nghe</summary><div class="di-queue" id="di-queue"></div></details>
     </div>
   </div>
@@ -2063,7 +2092,7 @@ input:not([type=range],[type=checkbox],[type=radio],[type=color]), textarea, sel
             <button type="button" class="pm-mode" data-mode="short">Nghỉ ngắn</button>
             <button type="button" class="pm-mode" data-mode="long">Nghỉ dài</button>
           </div>
-          <div class="row" style="gap:6px"><button type="button" class="pm-pill" id="pm-timers-btn" title="Các bộ hẹn giờ">Các bộ hẹn giờ ▾</button><button type="button" class="pm-pill" id="pm-preset-btn" title="Chọn nhanh thời lượng">🎚️ <span id="pm-preset-lbl">25 / 5</span> ▾</button></div>
+          <div class="row" style="gap:6px"><button type="button" class="pm-pill" id="pm-timers-btn" title="Các bộ hẹn giờ">Các bộ hẹn giờ ▾</button><button type="button" class="pm-pill" id="pm-guide-btn" title="Phương pháp Pomodoro">Giới thiệu</button><button type="button" class="pm-pill" id="pm-preset-btn" title="Chọn nhanh thời lượng">🎚️ <span id="pm-preset-lbl">25 / 5</span> ▾</button></div>
         </div>
 
         <div class="pm-dial-box">
@@ -5988,9 +6017,11 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       const list = seeded && SG.length ? SG : DEFSONGS.map((id) => ({ id }));
       window.DuetSuggestedSongs = list.filter((s) => /^[\w-]{11}$/.test(s.id || '')).map((s) => ({ ...s }));
       if (!list.length) L.append(mk('p', 'mut', 'Chưa có bài gợi ý.'));
+      const qStr = ($('di-sug-search')?.value || '').trim().toLowerCase();
       list.forEach((s, i) => {
-        const r = mk('div', 'sg');
         const t = s.title || TTL[s.id];
+        if (qStr && !(t || `Bài gợi ý ${i + 1}`).toLowerCase().includes(qStr)) return;
+        const r = mk('div', 'sg');
         const b = mk('button', 'sgp', `♪ ${t || `Bài gợi ý ${i + 1}`}`);
         b.type = 'button';
         b.onclick = () => { $('di-url').value = yurl(s.id); $('di-add-play').click(); };
@@ -6020,7 +6051,8 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
     F.onSnapshot(C('songs'), (s) => {
       seeded = s.docs.some((d) => d.id === '_seed');
       SG = s.docs.filter((d) => d.id !== '_seed').map((d) => ({ ...d.data(), dk: d.id })).sort((a, b) => (a.o || 0) - (b.o || 0));
-      dSug();
+      if ($('di-sug-search')) $('di-sug-search').oninput = () => dSug();
+    dSug();
       if (me.admin && !seeded) seedSongs();
     }, () => {});
     dSug();
@@ -6371,53 +6403,72 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
             qRow.append(b);
           });
           drawer.append(qRow);
+        } else if (kind === 'guide') {
+          drawer.append(
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: '<b>🍅 Phương pháp Pomodoro</b><p style="margin:6px 0 0;font-size:.82rem;opacity:.85">1. Chọn 1 việc · 2. Tập trung 25 phút · 3. Nghỉ ngắn 5 phút · 4. Sau 4 phiên nghỉ dài 15–30 phút.</p>' }),
+            Object.assign(mk('div', 'pm-stat-card'), { innerHTML: '<b>⌨️ Phím tắt nhanh</b><p style="margin:6px 0 0;font-size:.82rem;opacity:.85">Space: Bắt đầu/Dừng · R: Đặt lại · S: Bỏ qua · Z: Chế độ Zen · M: Nhạc · T: Công việc · F: Toàn màn hình</p>' })
+          );
         } else if (kind === 'music') {
-          const tabs = mk('div', 'row');
-          [['ambient', 'Âm thanh nền'], ['waves', 'Tiếng ồn & Sóng'], ['radio', 'Radio Lofi & Spotify']].forEach(([k, lb]) => {
-            const b = mk('button', 'pm-pill', lb);
-            if (audioSubTab === k) b.style.borderColor = 'var(--pm-ac)';
+          const sIn = mk('input', 'pm-search'); sIn.type = 'search'; sIn.placeholder = '🔍 Tìm âm thanh, Spotify, Lofi...';
+          const tabs = mk('div', 'pm-drawer-tabs');
+          [['ambient', 'Âm thanh nền'], ['waves', 'Tiếng ồn & Sóng'], ['radio', 'Spotify & Lofi']].forEach(([k, lb]) => {
+            const b = mk('button', audioSubTab === k ? 'on' : '', lb);
             b.onclick = () => { audioSubTab = k; activeDrawer = ''; openDrawer('music'); };
             tabs.append(b);
           });
-          drawer.append(tabs);
+          const mBody = mk('div'); mBody.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+          drawer.append(sIn, tabs, mBody);
 
-          if (audioSubTab === 'ambient') {
-            const quickRow = mk('div', 'row');
-            [['☕ Cà phê ngày mưa', { rain: 0.6, cafe: 0.4 }], ['🌲 Sáng trong rừng', { forest: 0.6, birds: 0.45 }], ['📚 Thư viện', { rain: 0.3, wind: 0.25 }], ['🔇 Tắt hết', {}]].forEach(([lb, cfg]) => {
-              const b = mk('button', 'pm-pill', lb);
-              b.onclick = () => { stopAllAudio(); Object.entries(cfg).forEach(([k, v]) => setMixChannel(k, v)); activeDrawer = ''; openDrawer('music'); };
-              quickRow.append(b);
-            });
-            drawer.append(mk('small', '', 'Bản phối nhanh:'), quickRow, mk('small', '', 'Chạm để phối âm thanh:'));
-            Object.entries(mixer).forEach(([k, ch]) => {
-              const row = mk('div', 'pm-mix-row');
-              const rng = document.createElement('input'); rng.type = 'range'; rng.min = 0; rng.max = 100; rng.value = Math.round(ch.vol * 100);
-              rng.oninput = () => setMixChannel(k, Number(rng.value) / 100);
-              row.append(mk('span', '', `${ch.icon} ${ch.name}`), rng);
-              drawer.append(row);
-            });
-          } else if (audioSubTab === 'waves') {
-            const wRow = mk('div', 'row');
-            [['Tiếng ồn trắng', 'white', 0], ['Tiếng ồn hồng', 'pink', 0], ['Tiếng ồn nâu', 'brown', 0], ['Tiếng ồn xanh lá', 'green', 0], ['40 Hz tập trung', 'b40', 40], ['18 Hz tỉnh táo', 'b18', 18], ['10 Hz thư giãn', 'b10', 10], ['2 Hz ngủ ngon', 'b2', 2], ['🔇 Tắt', '', 0]].forEach(([lb, k, hz]) => {
-              const b = mk('button', 'pm-pill', lb);
-              if (activeWave && activeWave.kind === k && k) b.style.borderColor = 'var(--pm-ac)';
-              b.onclick = () => { startWave(k, hz); activeDrawer = ''; openDrawer('music'); };
-              wRow.append(b);
-            });
-            drawer.append(mk('small', '', 'Tạo trực tiếp trên trình duyệt (sóng binaural nên đeo tai nghe):'), wRow);
-          } else {
-            const uRow = mk('div', 'row'), uIn = mk('input'), uBt = mk('button', 'pm-pill', 'Phát');
-            uIn.placeholder = 'Dán link Spotify / YouTube / MP3…'; uIn.style.flex = '1';
-            uBt.onclick = () => playExternalLink(uIn.value);
-            uRow.append(uIn, uBt);
-            drawer.append(uRow, mk('small', '', 'Spotify Tập trung (phát trên Dynamic Island):'));
-            const spRow = mk('div', 'row');
-            SPOTIFY_LIST.forEach(([lb, u]) => { const b = mk('button', 'pm-pill', lb); b.onclick = () => playExternalLink(u); spRow.append(b); });
-            drawer.append(spRow, mk('small', '', 'Radio Lofi (YouTube):'));
-            const ytRow = mk('div', 'row');
-            LOFI_RADIOS.forEach(([lb, u]) => { const b = mk('button', 'pm-pill', lb); b.onclick = () => playExternalLink(u); ytRow.append(b); });
-            drawer.append(ytRow);
-          }
+          const renderMusicBody = () => {
+            const q = sIn.value.trim().toLowerCase();
+            mBody.replaceChildren();
+            if (audioSubTab === 'ambient') {
+              const qGrid = mk('div', 'pm-sound-grid');
+              [['☕ Cà phê mưa', { rain: 0.6, cafe: 0.4 }], ['🌲 Rừng sáng', { forest: 0.6, birds: 0.45 }], ['📚 Thư viện', { rain: 0.3, wind: 0.25 }], ['🔇 Tắt hết', {}]].forEach(([lb, cfg]) => {
+                if (q && !lb.toLowerCase().includes(q)) return;
+                const b = mk('button', 'pm-sound-chip', lb);
+                b.onclick = () => { stopAllAudio(); Object.entries(cfg).forEach(([k, v]) => setMixChannel(k, v)); renderMusicBody(); };
+                qGrid.append(b);
+              });
+              const mGrid = mk('div', 'pm-sound-grid');
+              Object.entries(mixer).forEach(([k, ch]) => {
+                if (q && !ch.name.toLowerCase().includes(q)) return;
+                const b = mk('button', `pm-sound-chip${ch.vol > 0 ? ' on' : ''}`, `<span>${ch.icon} ${ch.name}</span><small>${ch.vol > 0 ? Math.round(ch.vol * 100) + '%' : 'Tắt'}</small>`);
+                b.onclick = () => { setMixChannel(k, ch.vol > 0 ? 0 : 0.55); renderMusicBody(); };
+                mGrid.append(b);
+              });
+              mBody.append(mk('small', '', 'Bản phối nhanh:'), qGrid, mk('small', '', 'Chạm để bật/tắt âm thanh:'), mGrid);
+              Object.entries(mixer).filter(([, ch]) => ch.vol > 0).forEach(([k, ch]) => {
+                const row = mk('div', 'pm-mix-row');
+                const rng = document.createElement('input'); rng.type = 'range'; rng.min = 10; rng.max = 100; rng.value = Math.round(ch.vol * 100);
+                rng.oninput = () => setMixChannel(k, Number(rng.value) / 100);
+                row.append(mk('span', '', `${ch.icon} ${ch.name}`), rng);
+                mBody.append(row);
+              });
+            } else if (audioSubTab === 'waves') {
+              const wGrid = mk('div', 'pm-sound-grid');
+              [['Tiếng ồn trắng', 'white', 0], ['Tiếng ồn hồng', 'pink', 0], ['Tiếng ồn nâu', 'brown', 0], ['Tiếng ồn xanh lá', 'green', 0], ['40 Hz tập trung', 'b40', 40], ['18 Hz tỉnh táo', 'b18', 18], ['10 Hz thư giãn', 'b10', 10], ['2 Hz ngủ ngon', 'b2', 2], ['🔇 Tắt sóng', '', 0]].forEach(([lb, k, hz]) => {
+                if (q && !lb.toLowerCase().includes(q)) return;
+                const on = activeWave && activeWave.kind === k && k;
+                const b = mk('button', `pm-sound-chip${on ? ' on' : ''}`, lb);
+                b.onclick = () => { startWave(k, hz); renderMusicBody(); };
+                wGrid.append(b);
+              });
+              mBody.append(mk('small', '', 'Sóng & tiếng ồn tạo trực tiếp:'), wGrid);
+            } else {
+              const uRow = mk('div', 'row'), uIn = mk('input'), uBt = mk('button', 'pm-pill active', 'Phát');
+              uIn.placeholder = 'Dán link Spotify / YouTube / MP3…'; uIn.style.flex = '1';
+              uBt.onclick = () => playExternalLink(uIn.value);
+              uRow.append(uIn, uBt);
+              const spGrid = mk('div', 'pm-sound-grid');
+              SPOTIFY_LIST.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); spGrid.append(b); });
+              const ytGrid = mk('div', 'pm-sound-grid');
+              LOFI_RADIOS.forEach(([lb, u]) => { if (q && !lb.toLowerCase().includes(q)) return; const b = mk('button', 'pm-sound-chip', lb); b.onclick = () => playExternalLink(u); ytGrid.append(b); });
+              mBody.append(uRow, mk('small', '', 'Spotify Tập trung:'), spGrid, mk('small', '', 'Radio Lofi (YouTube):'), ytGrid);
+            }
+          };
+          sIn.oninput = renderMusicBody;
+          renderMusicBody();
         } else if (kind === 'rooms') {
           drawer.append(mk('small', '', 'Phòng công khai — cùng tập trung:'));
           PUBLIC_ROOMS.forEach((r) => {
@@ -6565,6 +6616,7 @@ async function startApp({ streakFlow, dynamicIsland, introReplay }) {
       });
 
       if ($('pm-timers-btn')) $('pm-timers-btn').onclick = () => openDrawer('timers');
+      if ($('pm-guide-btn')) $('pm-guide-btn').onclick = () => openDrawer('guide');
       document.querySelectorAll('[data-pmd]').forEach((b) => { b.onclick = () => openDrawer(b.dataset.pmd); });
       $('pm-zen').onclick = () => { root.classList.toggle('zen'); root.classList.remove('zen-peek'); };
       $('pm-fs').onclick = () => {
